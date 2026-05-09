@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "wxt",
-    "dev:firefox": "wxt -b firefox",https://file+.vscode-resource.vscode-cdn.net/Users/bakerkong/.vscode/extensions/anthropic.claude-code-2.1.138-darwin-arm64/resources/welcome-art-dark.svg
+    "dev:firefox": "wxt -b firefox",
     "build": "wxt build",
     "build:firefox": "wxt build -b firefox",
     "zip": "wxt zip",
