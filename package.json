@@ -15,6 +15,7 @@
     "postinstall": "wxt prepare"
   },
   "dependencies": {
+    "reka-ui": "^2.9.7",
     "vue": "^3.5.29"
   },
   "devDependencies": {
