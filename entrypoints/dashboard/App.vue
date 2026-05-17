@@ -1,20 +1,42 @@
-<script lang="ts" setup>
+<script setup>
+import LogoBar from './LogoBar.vue';
+
+
+defineOptions({
+  name: 'App'
+
+})
+
 </script>
 
 <template>
   <div class="container">
-    <h1>HubTab</h1>
-    <p>Dashboard</p>
+    <aside class="aside">
+      <LogoBar />
+    </aside>
+    <main class="main">内容区</main>
   </div>
 </template>
 
-<style scoped>
-.container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  font-family: system-ui, sans-serif;
-}
+<style scoped lang="scss">
+  .container {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    min-height: max(100vh, 600px);
+    overflow: hidden;
+
+    .aside {
+      width: 256px;
+      padding: 20px;
+      flex: none;
+      background-color: #f7f9fe;
+      box-shadow: 2px 0 2px #F2F6FA;
+    }
+
+    .main {
+      flex: 1;
+      min-width: 0;
+    }
+  }
 </style>

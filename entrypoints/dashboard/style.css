@@ -1,22 +1,22 @@
-:root {
-  --bg: #ffffff;
-  --text: #213547;
-}
+@import "@csstools/normalize.css";
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #242424;
-    --text: rgba(255, 255, 255, 0.87);
-  }
-}
-
-* {
-  margin: 0;
-  padding: 0;
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 body {
-  background: var(--bg);
-  color: var(--text);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+  background: #fdfdfd;
+  margin: 0;
+  padding: 0;
 }
