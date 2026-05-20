@@ -1,0 +1,110 @@
+<template>
+  <div class="myGroupList">
+    <header class="head">
+      <span class="title">我的分组</span>
+      <SquarePlus class="addBtn" :size="16" stroke-width="2" />
+    </header>
+    <section class="list">
+      <div class="item item_act">
+        <Inbox class="icon" :size="20" stroke-width="1.5" />
+        <span class="txt">默认</span>
+      </div>
+      <div class="item">
+        <Briefcase class="icon" :size="20" stroke-width="1.5" />
+        <span class="txt">工作</span>
+      </div>
+      <div class="item">
+        <User class="icon" :size="20" stroke-width="1.5" />
+        <span class="txt">个人</span>
+      </div>
+      <div class="item">
+        <GraduationCap class="icon" :size="20" stroke-width="1.5" />
+        <span class="txt">学习</span>
+      </div>
+    </section>
+  </div>
+</template>
+
+<script setup>
+import { Briefcase, GraduationCap, Inbox, SquarePlus, User } from '@lucide/vue';
+
+defineOptions({
+  name: 'MyGroupList'
+})
+</script>
+
+<style lang="scss" scoped>
+  .myGroupList {
+    margin-top: 12px;
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 40px;
+    color: #6B7689;
+
+    .title {
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .addBtn {
+      flex: none;
+      color: #A0A8B8;
+      cursor: pointer;
+
+      &:hover {
+        color: #1372FD;
+      }
+    }
+  }
+
+  .list {
+    margin-top: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-inline: 16px;
+      padding-block: 10px;
+      cursor: pointer;
+      user-select: none;
+      color: #6B7689;
+      border-radius: 8px;
+
+      &:hover {
+        background-color: rgba(232, 239, 253, 0.5);
+      }
+
+      .icon {
+        flex: none;
+        color: #A0A8B8;
+      }
+
+      .txt {
+        flex: 1;
+        min-width: 0;
+        font-size: 14px;
+      }
+    }
+
+    .item_act {
+      color: #1372FD;
+      background-color: #E8EFFD;
+
+      .icon {
+        color: #1372FD;
+      }
+
+      &:hover {
+        background-color: #E8EFFD;
+      }
+    }
+  }
+</style>

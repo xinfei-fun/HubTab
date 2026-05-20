@@ -1,11 +1,13 @@
 <script setup>
-import LogoBar from './LogoBar.vue';
+  import LogoBar from './aside/LogoBar.vue';
+  import RecentlyList from './aside/RecentlyList.vue';
+  import MyGroupList from './aside/MyGroupList.vue';
+ 
 
+  defineOptions({
+    name: 'App'
 
-defineOptions({
-  name: 'App'
-
-})
+  })
 
 </script>
 
@@ -13,6 +15,9 @@ defineOptions({
   <div class="container">
     <aside class="aside">
       <LogoBar />
+      <RecentlyList />
+      <MyGroupList />
+     
     </aside>
     <main class="main">内容区</main>
   </div>
@@ -32,6 +37,8 @@ defineOptions({
       flex: none;
       background-color: #f7f9fe;
       box-shadow: 2px 0 2px #F2F6FA;
+
+     
     }
 
     .main {
