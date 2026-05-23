@@ -164,10 +164,11 @@
   .searchBox {
     display: flex;
     align-items: center;
-    height: 44px;
+    width: min(430px, 100%);
+    height: 40px;
     background: #fff;
     border: 1px solid #E2E8F0;
-    border-radius: 12px;
+    border-radius: 10px;
     overflow: hidden;
     transition: border-color 0.2s;
 
@@ -181,7 +182,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    width: 116px;
+    width: 108px;
     height: 100%;
     padding: 0 12px;
     cursor: pointer;
@@ -217,7 +218,7 @@
 
   .divider {
     width: 1px;
-    height: 24px;
+    height: 22px;
     background: #E2E8F0;
     flex: none;
   }
@@ -225,7 +226,7 @@
   .inputWrap {
     display: flex;
     align-items: center;
-    width: 320px;
+    width: 322px;
     gap: 8px;
     padding: 0 12px;
     height: 100%;

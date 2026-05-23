@@ -30,7 +30,7 @@ defineOptions({
 
 <style lang="scss" scoped>
   .groupContainer {
-    margin-top: 34px;
+    margin-top: 24px;
     display: flex;
     flex-direction: column;
     gap: 4px;

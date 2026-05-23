@@ -20,41 +20,43 @@
 
     .logobar {
         width: 100%;
-        height: min-content;
+        height: 64px;
+        padding-block: 12px;
         display: flex;
         align-items: center;
         justify-content: flex-start;
-        gap: 8px;
+        gap: 10px;
 
         .logo {
-            width: 64px;
-            height: 64px;
+            width: 40px;
+            height: 40px;
             object-fit: contain;
             object-position: center;
             flex: none;
         }
 
         .titlebar {
-            height: 64px;
-            padding-top: 2px;
-            padding-bottom: 6px;
+            min-width: 0;
+            height: 40px;
+            padding-block: 1px;
             display: flex;
             flex-direction: column;
             align-items: flex-start;
-            justify-content: space-between;
+            justify-content: center;
+            gap: 2px;
 
 
             .title {
-                font-size: 24px;
-                line-height: 32px;
-                font-weight: bold;
+                font-size: 18px;
+                line-height: 22px;
+                font-weight: 700;
                 color: #1a1a1a;
             }
 
             .desc {
                 font-size: 12px;
-                line-height: 16px;
-                color: #71778B;
+                line-height: 14px;
+                color: #8A93A5;
             }
         }
     }

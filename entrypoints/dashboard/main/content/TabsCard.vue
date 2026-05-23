@@ -1,0 +1,365 @@
+<template>
+
+    <CollapsibleRoot v-model:open="isOpen" class="cardroot">
+
+        <CollapsibleTrigger class="card-header" as="div">
+            <ChevronRight class="chevron" :size="14" />
+            <Layers :size="16" class="groupIcon" />
+            <span class="date">2024-05-20</span>
+            <span class="time">19:20</span>
+            <div class="divider"></div>
+            <span class="count">{{ tabs.length }} 个标签页</span>
+
+            <!-- 右侧 -->
+            <div class="right" @click.stop>
+                <button class="actionBtn" title="全部打开">
+                    <ExternalLink :size="15" />
+                </button>
+                <button class="actionBtn" title="收藏分组">
+                    <Star :size="15" />
+                </button>
+
+                <DropdownMenuRoot>
+                    <DropdownMenuTrigger class="actionBtn" title="更多操作">
+                        <Ellipsis :size="15" />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuPortal>
+                        <DropdownMenuContent class="tabsCard_menu" side="bottom" align="end" :side-offset="4">
+                            <DropdownMenuItem class="tabsCard_menuItem" @click="onEdit">
+                                <PencilLine :size="14" />
+                                <span>编辑分组</span>
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator class="tabsCard_separator" />
+                            <DropdownMenuItem class="tabsCard_menuItem tabsCard_danger" @click="onDelete">
+                                <Trash2 :size="14" />
+                                <span>删除分组</span>
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenuPortal>
+                </DropdownMenuRoot>
+            </div>
+        </CollapsibleTrigger>
+
+        <CollapsibleContent class="card-content">
+            <div v-for="tab in tabs" :key="tab.id" class="tabItem">
+                <img v-if="tab.favicon" :src="tab.favicon" class="favicon" width="18" height="18" />
+                <Globe v-else :size="18" class="globe" />
+                <span class="tabTitle">{{ tab.title }}</span>
+                <span class="tabUrl" :title="tab.url">{{ tab.url }}</span>
+
+                <div class="tabActions" @click.stop>
+                    <button class="tabActionBtn" title="打开链接">
+                        <ExternalLink :size="14" />
+                    </button>
+                    <button class="tabActionBtn" title="删除">
+                        <Trash2 :size="14" />
+                    </button>
+                </div>
+            </div>
+        </CollapsibleContent>
+
+    </CollapsibleRoot>
+
+</template>
+
+<script setup>
+    import { ref } from 'vue';
+    import { ChevronRight, Ellipsis, ExternalLink, Globe, Layers, PencilLine, Star, Trash2 } from '@lucide/vue';
+    import {
+        CollapsibleContent,
+        CollapsibleRoot,
+        CollapsibleTrigger,
+        DropdownMenuContent,
+        DropdownMenuItem,
+        DropdownMenuPortal,
+        DropdownMenuRoot,
+        DropdownMenuSeparator,
+        DropdownMenuTrigger,
+    } from 'reka-ui';
+
+    defineOptions({ name: 'TabsCard' });
+
+    const isOpen = ref(true);
+
+    function onEdit() {}
+    function onDelete() {}
+
+    const tabs = [
+        { id: '1', title: 'GitHub', url: 'github.com', favicon: 'https://github.com/favicon.ico' },
+        { id: '2', title: 'Vue.js', url: 'vuejs.org', favicon: 'https://vuejs.org/logo.svg' },
+        { id: '3', title: 'WXT Docs', url: 'wxt.dev', favicon: 'https://wxt.dev/favicon.svg' },
+        { id: '4', title: 'Stack Overflow', url: 'stackoverflow.com', favicon: 'https://stackoverflow.com/favicon.ico' },
+        { id: '5', title: 'MDN', url: 'developer.mozilla.org', favicon: 'https://developer.mozilla.org/favicon.ico' },
+    ];
+</script>
+
+<style lang="scss" scoped>
+    .cardroot {
+        width: 100%;
+        border: 2px solid #edf0f3;
+        border-radius: 12px;
+        background: #fff;
+
+
+        .card-header {
+            padding-inline: 16px;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            height: 50px;
+            cursor: pointer;
+            user-select: none;
+
+            .chevron {
+                flex: none;
+                color: #A0A8B8;
+                transition: transform 200ms;
+            }
+
+            .groupIcon {
+                margin-left: 16px;
+                flex: none;
+                color: #A0A8B8;
+            }
+
+            .date {
+                margin-left: 16px;
+                font-size: 14px;
+                font-weight: 600;
+                color: #1c1f36;
+            }
+
+            .time {
+                margin-left: 8px;
+                font-size: 14px;
+                font-weight: 600;
+                color: #1c1f36;
+            }
+
+            .divider {
+                margin-inline: 8px;
+                width: 1px;
+                height: 12px;
+                background: #f3f6fa;
+            }
+
+            .count {
+                padding-top: 2px;
+                font-size: 12px;
+                color: #A0A8B8;
+            }
+        }
+
+        .right {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            flex: none;
+            margin-left: auto;
+
+            .actionBtn {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 28px;
+                height: 28px;
+                border: none;
+                border-radius: 6px;
+                background: transparent;
+                color: #A0A8B8;
+                cursor: pointer;
+                outline: none;
+
+                &:hover {
+                    background: #E8EFFD;
+                    color: #1372FD;
+                }
+            }
+        }
+
+        .card-content {
+            border-top: 1px solid #f0f2f6;
+
+            .tabItem {
+                padding-inline: 16px;
+                padding-right: 80px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                height: 40px;
+                cursor: pointer;
+                position: relative;
+                transition: background-color 150ms;
+                background-image: linear-gradient(#f6f7f9, #f6f7f9);
+                background-size: calc(100% - 32px) 1px;
+                background-position: 16px bottom;
+                background-repeat: no-repeat;
+
+                &:hover {
+                    background-color: #F7FAFC;
+                }
+
+                &:last-child {
+                    background-image: none;
+                }
+
+                .favicon {
+                    flex: none;
+                    width: 18px;
+                    height: 18px;
+                    border-radius: 2px;
+                }
+
+                .globe {
+                    flex: none;
+                    color: #A0A8B8;
+                }
+
+                .tabTitle {
+                    font-size: 12px;
+                    font-weight: 500;
+                    color: #1b1f31;
+                    min-width: 0;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                }
+
+                .tabUrl {
+                    margin-left: auto;
+                    flex: none;
+                    font-size: 12px;
+                    color: #A0A8B8;
+                }
+
+                .tabActions {
+                    position: absolute;
+                    right: 16px;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    display: flex;
+                    align-items: center;
+                    gap: 2px;
+
+                    .tabActionBtn {
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        width: 24px;
+                        height: 24px;
+                        border: none;
+                        border-radius: 4px;
+                        background: transparent;
+                        color: #A0A8B8;
+                        cursor: pointer;
+                        outline: none;
+
+                        &:hover {
+                            background: #E8EFFD;
+                            color: #1372FD;
+                        }
+                    }
+                }
+
+                .globe {
+                    flex: none;
+                    color: #A0A8B8;
+                }
+
+                .tabTitle {
+                    font-size: 12px;
+                    font-weight: 500;
+                    color: #354055;
+                }
+
+                .tabUrl {
+                    margin-left: auto;
+                    font-size: 12px;
+                    color: #7b7f97;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                    max-width: 200px;
+                }
+            }
+        }
+
+
+    }
+
+    /* chevron rotates when open */
+    [data-state="open"] .chevron {
+        transform: rotate(90deg);
+    }
+
+    /* expand/collapse animation */
+    .card-content[data-state="open"] {
+        animation: expand 250ms ease-out;
+    }
+
+    .card-content[data-state="closed"] {
+        animation: collapse 200ms ease-in;
+    }
+
+    @keyframes expand {
+        from {
+            height: 0;
+        }
+
+        to {
+            height: var(--reka-collapsible-content-height);
+        }
+    }
+
+    @keyframes collapse {
+        from {
+            height: var(--reka-collapsible-content-height);
+        }
+
+        to {
+            height: 0;
+        }
+    }
+</style>
+
+<style lang="scss">
+    .tabsCard_menu {
+        min-width: 140px;
+        background: #fff;
+        border: 1px solid #E2E8F0;
+        border-radius: 10px;
+        padding: 4px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        z-index: 10001;
+    }
+
+    .tabsCard_menuItem {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        color: #4A5568;
+        cursor: pointer;
+        outline: none;
+
+        &[data-highlighted] {
+            background: #F7FAFC;
+        }
+    }
+
+    .tabsCard_danger {
+        color: #EF4444;
+
+        &[data-highlighted] {
+            background: #FEF2F2;
+        }
+    }
+
+    .tabsCard_separator {
+        height: 1px;
+        margin: 4px;
+        background: #E2E8F0;
+    }
+</style>
