@@ -44,15 +44,11 @@
             <div v-for="tab in tabs" :key="tab.id" class="tabItem">
                 <img v-if="tab.favicon" :src="tab.favicon" class="favicon" width="18" height="18" />
                 <Globe v-else :size="18" class="globe" />
-                <span class="tabTitle">{{ tab.title }}</span>
-                <span class="tabUrl" :title="tab.url">{{ tab.url }}</span>
-
+                <a class="tabTitle" :href="tab.url" :title="tab.url" target="_blank">{{ tab.title }}</a>
+                <span class="tabUrl">{{ tab.domain }}</span>
                 <div class="tabActions" @click.stop>
-                    <button class="tabActionBtn" title="打开链接">
-                        <ExternalLink :size="14" />
-                    </button>
                     <button class="tabActionBtn" title="删除">
-                        <Trash2 :size="14" />
+                        <X :size="14" />
                     </button>
                 </div>
             </div>
@@ -64,7 +60,7 @@
 
 <script setup>
     import { ref } from 'vue';
-    import { ChevronRight, Ellipsis, ExternalLink, Globe, Layers, PencilLine, Star, Trash2 } from '@lucide/vue';
+    import { ChevronRight, Ellipsis, ExternalLink, Globe, Layers, PencilLine, Star, Trash2, X } from '@lucide/vue';
     import {
         CollapsibleContent,
         CollapsibleRoot,
@@ -81,22 +77,22 @@
 
     const isOpen = ref(true);
 
-    function onEdit() {}
-    function onDelete() {}
+    function onEdit() { }
+    function onDelete() { }
 
     const tabs = [
-        { id: '1', title: 'GitHub', url: 'github.com', favicon: 'https://github.com/favicon.ico' },
-        { id: '2', title: 'Vue.js', url: 'vuejs.org', favicon: 'https://vuejs.org/logo.svg' },
-        { id: '3', title: 'WXT Docs', url: 'wxt.dev', favicon: 'https://wxt.dev/favicon.svg' },
-        { id: '4', title: 'Stack Overflow', url: 'stackoverflow.com', favicon: 'https://stackoverflow.com/favicon.ico' },
-        { id: '5', title: 'MDN', url: 'developer.mozilla.org', favicon: 'https://developer.mozilla.org/favicon.ico' },
+        { id: '1', title: 'GitHub', url: 'https://github.com', domain: 'github.com', favicon: 'https://github.com/favicon.ico' },
+        { id: '2', title: 'Vue.js', url: 'https://vuejs.org', domain: 'vuejs.org', favicon: 'https://vuejs.org/logo.svg' },
+        { id: '3', title: 'WXT Docs', url: 'https://wxt.dev', domain: 'wxt.dev', favicon: 'https://wxt.dev/favicon.svg' },
+        { id: '4', title: 'Stack Overflow', url: 'https://stackoverflow.com', domain: 'stackoverflow.com', favicon: 'https://stackoverflow.com/favicon.ico' },
+        { id: '5', title: 'MDN', url: 'https://developer.mozilla.org', domain: 'developer.mozilla.org', favicon: 'https://developer.mozilla.org/favicon.ico' },
     ];
 </script>
 
 <style lang="scss" scoped>
     .cardroot {
         width: 100%;
-        border: 2px solid #edf0f3;
+        border: 1px solid #edf0f3;
         border-radius: 12px;
         background: #fff;
 
@@ -182,7 +178,7 @@
 
             .tabItem {
                 padding-inline: 16px;
-                padding-right: 80px;
+                padding-right: 48px;
                 display: flex;
                 align-items: center;
                 gap: 10px;
@@ -218,18 +214,27 @@
                 .tabTitle {
                     font-size: 12px;
                     font-weight: 500;
-                    color: #1b1f31;
+                    color: #1372FD;
                     min-width: 0;
                     overflow: hidden;
                     text-overflow: ellipsis;
                     white-space: nowrap;
+                    text-decoration: none;
+
+                    &:hover {
+                        color: #0d5edb;
+                    }
                 }
 
                 .tabUrl {
                     margin-left: auto;
                     flex: none;
                     font-size: 12px;
-                    color: #A0A8B8;
+                    color: #7b7f97;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                    max-width: 200px;
                 }
 
                 .tabActions {
@@ -239,7 +244,8 @@
                     transform: translateY(-50%);
                     display: flex;
                     align-items: center;
-                    gap: 2px;
+                    opacity: 0;
+                    transition: opacity 150ms;
 
                     .tabActionBtn {
                         display: flex;
@@ -255,31 +261,14 @@
                         outline: none;
 
                         &:hover {
-                            background: #E8EFFD;
-                            color: #1372FD;
+                            background: #FDE8E8;
+                            color: #EF4444;
                         }
                     }
                 }
 
-                .globe {
-                    flex: none;
-                    color: #A0A8B8;
-                }
-
-                .tabTitle {
-                    font-size: 12px;
-                    font-weight: 500;
-                    color: #354055;
-                }
-
-                .tabUrl {
-                    margin-left: auto;
-                    font-size: 12px;
-                    color: #7b7f97;
-                    overflow: hidden;
-                    text-overflow: ellipsis;
-                    white-space: nowrap;
-                    max-width: 200px;
+                &:hover .tabActions {
+                    opacity: 1;
                 }
             }
         }
