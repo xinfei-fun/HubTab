@@ -2,6 +2,7 @@
   import LogoBar from './aside/LogoBar.vue';
   import RecentlyList from './aside/RecentlyList.vue';
   import MyGroupList from './aside/MyGroupList.vue';
+  import SearchBox from './main/head/SearchBox.vue';
  
 
   defineOptions({
@@ -19,7 +20,14 @@
       <MyGroupList />
      
     </aside>
-    <main class="main">内容区</main>
+    <main class="main">
+      <header class="header">
+        <SearchBox />
+      </header>
+      <article>
+
+      </article>
+    </main>
   </div>
 </template>
 
@@ -44,6 +52,15 @@
     .main {
       flex: 1;
       min-width: 0;
+
+      .header{
+        width: 100%;
+        padding-inline: 24px;
+        padding-top: 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
     }
   }
 </style>
