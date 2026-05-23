@@ -3,6 +3,7 @@
   import RecentlyList from './aside/RecentlyList.vue';
   import MyGroupList from './aside/MyGroupList.vue';
   import SearchBox from './main/head/SearchBox.vue';
+  import SyncStatus from './main/head/SyncStatus.vue';
  
 
   defineOptions({
@@ -23,6 +24,7 @@
     <main class="main">
       <header class="header">
         <SearchBox />
+        <SyncStatus />
       </header>
       <article>
 
