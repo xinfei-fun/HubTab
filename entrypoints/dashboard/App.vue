@@ -2,6 +2,7 @@
   import LogoBar from './aside/LogoBar.vue';
   import RecentlyList from './aside/RecentlyList.vue';
   import MyGroupList from './aside/MyGroupList.vue';
+  import UserBlock from './aside/UserBlock.vue';
   import SearchBox from './main/head/SearchBox.vue';
   import SyncStatus from './main/head/SyncStatus.vue';
  
@@ -19,7 +20,7 @@
       <LogoBar />
       <RecentlyList />
       <MyGroupList />
-     
+      <UserBlock />
     </aside>
     <main class="main">
       <header class="header">
@@ -47,8 +48,8 @@
       flex: none;
       background-color: #f7f9fe;
       box-shadow: 2px 0 2px #F2F6FA;
-
-     
+      display: flex;
+      flex-direction: column;
     }
 
     .main {
