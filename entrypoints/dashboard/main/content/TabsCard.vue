@@ -178,14 +178,14 @@
 
             .tabItem {
                 padding-inline: 16px;
-                padding-right: 48px;
+                padding-right: 16px;
                 display: flex;
                 align-items: center;
                 gap: 10px;
                 height: 40px;
                 cursor: pointer;
                 position: relative;
-                transition: background-color 150ms;
+                transition: padding-right 250ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms;
                 background-image: linear-gradient(#f6f7f9, #f6f7f9);
                 background-size: calc(100% - 32px) 1px;
                 background-position: 16px bottom;
@@ -193,6 +193,7 @@
 
                 &:hover {
                     background-color: #F7FAFC;
+                    padding-right: 48px;
                 }
 
                 &:last-child {
@@ -245,7 +246,7 @@
                     display: flex;
                     align-items: center;
                     opacity: 0;
-                    transition: opacity 150ms;
+                    transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
 
                     .tabActionBtn {
                         display: flex;
@@ -269,6 +270,7 @@
 
                 &:hover .tabActions {
                     opacity: 1;
+                    transition-delay: 150ms;
                 }
             }
         }
