@@ -13,15 +13,20 @@
             <!-- 头部 -->
             <div class="header">
                 <div class="header-left">
+                    <Folder :size="14" class="group-icon" />
                     <span class="title">今天 10:30</span>
-                    <button class="pin-btn" :class="{ pinned: isPinned }" @click="isPinned = !isPinned" title="固定">
-                        <Pin :size="14" />
+                </div>
+                <div class="header-right">
+                    <button class="icon-btn" :class="{ active: isFavorited }" @click="isFavorited = !isFavorited" title="收藏">
+                        <Star :size="14" />
+                    </button>
+                    <button class="icon-btn danger" @click="handleDeleteGroup" title="删除分组">
+                        <Trash2 :size="14" />
+                    </button>
+                    <button class="icon-btn" @click="handleClose" title="关闭">
+                        <X :size="14" />
                     </button>
                 </div>
-                <button class="delete-btn" @click="handleDeleteGroup" title="删除分组">
-                    <Trash2 :size="14" />
-                    <span>删除</span>
-                </button>
             </div>
 
             <!-- 子头部 -->
@@ -93,45 +98,11 @@
                 </transition>
             </div>
 
-            <!-- 描述 -->
-            <div class="section-block">
-                <div class="section-title">
-                    <span>描述</span>
-                    <button class="edit-btn" title="编辑描述">
-                        <PencilLine :size="13" />
-                    </button>
-                </div>
-                <div class="description-placeholder">
-                    点击添加描述...
-                </div>
-            </div>
-
-            <!-- 基本属性列表 -->
-            <div class="info-list">
-                <div class="info-item">
-                    <span class="info-label">标签数量</span>
-                    <span class="info-value">{{ tabs.length }}</span>
-                </div>
-                <div class="info-item">
-                    <span class="info-label">收纳时间</span>
-                    <span class="info-value">2024-05-20 10:30</span>
-                </div>
-                <div class="info-item">
-                    <span class="info-label">所在分组</span>
-                    <span class="info-value">
-                        <Folder :size="12" class="folder-icon" />
-                        工作
-                    </span>
-                </div>
-            </div>
-
             <div class="divider-line"></div>
 
             <!-- 标签列表 -->
             <div class="tab-list-section">
-                <div class="section-title">
-                    <span>标签列表</span>
-                </div>
+                <span class="tab-list-title">标签列表</span>
                 <div class="preview-tabs">
                     <div 
                         v-for="tab in tabs" 
@@ -152,25 +123,17 @@
             </div>
         </div>
 
-        <!-- 临时重置按钮（为了方便预览空状态） -->
-        <button v-if="!isEmpty" class="demo-reset-btn" @click="isEmpty = true" title="模拟空状态">
-            清空选中
-        </button>
-        <button v-else class="demo-restore-btn" @click="isEmpty = false" title="模拟选中状态">
-            点击选中卡片
-        </button>
     </div>
 </template>
 
 <script setup>
     import { ref, computed } from 'vue';
-    import { Monitor, Pin, Trash2, AppWindow, PencilLine, Folder, Globe, ExternalLink } from '@lucide/vue';
+    import { Monitor, Star, Trash2, AppWindow, Folder, Globe, ExternalLink, X } from '@lucide/vue';
 
     defineOptions({ name: 'DetailPanel' });
 
-    // 是否为空状态（默认不为空，以便直接展示精美的详情页）
     const isEmpty = ref(false);
-    const isPinned = ref(false);
+    const isFavorited = ref(false);
     const activeTabId = ref('1');
 
     const tabs = [
@@ -181,12 +144,33 @@
         { id: '5', title: 'GitHub - facebook/react: A declarative, efficient...', url: 'https://github.com', domain: 'github.com', favicon: 'https://github.com/favicon.ico' },
         { id: '6', title: 'MDN Web Docs', url: 'https://developer.mozilla.org', domain: 'developer.mozilla.org', favicon: 'https://developer.mozilla.org/favicon.ico' },
         { id: '7', title: 'JavaScript | MDN', url: 'https://developer.mozilla.org', domain: 'developer.mozilla.org', favicon: 'https://developer.mozilla.org/favicon.ico' },
-        { id: '8', title: 'CSS: Cascading Style Sheets | MDN', url: 'https://developer.mozilla.org', domain: 'developer.mozilla.org', favicon: 'https://developer.mozilla.org/favicon.ico' }
+        { id: '8', title: 'CSS: Cascading Style Sheets | MDN', url: 'https://developer.mozilla.org', domain: 'developer.mozilla.org', favicon: 'https://developer.mozilla.org/favicon.ico' },
+        { id: '9', title: 'Stack Overflow - Where Developers Learn', url: 'https://stackoverflow.com', domain: 'stackoverflow.com', favicon: 'https://stackoverflow.com/favicon.ico' },
+        { id: '10', title: 'Vue.js - The Progressive JavaScript Framework', url: 'https://vuejs.org', domain: 'vuejs.org', favicon: 'https://vuejs.org/logo.svg' },
+        { id: '11', title: 'Tailwind CSS - Rapidly build modern websites', url: 'https://tailwindcss.com', domain: 'tailwindcss.com', favicon: 'https://tailwindcss.com/favicon.ico' },
+        { id: '12', title: 'Next.js by Vercel - The React Framework', url: 'https://nextjs.org', domain: 'nextjs.org', favicon: 'https://nextjs.org/favicon.ico' },
+        { id: '13', title: 'Node.js — Run JavaScript Everywhere', url: 'https://nodejs.org', domain: 'nodejs.org', favicon: 'https://nodejs.org/favicon.ico' },
+        { id: '14', title: 'Prisma ORM - Next-generation Node.js ORM', url: 'https://prisma.io', domain: 'prisma.io', favicon: 'https://prisma.io/favicon.ico' },
+        { id: '15', title: 'Docker Hub Container Image Library', url: 'https://hub.docker.com', domain: 'hub.docker.com', favicon: 'https://hub.docker.com/favicon.ico' },
+        { id: '16', title: 'AWS Management Console', url: 'https://aws.amazon.com', domain: 'aws.amazon.com', favicon: 'https://aws.amazon.com/favicon.ico' },
+        { id: '17', title: 'Figma: The Collaborative Interface Design Tool', url: 'https://figma.com', domain: 'figma.com', favicon: 'https://figma.com/favicon.ico' },
+        { id: '18', title: 'Linear – The issue tracking tool you\'ll enjoy', url: 'https://linear.app', domain: 'linear.app', favicon: 'https://linear.app/favicon.ico' },
+        { id: '19', title: 'Notion – Your wiki, docs & projects together', url: 'https://notion.so', domain: 'notion.so', favicon: 'https://notion.so/favicon.ico' },
+        { id: '20', title: 'Stripe Docs - API Reference', url: 'https://stripe.com/docs', domain: 'stripe.com', favicon: 'https://stripe.com/favicon.ico' },
+        { id: '21', title: 'Rust Programming Language', url: 'https://rust-lang.org', domain: 'rust-lang.org', favicon: 'https://rust-lang.org/favicon.ico' },
+        { id: '22', title: 'Go Documentation', url: 'https://go.dev/doc', domain: 'go.dev', favicon: 'https://go.dev/favicon.ico' },
+        { id: '23', title: 'Kubernetes Documentation', url: 'https://kubernetes.io/docs', domain: 'kubernetes.io', favicon: 'https://kubernetes.io/favicon.ico' },
+        { id: '24', title: 'NPM - The Node Package Manager', url: 'https://npmjs.com', domain: 'npmjs.com', favicon: 'https://npmjs.com/favicon.ico' },
+        { id: '25', title: 'WXT - Next-gen Web Extension Framework', url: 'https://wxt.dev', domain: 'wxt.dev', favicon: 'https://wxt.dev/favicon.svg' },
     ];
 
     const activeTab = computed(() => tabs.find(t => t.id === activeTabId.value));
 
     function handleDeleteGroup() {
+        isEmpty.value = true;
+    }
+
+    function handleClose() {
         isEmpty.value = true;
     }
 </script>
@@ -249,21 +233,7 @@
         display: flex;
         flex-direction: column;
         padding: 20px;
-        overflow-y: auto;
-        
-        &::-webkit-scrollbar {
-            width: 6px;
-        }
-        &::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        &::-webkit-scrollbar-thumb {
-            background: rgba(0, 0, 0, 0.08);
-            border-radius: 99px;
-        }
-        &::-webkit-scrollbar-thumb:hover {
-            background: rgba(0, 0, 0, 0.16);
-        }
+        overflow: hidden;
     }
 
     // 头部
@@ -283,47 +253,44 @@
                 color: #1a202c;
             }
 
-            .pin-btn {
-                background: none;
-                border: none;
-                cursor: pointer;
+            .group-icon {
                 color: #a0aec0;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                padding: 4px;
-                border-radius: 4px;
-                transition: background 150ms, color 150ms;
-
-                &:hover {
-                    background: #f7fafc;
-                    color: #718096;
-                }
-
-                &.pinned {
-                    color: #ef4444;
-                    background: #fee2e2;
-                }
+                flex: none;
             }
         }
 
-        .delete-btn {
+        .header-right {
             display: flex;
             align-items: center;
             gap: 4px;
-            background: none;
-            border: 1px solid #fed7d7;
-            padding: 4px 8px;
-            border-radius: 6px;
-            color: #ef4444;
-            font-size: 12px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 150ms;
 
-            &:hover {
-                background: #fef2f2;
-                border-color: #feb2b2;
+            .icon-btn {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 28px;
+                height: 28px;
+                background: none;
+                border: none;
+                border-radius: 6px;
+                color: #a0aec0;
+                cursor: pointer;
+                transition: all 150ms;
+
+                &:hover {
+                    background: #f7fafc;
+                    color: #4a5568;
+                }
+
+                &.active {
+                    color: #f59e0b;
+                    background: #fef3c7;
+                }
+
+                &.danger:hover {
+                    background: #fef2f2;
+                    color: #ef4444;
+                }
             }
         }
     }
@@ -609,76 +576,6 @@
         opacity: 0;
     }
 
-    // 区块通用
-    .section-block {
-        margin-top: 20px;
-    }
-
-    .section-title {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        font-size: 13px;
-        font-weight: 700;
-        color: #4a5568;
-        margin-bottom: 8px;
-
-        .edit-btn {
-            background: none;
-            border: none;
-            color: #a0aec0;
-            cursor: pointer;
-            padding: 2px;
-            border-radius: 4px;
-            display: flex;
-            align-items: center;
-
-            &:hover {
-                color: #718096;
-                background: #f7fafc;
-            }
-        }
-    }
-
-    .description-placeholder {
-        font-size: 13px;
-        color: #cbd5e1;
-        font-weight: 500;
-        padding-block: 4px;
-    }
-
-    // 基本属性列表
-    .info-list {
-        margin-top: 16px;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-
-        .info-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 12px;
-
-            .info-label {
-                color: #a0aec0;
-                font-weight: 500;
-            }
-
-            .info-value {
-                color: #4a5568;
-                font-weight: 600;
-                display: flex;
-                align-items: center;
-                gap: 4px;
-
-                .folder-icon {
-                    color: #718096;
-                }
-            }
-        }
-    }
-
     .divider-line {
         height: 1px;
         background: #f1f5f9;
@@ -690,7 +587,31 @@
         flex: 1;
         display: flex;
         flex-direction: column;
-        min-height: 200px;
+        min-height: 0;
+        overflow-y: auto;
+
+        &::-webkit-scrollbar {
+            width: 3px;
+        }
+        &::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        &::-webkit-scrollbar-thumb {
+            background: transparent;
+            border-radius: 99px;
+        }
+        &:hover::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.12);
+        }
+        scrollbar-width: thin;
+        scrollbar-color: transparent transparent;
+    }
+
+    .tab-list-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: #4a5568;
+        margin-bottom: 8px;
     }
 
     .preview-tabs {
@@ -778,55 +699,6 @@
                 }
             }
         }
-    }
-
-    // 演示辅助按钮
-    .demo-reset-btn {
-        position: absolute;
-        bottom: 12px;
-        left: 50%;
-        transform: translateX(-50%);
-        background: #1a202c;
-        color: #fff;
-        border: none;
-        padding: 6px 12px;
-        border-radius: 20px;
-        font-size: 11px;
-        font-weight: 500;
-        cursor: pointer;
-        opacity: 0;
-        transition: opacity 200ms;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-
-        &:hover {
-            opacity: 1;
-            background: #2d3748;
-        }
-    }
-
-    .demo-restore-btn {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        background: #1372FD;
-        color: #fff;
-        border: none;
-        padding: 8px 16px;
-        border-radius: 20px;
-        font-size: 12px;
-        font-weight: 600;
-        cursor: pointer;
-        box-shadow: 0 4px 12px rgba(19, 114, 253, 0.3);
-        transition: background 150ms;
-
-        &:hover {
-            background: #0d5edb;
-        }
-    }
-
-    .detail-container:hover .demo-reset-btn {
-        opacity: 0.7;
     }
 
     // Keyframes
