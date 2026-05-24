@@ -1,5 +1,6 @@
 <template>
 
+    <AlertDialogRoot v-model:open="showDeleteDialog">
     <CollapsibleRoot v-model:open="isOpen" class="cardroot">
 
         <CollapsibleTrigger class="card-header" as="div">
@@ -56,12 +57,33 @@
 
     </CollapsibleRoot>
 
+    <AlertDialogPortal>
+        <AlertDialogOverlay class="tabsCard_alertOverlay" />
+        <AlertDialogContent class="tabsCard_alertContent">
+            <AlertDialogTitle class="tabsCard_alertTitle">确认删除</AlertDialogTitle>
+            <AlertDialogDescription class="tabsCard_alertDesc">此操作不可撤销，确定要删除该分组吗？</AlertDialogDescription>
+            <div class="tabsCard_alertButtons">
+                <AlertDialogCancel class="tabsCard_alertBtn tabsCard_alertCancel">取消</AlertDialogCancel>
+                <AlertDialogAction class="tabsCard_alertBtn tabsCard_alertConfirm" @click="confirmDelete">确认删除</AlertDialogAction>
+            </div>
+        </AlertDialogContent>
+    </AlertDialogPortal>
+    </AlertDialogRoot>
+
 </template>
 
 <script setup>
     import { ref } from 'vue';
     import { ChevronRight, Ellipsis, ExternalLink, Globe, Layers, PencilLine, Star, Trash2, X } from '@lucide/vue';
     import {
+        AlertDialogAction,
+        AlertDialogCancel,
+        AlertDialogContent,
+        AlertDialogDescription,
+        AlertDialogOverlay,
+        AlertDialogPortal,
+        AlertDialogRoot,
+        AlertDialogTitle,
         CollapsibleContent,
         CollapsibleRoot,
         CollapsibleTrigger,
@@ -76,9 +98,13 @@
     defineOptions({ name: 'TabsCard' });
 
     const isOpen = ref(true);
+    const showDeleteDialog = ref(false);
 
     function onEdit() { }
-    function onDelete() { }
+    function onDelete() {
+        showDeleteDialog.value = true;
+    }
+    function confirmDelete() { }
 
     const tabs = [
         { id: '1', title: 'GitHub', url: 'https://github.com', domain: 'github.com', favicon: 'https://github.com/favicon.ico' },
@@ -352,5 +378,74 @@
         height: 1px;
         margin: 4px;
         background: #E2E8F0;
+    }
+
+    .tabsCard_alertOverlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        z-index: 10002;
+    }
+
+    .tabsCard_alertContent {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 320px;
+        background: #fff;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        z-index: 10003;
+    }
+
+    .tabsCard_alertTitle {
+        font-size: 16px;
+        font-weight: 700;
+        color: #1a202c;
+        margin-bottom: 8px;
+    }
+
+    .tabsCard_alertDesc {
+        font-size: 13px;
+        color: #718096;
+        line-height: 1.5;
+        margin-bottom: 20px;
+    }
+
+    .tabsCard_alertButtons {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+
+    .tabsCard_alertBtn {
+        height: 36px;
+        padding: 0 16px;
+        border: none;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 150ms;
+    }
+
+    .tabsCard_alertCancel {
+        background: #f1f5f9;
+        color: #4a5568;
+
+        &:hover {
+            background: #e2e8f0;
+        }
+    }
+
+    .tabsCard_alertConfirm {
+        background: #ef4444;
+        color: #fff;
+
+        &:hover {
+            background: #dc2626;
+        }
     }
 </style>

@@ -20,9 +20,6 @@
                     <button class="icon-btn" :class="{ active: isFavorited }" @click="isFavorited = !isFavorited" title="收藏">
                         <Star :size="14" />
                     </button>
-                    <button class="icon-btn danger" @click="handleDeleteGroup" title="删除分组">
-                        <Trash2 :size="14" />
-                    </button>
                     <button class="icon-btn" @click="handleClose" title="关闭">
                         <X :size="14" />
                     </button>
@@ -128,7 +125,7 @@
 
 <script setup>
     import { ref, computed } from 'vue';
-    import { Monitor, Star, Trash2, AppWindow, Folder, Globe, ExternalLink, X } from '@lucide/vue';
+    import { Monitor, Star, AppWindow, Folder, Globe, ExternalLink, X } from '@lucide/vue';
 
     defineOptions({ name: 'DetailPanel' });
 
@@ -166,10 +163,6 @@
 
     const activeTab = computed(() => tabs.find(t => t.id === activeTabId.value));
 
-    function handleDeleteGroup() {
-        isEmpty.value = true;
-    }
-
     function handleClose() {
         isEmpty.value = true;
     }
@@ -180,7 +173,7 @@
         width: 100%;
         height: 100%;
         background: #fff;
-        border: 2px solid #edf0f3;
+        border: 1px solid #edf0f3;
         border-radius: 12px;
         box-sizing: border-box;
         position: relative;
@@ -285,11 +278,6 @@
                 &.active {
                     color: #f59e0b;
                     background: #fef3c7;
-                }
-
-                &.danger:hover {
-                    background: #fef2f2;
-                    color: #ef4444;
                 }
             }
         }

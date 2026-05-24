@@ -33,6 +33,15 @@
         <TabList class="left" />
         <DetailPanel class="right" />
       </article>
+      <footer class="footer">
+        <span class="footer-divider">·</span>
+        <a href="#">帮助中心</a>
+        <span class="footer-divider">·</span>
+        <a href="#">隐私政策</a>
+        <span class="footer-divider">·</span>
+        <a href="#">使用条款</a>
+        <span class="footer-divider">·</span>
+      </footer>
     </main>
   </div>
 </template>
@@ -48,7 +57,7 @@
     .aside {
       width: 256px;
       padding-inline: 16px;
-      padding-block: 0 12px;
+      padding-block: 0 4px;
       flex: none;
       background-color: #f7f9fe;
       box-shadow: 2px 0 2px #F2F6FA;
@@ -105,7 +114,7 @@
         flex: 1;
         padding-top: 24px;
         padding-inline: 24px;
-        padding-bottom: 48px;
+        padding-bottom: 8px;
         display: flex;
         gap: 16px;
 
@@ -121,6 +130,35 @@
           height: calc(100vh - 136px);
           flex: none;
           align-self: flex-start;
+        }
+      }
+
+      .footer {
+        flex: none;
+        height: 50px;
+        position: sticky;
+        bottom: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        background: #f8f9fb;
+        // border-top: 1px solid #edf0f3;
+
+        a {
+          font-size: 12px;
+          color: #a0aec0;
+          text-decoration: none;
+
+          &:hover {
+            color: #718096;
+          }
+        }
+
+        .footer-divider {
+          color: #e2e8f0;
+          font-size: 12px;
+          user-select: none;
         }
       }
     }

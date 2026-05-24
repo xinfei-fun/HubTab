@@ -101,12 +101,12 @@ function onLogout() {
 <style lang="scss" scoped>
   .userBlock {
     margin-top: auto;
-    padding-bottom: 4px;
+    padding-bottom: 0;
   }
 
   .topDivider {
     height: 1px;
-    margin-bottom: 12px;
+    margin-bottom: 4px;
     background: #E2E8F0;
   }
 
@@ -115,7 +115,7 @@ function onLogout() {
     align-items: center;
     gap: 10px;
     width: 100%;
-    height: 52px;
+    height: 40px;
     padding: 0 12px;
     border: 0;
     cursor: pointer;
