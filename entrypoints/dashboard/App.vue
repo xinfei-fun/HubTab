@@ -117,9 +117,10 @@
         .right {
           width: 320px;
           position: sticky;
-          top: 0;
-          height: 100%;
+          top: 88px;
+          height: calc(100vh - 136px);
           flex: none;
+          align-self: flex-start;
         }
       }
     }
