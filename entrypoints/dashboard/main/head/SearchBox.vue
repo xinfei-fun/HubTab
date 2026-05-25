@@ -109,7 +109,7 @@
   const searchQuery = ref('');
 
   const groups = [
-    { value: 'all', label: '全部分组', icon: Layers },
+    { value: 'all', label: '全部', icon: Layers },
     { value: 'default', label: '默认', icon: Inbox },
     { value: 'work', label: '工作', icon: User },
     { value: 'personal', label: '个人', icon: User },

@@ -114,7 +114,7 @@
         flex: 1;
         padding-top: 24px;
         padding-inline: 24px;
-        padding-bottom: 8px;
+        // padding-bottom: 8px;
         display: flex;
         gap: 16px;
 
@@ -127,7 +127,7 @@
           width: 320px;
           position: sticky;
           top: 88px;
-          height: calc(100vh - 136px);
+          height: calc(100vh - 138px);
           flex: none;
           align-self: flex-start;
         }
