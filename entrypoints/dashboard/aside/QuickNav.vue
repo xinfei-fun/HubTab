@@ -23,7 +23,7 @@
 import { ChartNoAxesCombined, Clock, Star } from '@lucide/vue';
 
 defineOptions({
-  name: 'RecentlyList'
+  name: 'QuickNav'
 })
 
 defineProps<{

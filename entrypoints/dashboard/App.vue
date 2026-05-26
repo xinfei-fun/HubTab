@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, provide, ref } from 'vue';
 import LogoBar from './aside/LogoBar.vue';
-import RecentlyList from './aside/RecentlyList.vue';
+import QuickNav from './aside/QuickNav.vue';
 import MyGroupList from './aside/MyGroupList.vue';
 import UserBlock from './aside/UserBlock.vue';
 import SearchBox from './main/head/SearchBox.vue';
@@ -30,7 +30,7 @@ provide('navigate', onNavClick)
   <div class="container">
     <aside class="aside">
       <LogoBar />
-      <RecentlyList :active="activeNav" @nav-click="onNavClick" />
+      <QuickNav :active="activeNav" @nav-click="onNavClick" />
       <MyGroupList :active="activeNav" @nav-click="onNavClick" />
       <UserBlock />
     </aside>
