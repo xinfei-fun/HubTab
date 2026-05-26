@@ -98,8 +98,8 @@
             <div class="divider-line"></div>
 
             <!-- 标签列表 -->
+            <span class="tab-list-title">标签列表</span>
             <div class="tab-list-section">
-                <span class="tab-list-title">标签列表</span>
                 <div class="preview-tabs">
                     <div 
                         v-for="tab in tabs" 
