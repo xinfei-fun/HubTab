@@ -1,5 +1,5 @@
 <template>
-    <div class="detail-container">
+    <div class="detail-container" :class="{ 'is-empty': isEmpty }">
         <!-- 空状态 -->
         <div v-if="isEmpty" class="empty-state">
             <div class="empty-box">
@@ -180,6 +180,11 @@
         display: flex;
         flex-direction: column;
         overflow: hidden;
+
+        &.is-empty {
+            background: transparent;
+            border-color: transparent;
+        }
     }
 
     // 空状态样式
