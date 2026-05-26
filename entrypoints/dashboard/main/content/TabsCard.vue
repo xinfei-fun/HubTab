@@ -3,11 +3,11 @@
     <AlertDialogRoot v-model:open="showDeleteDialog">
     <CollapsibleRoot v-model:open="isOpen" class="cardroot">
 
-        <CollapsibleTrigger class="card-header" as="div">
+        <CollapsibleTrigger class="card-header" as="div" @click="onSelectGroup">
             <ChevronRight class="chevron" :size="14" />
             <Layers :size="16" class="groupIcon" />
-            <span class="date">2024-05-20</span>
-            <span class="time">19:20</span>
+            <span class="date">{{ dateText }}</span>
+            <span class="time">{{ timeText }}</span>
             <div class="divider"></div>
             <span class="count">{{ tabs.length }} 个标签页</span>
 
@@ -16,7 +16,7 @@
                 <button class="actionBtn" title="全部打开">
                     <ExternalLink :size="15" />
                 </button>
-                <button class="actionBtn" title="收藏分组">
+                <button class="actionBtn" title="收藏分组" @click="onToggleFavorite" :class="{ active: group.isFavorite }">
                     <Star :size="15" />
                 </button>
 
@@ -48,7 +48,7 @@
                 <a class="tabTitle" :href="tab.url" :title="tab.url" target="_blank">{{ tab.title }}</a>
                 <span class="tabUrl">{{ tab.domain }}</span>
                 <div class="tabActions" @click.stop>
-                    <button class="tabActionBtn" title="删除">
+                    <button class="tabActionBtn" title="删除" @click="removeTabFromGroup(tab.id, group.id)">
                         <X :size="14" />
                     </button>
                 </div>
@@ -73,7 +73,7 @@
 </template>
 
 <script setup>
-    import { ref } from 'vue';
+    import { computed, ref } from 'vue';
     import { ChevronRight, Ellipsis, ExternalLink, Globe, Layers, PencilLine, Star, Trash2, X } from '@lucide/vue';
     import {
         AlertDialogAction,
@@ -94,25 +94,47 @@
         DropdownMenuSeparator,
         DropdownMenuTrigger,
     } from 'reka-ui';
+    import { useTabs } from '@/composables/useTabs';
+    import { useTabGroups } from '@/composables/useTabGroups';
 
     defineOptions({ name: 'TabsCard' });
+
+    const props = defineProps({
+        group: { type: Object, required: true }
+    })
+
+    const { getTabsByGroup } = useTabs()
+    const { toggleFavorite, removeGroup, removeTabFromGroup, selectGroup } = useTabGroups()
+
+    const tabs = computed(() => getTabsByGroup(props.group.id))
 
     const isOpen = ref(true);
     const showDeleteDialog = ref(false);
 
+    const dateText = computed(() => {
+        const d = new Date(props.group.createdAt)
+        return d.toISOString().slice(0, 10)
+    })
+
+    const timeText = computed(() => {
+        const d = new Date(props.group.createdAt)
+        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
+    })
+
     function onEdit() { }
+    function onSelectGroup() {
+        selectGroup(props.group.id)
+    }
     function onDelete() {
         showDeleteDialog.value = true;
     }
-    function confirmDelete() { }
-
-    const tabs = [
-        { id: '1', title: 'GitHub', url: 'https://github.com', domain: 'github.com', favicon: 'https://github.com/favicon.ico' },
-        { id: '2', title: 'Vue.js', url: 'https://vuejs.org', domain: 'vuejs.org', favicon: 'https://vuejs.org/logo.svg' },
-        { id: '3', title: 'WXT Docs', url: 'https://wxt.dev', domain: 'wxt.dev', favicon: 'https://wxt.dev/favicon.svg' },
-        { id: '4', title: 'Stack Overflow', url: 'https://stackoverflow.com', domain: 'stackoverflow.com', favicon: 'https://stackoverflow.com/favicon.ico' },
-        { id: '5', title: 'MDN', url: 'https://developer.mozilla.org', domain: 'developer.mozilla.org', favicon: 'https://developer.mozilla.org/favicon.ico' },
-    ];
+    function confirmDelete() {
+        removeGroup(props.group.id)
+        showDeleteDialog.value = false;
+    }
+    function onToggleFavorite() {
+        toggleFavorite(props.group.id)
+    }
 </script>
 
 <style lang="scss" scoped>
@@ -195,6 +217,11 @@
                 &:hover {
                     background: #E8EFFD;
                     color: #1372FD;
+                }
+
+                &.active {
+                    background: #FEF3C7;
+                    color: #F59E0B;
                 }
             }
         }

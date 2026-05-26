@@ -97,10 +97,10 @@
     SelectValue,
     SelectViewport,
   } from 'reka-ui';
+  import { useCategories } from '@/composables/useCategories';
+  import { useTabs } from '@/composables/useTabs';
 
-  defineOptions({
-    name: 'SearchBox'
-  });
+  defineOptions({ name: 'SearchBox' });
 
   const inputRef = ref(null);
 
@@ -108,43 +108,38 @@
   const selectedTab = ref(null);
   const searchQuery = ref('');
 
-  const groups = [
+  const iconMap = {
+    all: Layers,
+    default: Inbox,
+    work: User,
+    personal: User,
+    study: GraduationCap,
+  }
+
+  const { list: categories } = useCategories()
+  const { searchTabs } = useTabs()
+
+  const groups = computed(() => [
     { value: 'all', label: '全部', icon: Layers },
-    { value: 'default', label: '默认', icon: Inbox },
-    { value: 'work', label: '工作', icon: User },
-    { value: 'personal', label: '个人', icon: User },
-    { value: 'study', label: '学习', icon: GraduationCap },
-  ];
+    ...categories.value.map(c => ({ value: c.id, label: c.name, icon: iconMap[c.icon] || Layers })),
+  ])
 
   const currentGroupIcon = computed(() => {
-    return groups.find(g => g.value === selectedGroup.value)?.icon ?? Layers;
+    return groups.value.find(g => g.value === selectedGroup.value)?.icon ?? Layers;
   });
 
   const currentGroup = computed(() => {
-    return groups.find(g => g.value === selectedGroup.value) ?? groups[0];
+    return groups.value.find(g => g.value === selectedGroup.value) ?? groups.value[0];
   });
-
-  const tabs = [
-    { id: '1', group: 'work', title: 'GitHub', url: 'github.com', favicon: 'https://github.com/favicon.ico' },
-    { id: '2', group: 'study', title: 'Vue.js', url: 'vuejs.org', favicon: 'https://vuejs.org/logo.svg' },
-    { id: '3', group: 'work', title: 'WXT', url: 'wxt.dev', favicon: 'https://wxt.dev/favicon.svg' },
-    { id: '4', group: 'default', title: 'Stack Overflow', url: 'stackoverflow.com', favicon: 'https://stackoverflow.com/favicon.ico' },
-    { id: '5', group: 'study', title: 'MDN Web Docs', url: 'developer.mozilla.org', favicon: 'https://developer.mozilla.org/favicon.ico' },
-    { id: '6', group: 'personal', title: 'TypeScript Handbook', url: 'typescriptlang.org', favicon: 'https://www.typescriptlang.org/favicon.ico' },
-  ];
 
   const filteredTabs = computed(() => {
     const q = searchQuery.value.trim().toLowerCase();
-    const groupValue = selectedGroup.value;
-
-    return tabs.filter((tab) => {
-      const matchesGroup = groupValue === 'all' || tab.group === groupValue;
-      const matchesSearch = !q
-        || tab.title.toLowerCase().includes(q)
-        || tab.url.toLowerCase().includes(q);
-
-      return matchesGroup && matchesSearch;
-    });
+    return searchTabs(q, selectedGroup.value).map(tab => ({
+      id: tab.id,
+      title: tab.title,
+      url: tab.url,
+      favicon: tab.favicon,
+    }));
   });
 
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone/i.test(navigator.platform);

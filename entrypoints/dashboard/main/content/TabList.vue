@@ -1,14 +1,14 @@
 <template>
     <div class="tabList">
-        <TabsCard />
-        <TabsCard />
-        <TabsCard />
+        <TabsCard v-for="group in displayedGroups" :key="group.id" :group="group" />
     </div>
 </template>
 
 <script setup>
+import { useTabGroups } from '@/composables/useTabGroups';
 import TabsCard from './TabsCard.vue';
 
+const { displayedGroups } = useTabGroups()
 </script>
 
 <style lang="scss" scoped>

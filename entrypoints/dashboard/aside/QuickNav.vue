@@ -8,23 +8,22 @@
     <div class="group" :class="{ group_act: active === 'recent' }" @click="$emit('navClick', 'recent')">
       <Clock class="icon" :size="20" />
       <span class="txt">最近收纳</span>
-      <span class="num">36</span>
+      <span class="num">{{ counts.recent }}</span>
     </div>
 
     <div class="group" :class="{ group_act: active === 'favorites' }" @click="$emit('navClick', 'favorites')">
       <Star class="icon" :size="20" />
       <span class="txt">收藏</span>
-      <span class="num">12</span>
+      <span class="num">{{ counts.favorites }}</span>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ChartNoAxesCombined, Clock, Star } from '@lucide/vue';
+import { useTabGroups } from '@/composables/useTabGroups';
 
-defineOptions({
-  name: 'QuickNav'
-})
+defineOptions({ name: 'QuickNav' })
 
 defineProps<{
   active: string
@@ -33,6 +32,8 @@ defineProps<{
 defineEmits<{
   navClick: [nav: string]
 }>()
+
+const { counts } = useTabGroups()
 </script>
 
 <style lang="scss" scoped>

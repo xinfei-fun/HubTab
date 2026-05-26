@@ -1,7 +1,7 @@
 <template>
-    <div class="detail-container" :class="{ 'is-empty': isEmpty }">
+    <div class="detail-container" :class="{ 'is-empty': !selectedGroup }">
         <!-- 空状态 -->
-        <div v-if="isEmpty" class="empty-state">
+        <div v-if="!selectedGroup" class="empty-state">
             <div class="empty-box">
                 <Monitor :size="32" stroke-width="1.2" class="empty-icon" />
                 <span class="empty-text">选择标签页查看预览</span>
@@ -14,10 +14,10 @@
             <div class="header">
                 <div class="header-left">
                     <Folder :size="14" class="group-icon" />
-                    <span class="title">今天 10:30</span>
+                    <span class="title">{{ groupTitle }}</span>
                 </div>
                 <div class="header-right">
-                    <button class="icon-btn" :class="{ active: isFavorited }" @click="isFavorited = !isFavorited" title="收藏">
+                    <button class="icon-btn" :class="{ active: selectedGroup?.isFavorite }" @click="toggleFavorite(selectedGroup.id)" title="收藏">
                         <Star :size="14" />
                     </button>
                     <button class="icon-btn" @click="handleClose" title="关闭">
@@ -32,67 +32,19 @@
                 <span class="divider">|</span>
                 <span class="source">
                     <AppWindow :size="13" class="chrome-icon" />
-                    收纳于 Chrome 窗口
+                    收纳于 {{ categoryName }} 窗口
                 </span>
             </div>
 
             <!-- 16:9 网页预览图 -->
             <div class="preview-container">
-                <transition name="fade" mode="out-in">
-                    <!-- CSS 模拟：React -->
-                    <div v-if="activeTabId === '1'" key="react" class="web-preview react-web">
-                        <div class="react-logo-wrapper">
-                            <div class="react-logo-core"></div>
-                            <div class="react-logo-orbit o1"></div>
-                            <div class="react-logo-orbit o2"></div>
-                            <div class="react-logo-orbit o3"></div>
-                        </div>
-                        <h1 class="react-title">React</h1>
-                        <p class="react-desc">The library for web and native user interfaces</p>
-                        <div class="react-buttons">
-                            <span class="btn primary">Learn React</span>
-                            <span class="btn secondary">API Reference</span>
-                        </div>
+                <div class="web-preview generic-web">
+                    <div class="generic-globe">
+                        <Globe :size="32" stroke-width="1.2" />
                     </div>
-
-                    <!-- CSS 模拟：TypeScript -->
-                    <div v-else-if="activeTabId === '2'" key="ts" class="web-preview ts-web">
-                        <div class="ts-box">TS</div>
-                        <h1 class="ts-title">TypeScript</h1>
-                        <p class="ts-desc">JavaScript with syntax for types.</p>
-                    </div>
-
-                    <!-- CSS 模拟：Vite -->
-                    <div v-else-if="activeTabId === '3'" key="vite" class="web-preview vite-web">
-                        <div class="vite-glow"></div>
-                        <div class="vite-logo">
-                            <div class="vite-v">V</div>
-                            <div class="vite-bolt">⚡</div>
-                        </div>
-                        <h1 class="vite-title">Vite</h1>
-                        <p class="vite-desc">Next Generation Frontend Tooling</p>
-                    </div>
-
-                    <!-- CSS 模拟：GitHub -->
-                    <div v-else-if="activeTabId === '5'" key="github" class="web-preview github-web">
-                        <div class="github-icon-wrapper">
-                            <svg class="github-octocat" viewBox="0 0 16 16" width="36" height="36" fill="currentColor">
-                                <path d="M8 0c4.42 0 8 3.58 8 8a8.01 8.01 0 0 1-5.04 7.43c-.4.08-.55-.17-.55-.38 0-.19.01-.82.01-1.49 2.24.49 2.71-.54 2.71-.54.36-.92.87-1.17.87-1.17.72-.49-.05-.48-.05-.48.8.06 1.22.82 1.22.82.71 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.03 2.2-1.03 2.2-1.03.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
-                            </svg>
-                        </div>
-                        <h1 class="github-title">GitHub</h1>
-                        <p class="github-desc">Where the world builds software</p>
-                    </div>
-
-                    <!-- CSS 模拟：通用 MDN / 其他 -->
-                    <div v-else key="generic" class="web-preview generic-web">
-                        <div class="generic-globe">
-                            <Globe :size="32" stroke-width="1.2" />
-                        </div>
-                        <h1 class="generic-title">{{ activeTab?.title || 'Web Page' }}</h1>
-                        <p class="generic-desc">{{ activeTab?.domain || 'webpage' }}</p>
-                    </div>
-                </transition>
+                    <h1 class="generic-title">{{ activeTab?.title || 'Web Page' }}</h1>
+                    <p class="generic-desc">{{ activeTab?.domain || 'webpage' }}</p>
+                </div>
             </div>
 
             <div class="divider-line"></div>
@@ -124,47 +76,51 @@
 </template>
 
 <script setup>
-    import { ref, computed } from 'vue';
+    import { computed, ref, watch } from 'vue';
     import { Monitor, Star, AppWindow, Folder, Globe, ExternalLink, X } from '@lucide/vue';
+    import { useTabGroups } from '@/composables/useTabGroups';
+    import { useTabs } from '@/composables/useTabs';
 
     defineOptions({ name: 'DetailPanel' });
 
-    const isEmpty = ref(false);
-    const isFavorited = ref(false);
-    const activeTabId = ref('1');
+    const { selectedGroup, toggleFavorite, clearSelection } = useTabGroups()
+    const { getTabsByGroup } = useTabs()
 
-    const tabs = [
-        { id: '1', title: 'React 官方文档 - 学习 React', url: 'https://react.dev', domain: 'react.dev', favicon: 'https://react.dev/favicon.ico' },
-        { id: '2', title: 'TypeScript: JavaScript With Syntax For Types.', url: 'https://typescriptlang.org', domain: 'typescriptlang.org', favicon: 'https://typescriptlang.org/favicon.ico' },
-        { id: '3', title: 'Vite 官方文档 | 下一代前端工具链', url: 'https://vitejs.dev', domain: 'vitejs.dev', favicon: 'https://vitejs.dev/favicon.svg' },
-        { id: '4', title: 'ESLint - Pluggable JavaScript Linter', url: 'https://eslint.org', domain: 'eslint.org', favicon: 'https://eslint.org/favicon.ico' },
-        { id: '5', title: 'GitHub - facebook/react: A declarative, efficient...', url: 'https://github.com', domain: 'github.com', favicon: 'https://github.com/favicon.ico' },
-        { id: '6', title: 'MDN Web Docs', url: 'https://developer.mozilla.org', domain: 'developer.mozilla.org', favicon: 'https://developer.mozilla.org/favicon.ico' },
-        { id: '7', title: 'JavaScript | MDN', url: 'https://developer.mozilla.org', domain: 'developer.mozilla.org', favicon: 'https://developer.mozilla.org/favicon.ico' },
-        { id: '8', title: 'CSS: Cascading Style Sheets | MDN', url: 'https://developer.mozilla.org', domain: 'developer.mozilla.org', favicon: 'https://developer.mozilla.org/favicon.ico' },
-        { id: '9', title: 'Stack Overflow - Where Developers Learn', url: 'https://stackoverflow.com', domain: 'stackoverflow.com', favicon: 'https://stackoverflow.com/favicon.ico' },
-        { id: '10', title: 'Vue.js - The Progressive JavaScript Framework', url: 'https://vuejs.org', domain: 'vuejs.org', favicon: 'https://vuejs.org/logo.svg' },
-        { id: '11', title: 'Tailwind CSS - Rapidly build modern websites', url: 'https://tailwindcss.com', domain: 'tailwindcss.com', favicon: 'https://tailwindcss.com/favicon.ico' },
-        { id: '12', title: 'Next.js by Vercel - The React Framework', url: 'https://nextjs.org', domain: 'nextjs.org', favicon: 'https://nextjs.org/favicon.ico' },
-        { id: '13', title: 'Node.js — Run JavaScript Everywhere', url: 'https://nodejs.org', domain: 'nodejs.org', favicon: 'https://nodejs.org/favicon.ico' },
-        { id: '14', title: 'Prisma ORM - Next-generation Node.js ORM', url: 'https://prisma.io', domain: 'prisma.io', favicon: 'https://prisma.io/favicon.ico' },
-        { id: '15', title: 'Docker Hub Container Image Library', url: 'https://hub.docker.com', domain: 'hub.docker.com', favicon: 'https://hub.docker.com/favicon.ico' },
-        { id: '16', title: 'AWS Management Console', url: 'https://aws.amazon.com', domain: 'aws.amazon.com', favicon: 'https://aws.amazon.com/favicon.ico' },
-        { id: '17', title: 'Figma: The Collaborative Interface Design Tool', url: 'https://figma.com', domain: 'figma.com', favicon: 'https://figma.com/favicon.ico' },
-        { id: '18', title: 'Linear – The issue tracking tool you\'ll enjoy', url: 'https://linear.app', domain: 'linear.app', favicon: 'https://linear.app/favicon.ico' },
-        { id: '19', title: 'Notion – Your wiki, docs & projects together', url: 'https://notion.so', domain: 'notion.so', favicon: 'https://notion.so/favicon.ico' },
-        { id: '20', title: 'Stripe Docs - API Reference', url: 'https://stripe.com/docs', domain: 'stripe.com', favicon: 'https://stripe.com/favicon.ico' },
-        { id: '21', title: 'Rust Programming Language', url: 'https://rust-lang.org', domain: 'rust-lang.org', favicon: 'https://rust-lang.org/favicon.ico' },
-        { id: '22', title: 'Go Documentation', url: 'https://go.dev/doc', domain: 'go.dev', favicon: 'https://go.dev/favicon.ico' },
-        { id: '23', title: 'Kubernetes Documentation', url: 'https://kubernetes.io/docs', domain: 'kubernetes.io', favicon: 'https://kubernetes.io/favicon.ico' },
-        { id: '24', title: 'NPM - The Node Package Manager', url: 'https://npmjs.com', domain: 'npmjs.com', favicon: 'https://npmjs.com/favicon.ico' },
-        { id: '25', title: 'WXT - Next-gen Web Extension Framework', url: 'https://wxt.dev', domain: 'wxt.dev', favicon: 'https://wxt.dev/favicon.svg' },
-    ];
+    const activeTabId = ref(null)
 
-    const activeTab = computed(() => tabs.find(t => t.id === activeTabId.value));
+    const tabs = computed(() => {
+        if (!selectedGroup.value) return []
+        return getTabsByGroup(selectedGroup.value.id)
+    })
+
+    watch([selectedGroup, tabs], () => {
+        if (tabs.value.length > 0 && !tabs.value.find(t => t.id === activeTabId.value)) {
+            activeTabId.value = tabs.value[0].id
+        }
+    })
+
+    const groupTitle = computed(() => {
+        const g = selectedGroup.value
+        if (!g) return ''
+        const d = new Date(g.createdAt)
+        const today = new Date()
+        const isToday = d.toDateString() === today.toDateString()
+        const prefix = isToday ? '今天' : d.toISOString().slice(0, 10)
+        const time = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
+        return prefix + ' ' + time
+    })
+
+    const categoryName = computed(() => {
+        const g = selectedGroup.value
+        if (!g) return ''
+        const map = { work: '工作', personal: '个人', study: '学习', default: '默认' }
+        return map[g.categoryId] || g.categoryId
+    })
+
+    const activeTab = computed(() => tabs.value.find(t => t.id === activeTabId.value))
 
     function handleClose() {
-        isEmpty.value = true;
+        clearSelection()
     }
 </script>
 

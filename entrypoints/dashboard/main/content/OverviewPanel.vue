@@ -130,34 +130,54 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject } from 'vue';
+import { computed } from 'vue';
 import { AlertTriangle, Copy, Database, FolderOpen, Layers, Link2Off, TrendingUp } from '@lucide/vue';
+import { useTabGroups } from '@/composables/useTabGroups';
+import { useTabs } from '@/composables/useTabs';
 
 defineOptions({ name: 'OverviewPanel' });
 
-const navigate = inject<(nav: string) => void>('navigate', () => {});
+const { allGroups, setNav } = useTabGroups()
+const { allTabs } = useTabs()
 
-const stats = {
-  totalTabs: 128,
-  memorySavedMB: 42.3,
-  thisWeekNew: 17,
-  deadLinks: 3,
-};
+function navigate(nav: string) {
+  setNav(nav)
+}
 
-const groupDist = [
-  { name: '工作', value: 45, color: '#1372FD' },
-  { name: '个人', value: 32, color: '#FF9800' },
-  { name: '学习', value: 23, color: '#9C27B0' },
-  { name: '未分组', value: 28, color: '#CBD5E1' },
-];
+const totalTabs = computed(() => allTabs.value.length)
+const thisWeekNew = computed(() => {
+  const oneWeekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000
+  return allGroups.value.filter(g => g.createdAt > oneWeekAgo).length
+})
 
-const total = groupDist.reduce((s, g) => s + g.value, 0);
+const stats = computed(() => ({
+  totalTabs: totalTabs.value,
+  memorySavedMB: '42.3',
+  thisWeekNew: thisWeekNew.value,
+  deadLinks: 0,
+}))
+
+const groupDist = computed(() => {
+  const catMap: Record<string, number> = {}
+  allTabs.value.forEach(t => {
+    catMap[t.categoryId] = (catMap[t.categoryId] || 0) + 1
+  })
+  return [
+    { name: '工作', value: catMap['work'] || 0, color: '#1372FD' },
+    { name: '个人', value: catMap['personal'] || 0, color: '#FF9800' },
+    { name: '学习', value: catMap['study'] || 0, color: '#9C27B0' },
+    { name: '未分组', value: catMap['default'] || 0, color: '#CBD5E1' },
+  ]
+})
+
+const total = computed(() => groupDist.value.reduce((s, g) => s + g.value, 0));
 const circ = 2 * Math.PI * 56;
 
 const donutSegments = computed(() => {
   let cum = 0;
-  return groupDist.map((g) => {
-    const pct = g.value / total;
+  const t = total.value || 1;
+  return groupDist.value.map((g) => {
+    const pct = g.value / t;
     const dash = pct * circ;
     const seg = {
       ...g,
@@ -170,31 +190,42 @@ const donutSegments = computed(() => {
   });
 });
 
-const weeklyTrend = [
-  { day: '周一', count: 8 },
-  { day: '周二', count: 12 },
-  { day: '周三', count: 5 },
-  { day: '周四', count: 15 },
-  { day: '周五', count: 9 },
-  { day: '周六', count: 3 },
-  { day: '周日', count: 6 },
-];
-const maxWeekly = Math.max(...weeklyTrend.map((d) => d.count));
+const weeklyTrend = computed(() => {
+  const days = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+  const counts = new Array(7).fill(0)
+  const now = new Date()
+  const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000
+  allGroups.value.forEach(g => {
+    if (g.createdAt > sevenDaysAgo) {
+      const d = new Date(g.createdAt)
+      counts[d.getDay()]++
+    }
+  })
+  const today = now.getDay()
+  return days.map((day, i) => ({
+    day: days[(today + 1 + i) % 7],
+    count: counts[(today + 1 + i) % 7],
+  }))
+})
+const maxWeekly = computed(() => Math.max(1, ...weeklyTrend.value.map((d) => d.count)))
 
 const health = {
-  duplicates: { count: 2, desc: 'github.com 重复 3 次' },
-  deadLinks: { count: 3, desc: '2 个 404，1 个超时' },
-  ungrouped: { count: 28, desc: '建议归档至分组' },
-};
+  duplicates: { count: 0, desc: '暂无重复' },
+  deadLinks: { count: 0, desc: '暂无失效' },
+  ungrouped: { count: allTabs.value.filter(t => t.categoryId === 'default').length, desc: '建议归档至分组' },
+}
 
-const topSites = [
-  { domain: 'github.com', count: 15 },
-  { domain: 'stackoverflow.com', count: 12 },
-  { domain: 'vuejs.org', count: 8 },
-  { domain: 'mdn.io', count: 6 },
-  { domain: 'npmjs.com', count: 4 },
-];
-const maxSiteCount = topSites[0]?.count ?? 1;
+const topSites = computed(() => {
+  const domainMap: Record<string, number> = {}
+  allTabs.value.forEach(t => {
+    domainMap[t.domain] = (domainMap[t.domain] || 0) + 1
+  })
+  return Object.entries(domainMap)
+    .map(([domain, count]) => ({ domain, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 5)
+})
+const maxSiteCount = computed(() => topSites.value[0]?.count ?? 1)
 </script>
 
 <style lang="scss" scoped>

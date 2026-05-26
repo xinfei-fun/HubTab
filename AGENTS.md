@@ -48,13 +48,44 @@ Reka UI 的 `SelectPortal` / `ComboboxPortal` 将内容传送到 `<body>`。**Sc
 dashboard/App.vue
 ├── aside/
 │   ├── LogoBar.vue       （logo + 应用名）
-│   ├── RecentlyList.vue  （全部 / 最近收纳 / 收藏）
-│   └── MyGroupList.vue   （分组：默认/工作/个人/学习）
+│   ├── QuickNav.vue      （总揽 / 最近收纳 / 收藏）
+│   ├── MyGroupList.vue   （分组：全部/工作/个人/学习 — 动态渲染）
+│   └── UserBlock.vue     （登录态 / 用户菜单）
 └── main/
-    └── head/
-        ├── SearchBox.vue   （Select + Combobox 搜索栏，⌘K 快捷键）
-        └── SyncStatus.vue  （同步云朵图标 + 分享）
+    ├── head/
+    │   ├── SearchBox.vue   （Select + Combobox 搜索栏，⌘K 快捷键）
+    │   └── SyncStatus.vue  （同步云朵图标 + 分享）
+    ├── content/
+    │   ├── OverviewPanel.vue（统计、分组分布、趋势图、标签健康）
+    │   ├── TabList.vue      （标签组列表 — v-for displayedGroups）
+    │   ├── TabsCard.vue     （单个标签组卡片，点击选中 → DetailPanel）
+    │   └── DetailPanel.vue  （选中组的详情：标签列表 + 预览）
+    └── footer/
+        └── Footer.vue
 ```
+
+## 数据层
+
+- **数据库**：Dexie.js (IndexedDB)，Schema 在 `composables/useDb.ts`
+- **类型**：`types/index.ts` — TabGroup、Tab、Category、PendingChange
+- **数据流**：Composables 模块级单例 → 共享 shallowRef → `liveQuery` 自动同步 IDB → Vue 组件直接 import
+
+### Composable
+
+| 文件 | 职责 |
+|------|------|
+| `composables/useDb.ts` | Dexie 实例 + 表定义 |
+| `composables/useLiveQuery.ts` | Dexie `liveQuery` → Vue `shallowRef` 封装 |
+| `composables/useTabGroups.ts` | 标签组 CRUD、activeNav、selectedGroupId、统计计数 |
+| `composables/useTabs.ts` | 标签 CRUD、getTabsByGroup、searchTabs |
+| `composables/useCategories.ts` | 分组 CRUD、默认种子（工作/个人/学习） |
+| `composables/useSeed.ts` | 开发用假数据——暴露 `window.__seed__()` |
+
+### 开发时填充假数据
+
+打开 Dashboard → F12 控制台 → 输入 `__seed__()` 回车。塞入 5 组标签（work x2、personal x2、study x1），含 24 个真实网站 favicon。
+
+重复调用不会重复写入（检测 `tabGroups` 表非空则跳过）。
 
 ## Vue SFC 中的 SCSS
 

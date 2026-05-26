@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { computed, provide, ref } from 'vue';
+import { computed } from 'vue';
+import { useTabGroups } from '@/composables/useTabGroups';
+import { useCategories } from '@/composables/useCategories';
+import '@/composables/useSeed';
 import LogoBar from './aside/LogoBar.vue';
 import QuickNav from './aside/QuickNav.vue';
 import MyGroupList from './aside/MyGroupList.vue';
@@ -11,27 +14,24 @@ import DetailPanel from './main/content/DetailPanel.vue';
 import OverviewPanel from './main/content/OverviewPanel.vue';
 import Footer from './main/footer/Footer.vue';
 
-defineOptions({
-  name: 'App'
-})
+import { seedMockData } from '@/composables/useSeed';
 
-const activeNav = ref('recent')
+defineOptions({ name: 'App' })
+
+const { activeNav, setNav } = useTabGroups()
+const { seedDefaults } = useCategories()
 
 const showOverview = computed(() => activeNav.value === 'overview')
 
-function onNavClick(nav: string) {
-  activeNav.value = nav
-}
-
-provide('navigate', onNavClick)
+seedDefaults()
 </script>
 
 <template>
   <div class="container">
     <aside class="aside">
       <LogoBar />
-      <QuickNav :active="activeNav" @nav-click="onNavClick" />
-      <MyGroupList :active="activeNav" @nav-click="onNavClick" />
+      <QuickNav :active="activeNav" @nav-click="setNav" />
+      <MyGroupList :active="activeNav" @nav-click="setNav" />
       <UserBlock />
     </aside>
     <main class="main">
