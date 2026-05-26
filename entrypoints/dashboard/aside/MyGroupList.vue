@@ -5,19 +5,19 @@
       <SquarePlus class="addBtn" :size="16" stroke-width="2" />
     </header>
     <section class="list">
-      <div class="item item_act">
-        <Inbox class="icon" :size="20" stroke-width="1.5" />
-        <span class="txt">默认</span>
+      <div class="item" :class="{ item_act: active === 'all' }" @click="$emit('navClick', 'all')">
+        <Layers class="icon" :size="20" stroke-width="1.5" />
+        <span class="txt">全部</span>
       </div>
-      <div class="item">
+      <div class="item" :class="{ item_act: active === 'work' }" @click="$emit('navClick', 'work')">
         <Briefcase class="icon" :size="20" stroke-width="1.5" />
         <span class="txt">工作</span>
       </div>
-      <div class="item">
+      <div class="item" :class="{ item_act: active === 'personal' }" @click="$emit('navClick', 'personal')">
         <User class="icon" :size="20" stroke-width="1.5" />
         <span class="txt">个人</span>
       </div>
-      <div class="item">
+      <div class="item" :class="{ item_act: active === 'study' }" @click="$emit('navClick', 'study')">
         <GraduationCap class="icon" :size="20" stroke-width="1.5" />
         <span class="txt">学习</span>
       </div>
@@ -25,12 +25,20 @@
   </div>
 </template>
 
-<script setup>
-import { Briefcase, GraduationCap, Inbox, SquarePlus, User } from '@lucide/vue';
+<script setup lang="ts">
+import { Briefcase, GraduationCap, Layers, SquarePlus, User } from '@lucide/vue';
 
 defineOptions({
   name: 'MyGroupList'
 })
+
+defineProps<{
+  active: string
+}>()
+
+defineEmits<{
+  navClick: [nav: string]
+}>()
 </script>
 
 <style lang="scss" scoped>

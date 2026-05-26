@@ -1,28 +1,37 @@
-<script setup>
-  import LogoBar from './aside/LogoBar.vue';
-  import RecentlyList from './aside/RecentlyList.vue';
-  import MyGroupList from './aside/MyGroupList.vue';
-  import UserBlock from './aside/UserBlock.vue';
-  import SearchBox from './main/head/SearchBox.vue';
-  import SyncStatus from './main/head/SyncStatus.vue';
-  import TabList from './main/content/TabList.vue';
-  import DetailPanel from './main/content/DetailPanel.vue';
-  import Footer from './main/footer/Footer.vue';
+<script setup lang="ts">
+import { computed, provide, ref } from 'vue';
+import LogoBar from './aside/LogoBar.vue';
+import RecentlyList from './aside/RecentlyList.vue';
+import MyGroupList from './aside/MyGroupList.vue';
+import UserBlock from './aside/UserBlock.vue';
+import SearchBox from './main/head/SearchBox.vue';
+import SyncStatus from './main/head/SyncStatus.vue';
+import TabList from './main/content/TabList.vue';
+import DetailPanel from './main/content/DetailPanel.vue';
+import OverviewPanel from './main/content/OverviewPanel.vue';
+import Footer from './main/footer/Footer.vue';
 
+defineOptions({
+  name: 'App'
+})
 
-  defineOptions({
-    name: 'App'
+const activeNav = ref('recent')
 
-  })
+const showOverview = computed(() => activeNav.value === 'overview')
 
+function onNavClick(nav: string) {
+  activeNav.value = nav
+}
+
+provide('navigate', onNavClick)
 </script>
 
 <template>
   <div class="container">
     <aside class="aside">
       <LogoBar />
-      <RecentlyList />
-      <MyGroupList />
+      <RecentlyList :active="activeNav" @nav-click="onNavClick" />
+      <MyGroupList :active="activeNav" @nav-click="onNavClick" />
       <UserBlock />
     </aside>
     <main class="main">
@@ -31,8 +40,11 @@
         <SyncStatus />
       </header>
       <article class="article">
-        <TabList class="left" />
-        <DetailPanel class="right" />
+        <OverviewPanel v-if="showOverview" />
+        <template v-else>
+          <TabList class="left" />
+          <DetailPanel class="right" />
+        </template>
       </article>
       <Footer />
     </main>
@@ -107,7 +119,6 @@
         flex: 1;
         padding-top: 24px;
         padding-inline: 24px;
-        // padding-bottom: 8px;
         display: flex;
         gap: 16px;
 

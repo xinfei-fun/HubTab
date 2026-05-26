@@ -1,18 +1,17 @@
 <template>
   <div class="groupContainer">
-    <div class="group group_act">
-      <Layers class="icon" :size="20" />
-      <span class="txt">全部</span>
-      <span class="num">128</span>
+    <div class="group" :class="{ group_act: active === 'overview' }" @click="$emit('navClick', 'overview')">
+      <ChartNoAxesCombined class="icon" :size="20" />
+      <span class="txt">总揽</span>
     </div>
 
-    <div class="group">
+    <div class="group" :class="{ group_act: active === 'recent' }" @click="$emit('navClick', 'recent')">
       <Clock class="icon" :size="20" />
       <span class="txt">最近收纳</span>
       <span class="num">36</span>
     </div>
 
-    <div class="group">
+    <div class="group" :class="{ group_act: active === 'favorites' }" @click="$emit('navClick', 'favorites')">
       <Star class="icon" :size="20" />
       <span class="txt">收藏</span>
       <span class="num">12</span>
@@ -20,12 +19,20 @@
   </div>
 </template>
 
-<script setup>
-import { Clock, Layers, Star } from '@lucide/vue';
+<script setup lang="ts">
+import { ChartNoAxesCombined, Clock, Star } from '@lucide/vue';
 
 defineOptions({
   name: 'RecentlyList'
 })
+
+defineProps<{
+  active: string
+}>()
+
+defineEmits<{
+  navClick: [nav: string]
+}>()
 </script>
 
 <style lang="scss" scoped>
