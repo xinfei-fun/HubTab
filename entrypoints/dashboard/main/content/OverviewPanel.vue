@@ -8,13 +8,6 @@
           <span class="stat-label">收纳总数</span>
         </div>
       </div>
-      <div class="stat-card">
-        <div class="stat-icon stat-icon--green"><Database :size="20" /></div>
-        <div class="stat-info">
-          <span class="stat-value">{{ stats.memorySavedMB }}<span class="stat-unit"> MB</span></span>
-          <span class="stat-label">节省内存</span>
-        </div>
-      </div>
       <div class="stat-card" @click="navigate('recent')">
         <div class="stat-icon stat-icon--purple"><TrendingUp :size="20" /></div>
         <div class="stat-info">
@@ -22,12 +15,23 @@
           <span class="stat-label">本周新增</span>
         </div>
       </div>
-      <div class="stat-card">
-        <div class="stat-icon stat-icon--red"><AlertTriangle :size="20" /></div>
-        <div class="stat-info">
-          <span class="stat-value">{{ stats.deadLinks }}</span>
-          <span class="stat-label">失效链接</span>
+    </section>
+
+    <section class="top-sites-card">
+      <h3 class="chart-title">热门站点 Top 5</h3>
+      <div v-if="topSites.length" class="sites-list">
+        <div v-for="(site, idx) in topSites" :key="site.domain" class="site-row">
+          <span class="site-rank">{{ idx + 1 }}</span>
+          <span class="site-domain">{{ site.domain }}</span>
+          <div class="site-bar">
+            <div class="site-bar-fill" :style="{ width: (site.count / maxSiteCount * 100) + '%' }"></div>
+          </div>
+          <span class="site-count">{{ site.count }} tabs</span>
         </div>
+      </div>
+      <div v-else class="sites-empty">
+        <Globe :size="32" stroke-width="1.5" class="sites-empty-icon" />
+        <span class="sites-empty-text">暂无站点数据</span>
       </div>
     </section>
 
@@ -79,59 +83,12 @@
         </div>
       </div>
     </section>
-
-    <section class="health-card">
-      <h3 class="chart-title">标签健康</h3>
-      <div class="health-list">
-        <div class="health-item">
-          <div class="health-left">
-            <Copy :size="16" class="health-icon health-icon--amber" />
-            <span class="health-text">重复标签</span>
-            <span class="health-badge">{{ health.duplicates.count }} 个</span>
-          </div>
-          <span class="health-desc">{{ health.duplicates.desc }}</span>
-          <button class="health-action" @click="navigate('all')">查看 &rarr;</button>
-        </div>
-        <div class="health-item">
-          <div class="health-left">
-            <Link2Off :size="16" class="health-icon health-icon--red" />
-            <span class="health-text">失效链接</span>
-            <span class="health-badge">{{ health.deadLinks.count }} 个</span>
-          </div>
-          <span class="health-desc">{{ health.deadLinks.desc }}</span>
-          <button class="health-action" @click="navigate('all')">查看 &rarr;</button>
-        </div>
-        <div class="health-item">
-          <div class="health-left">
-            <FolderOpen :size="16" class="health-icon health-icon--slate" />
-            <span class="health-text">未分组</span>
-            <span class="health-badge">{{ health.ungrouped.count }} 个</span>
-          </div>
-          <span class="health-desc">{{ health.ungrouped.desc }}</span>
-          <button class="health-action" @click="navigate('all')">归档 &rarr;</button>
-        </div>
-      </div>
-    </section>
-
-    <section class="top-sites-card">
-      <h3 class="chart-title">热门站点 Top 5</h3>
-      <div class="sites-list">
-        <div v-for="(site, idx) in topSites" :key="site.domain" class="site-row">
-          <span class="site-rank">{{ idx + 1 }}</span>
-          <span class="site-domain">{{ site.domain }}</span>
-          <div class="site-bar">
-            <div class="site-bar-fill" :style="{ width: (site.count / maxSiteCount * 100) + '%' }"></div>
-          </div>
-          <span class="site-count">{{ site.count }} tabs</span>
-        </div>
-      </div>
-    </section>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { AlertTriangle, Copy, Database, FolderOpen, Layers, Link2Off, TrendingUp } from '@lucide/vue';
+import { Globe, Layers, TrendingUp } from '@lucide/vue';
 import { useTabGroups } from '@/composables/useTabGroups';
 import { useTabs } from '@/composables/useTabs';
 
@@ -152,9 +109,7 @@ const thisWeekNew = computed(() => {
 
 const stats = computed(() => ({
   totalTabs: totalTabs.value,
-  memorySavedMB: '42.3',
   thisWeekNew: thisWeekNew.value,
-  deadLinks: 0,
 }))
 
 const groupDist = computed(() => {
@@ -209,12 +164,6 @@ const weeklyTrend = computed(() => {
 })
 const maxWeekly = computed(() => Math.max(1, ...weeklyTrend.value.map((d) => d.count)))
 
-const health = {
-  duplicates: { count: 0, desc: '暂无重复' },
-  deadLinks: { count: 0, desc: '暂无失效' },
-  ungrouped: { count: allTabs.value.filter(t => t.categoryId === 'default').length, desc: '建议归档至分组' },
-}
-
 const topSites = computed(() => {
   const domainMap: Record<string, number> = {}
   allTabs.value.forEach(t => {
@@ -238,7 +187,7 @@ const maxSiteCount = computed(() => topSites.value[0]?.count ?? 1)
 
 .stats-row {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 16px;
 
   .stat-card {
@@ -274,9 +223,7 @@ const maxSiteCount = computed(() => topSites.value[0]?.count ?? 1)
       flex: none;
 
       &--blue { background: #E8EFFD; color: #1372FD; }
-      &--green { background: #E8F5E9; color: #4CAF50; }
       &--purple { background: #F3E5F5; color: #9C27B0; }
-      &--red { background: #FFEBEE; color: #EF5350; }
     }
 
     .stat-info {
@@ -290,12 +237,6 @@ const maxSiteCount = computed(() => topSites.value[0]?.count ?? 1)
       font-weight: 700;
       color: #1A202C;
       line-height: 1.2;
-    }
-
-    .stat-unit {
-      font-size: 12px;
-      font-weight: 500;
-      color: #A0A8B8;
     }
 
     .stat-label {
@@ -441,87 +382,29 @@ const maxSiteCount = computed(() => topSites.value[0]?.count ?? 1)
   color: #6B7689;
 }
 
-.health-card {
-  background: #fff;
-  border: 1px solid #edf0f3;
-  border-radius: 12px;
-  padding: 20px 24px;
-}
-
-.health-list {
-  display: flex;
-  flex-direction: column;
-}
-
-.health-item {
-  display: flex;
-  align-items: center;
-  padding-block: 12px;
-  gap: 12px;
-
-  & + & {
-    border-top: 1px solid #f1f5f9;
-  }
-}
-
-.health-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: none;
-}
-
-.health-icon {
-  flex: none;
-
-  &--amber { color: #F59E0B; }
-  &--red { color: #EF4444; }
-  &--slate { color: #64748B; }
-}
-
-.health-text {
-  font-size: 13px;
-  font-weight: 500;
-  color: #4A5568;
-}
-
-.health-badge {
-  font-size: 12px;
-  font-weight: 600;
-  color: #1A202C;
-  background: #f1f5f9;
-  padding: 2px 8px;
-  border-radius: 99px;
-}
-
-.health-desc {
-  flex: 1;
-  font-size: 12px;
-  color: #A0A8B8;
-}
-
-.health-action {
-  flex: none;
-  font-size: 12px;
-  font-weight: 500;
-  color: #1372FD;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 6px;
-  transition: background 150ms;
-
-  &:hover {
-    background: #E8EFFD;
-  }
-}
-
 .top-sites-card {
   background: #fff;
   border: 1px solid #edf0f3;
   border-radius: 12px;
   padding: 20px 24px;
+
+  .sites-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding-block: 28px;
+  }
+
+  .sites-empty-icon {
+    color: #CBD5E1;
+  }
+
+  .sites-empty-text {
+    font-size: 13px;
+    color: #A0A8B8;
+  }
 }
 
 .sites-list {
