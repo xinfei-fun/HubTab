@@ -12,16 +12,18 @@ import SyncStatus from './main/head/SyncStatus.vue';
 import TabList from './main/content/TabList.vue';
 import DetailPanel from './main/content/DetailPanel.vue';
 import OverviewPanel from './main/content/OverviewPanel.vue';
+import EmptyListState from './main/content/EmptyListState.vue';
 import Footer from './main/footer/Footer.vue';
 
 import { seedMockData } from '@/composables/useSeed';
 
 defineOptions({ name: 'App' })
 
-const { activeNav, setNav } = useTabGroups()
+const { activeNav, setNav, displayedGroups } = useTabGroups()
 const { seedDefaults } = useCategories()
 
 const showOverview = computed(() => activeNav.value === 'overview')
+const listIsEmpty = computed(() => !showOverview.value && displayedGroups.value.length === 0)
 
 seedDefaults()
 </script>
@@ -41,6 +43,7 @@ seedDefaults()
       </header>
       <article class="article">
         <OverviewPanel v-if="showOverview" />
+        <EmptyListState v-else-if="listIsEmpty" />
         <template v-else>
           <TabList class="left" />
           <DetailPanel class="right" />
