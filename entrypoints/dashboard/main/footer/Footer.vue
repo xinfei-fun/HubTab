@@ -7,11 +7,11 @@ defineOptions({
 <template>
   <footer class="footer">
     <span class="footer-divider">&middot;</span>
-    <a href="#">&#24110;&#21161;&#20013;&#24515;</a>
+    <a href="#">帮助中心</a>
     <span class="footer-divider">&middot;</span>
-    <a href="#">&#38544;&#31169;&#25919;&#31574;</a>
+    <a href="https://xinfei-fun.github.io/HubTab/privacy.html" target="_blank" rel="noopener">隐私政策</a>
     <span class="footer-divider">&middot;</span>
-    <a href="#">&#20351;&#29992;&#26465;&#27454;</a>
+    <a href="#">使用条款</a>
     <span class="footer-divider">&middot;</span>
   </footer>
 </template>
