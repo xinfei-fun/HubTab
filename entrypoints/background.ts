@@ -1,11 +1,73 @@
+import { useDb } from '@/composables/useDb'
+
+const DASHBOARD_URL = browser.runtime.getURL('/dashboard.html')
+const db = useDb()
+
+function extractDomain(url: string): string {
+  try {
+    return new URL(url).hostname
+  } catch {
+    return url
+  }
+}
+
+function isCollectable(url?: string): boolean {
+  if (!url) return false
+  return !url.startsWith('chrome://') &&
+    !url.startsWith('chrome-extension://') &&
+    !url.startsWith('about:') &&
+    url !== DASHBOARD_URL
+}
+
 export default defineBackground(() => {
-  browser.action.onClicked.addListener(async () => {
-    const url = browser.runtime.getURL('/dashboard.html');
-    const tabs = await browser.tabs.query({ url });
-    if (tabs.length > 0) {
-      await browser.tabs.update(tabs[0].id!, { active: true });
-    } else {
-      await browser.tabs.create({ url, pinned: true });
+  browser.runtime.onInstalled.addListener(async ({ reason }) => {
+    if (reason === 'install') {
+      const existing = await browser.tabs.query({ url: DASHBOARD_URL })
+      if (existing.length === 0) {
+        await browser.tabs.create({ url: DASHBOARD_URL, pinned: true })
+      }
     }
-  });
-});
+  })
+
+  browser.action.onClicked.addListener(async () => {
+    const allTabs = await browser.tabs.query({ currentWindow: true })
+    const dashboardTab = allTabs.find(t => t.url === DASHBOARD_URL)
+    const collectable = allTabs.filter(t => t.id !== dashboardTab?.id && isCollectable(t.url))
+
+    if (collectable.length > 0) {
+      const now = Date.now()
+      const groupId = crypto.randomUUID()
+      const tabOrder: string[] = []
+
+      const tabs = collectable.map((tab, idx) => {
+        const id = crypto.randomUUID()
+        tabOrder.push(id)
+        return {
+          id, groupId, categoryId: 'uncategorized',
+          title: tab.title || '', url: tab.url || '',
+          domain: extractDomain(tab.url || ''),
+          favicon: tab.favIconUrl || '', sortOrder: idx,
+          createdAt: now, updatedAt: now, deletedAt: null,
+        }
+      })
+
+      await db.transaction('rw', [db.tabGroups, db.tabs], async () => {
+        await db.tabGroups.add({
+          id: groupId, categoryId: 'uncategorized', isFavorite: false,
+          sourceType: 'chrome_window', tabOrder,
+          createdAt: now, updatedAt: now, deletedAt: null,
+        })
+        await db.tabs.bulkAdd(tabs)
+      })
+
+      const tabIds = collectable.map(t => t.id!).filter((id): id is number => id !== undefined)
+      await browser.tabs.remove(tabIds)
+    }
+
+    if (dashboardTab) {
+      await browser.tabs.update(dashboardTab.id!, { active: true })
+    } else {
+      await browser.tabs.create({ url: DASHBOARD_URL, pinned: true })
+    }
+  })
+})

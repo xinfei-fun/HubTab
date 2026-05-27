@@ -5,7 +5,7 @@ import { useCategories } from '@/composables/useCategories';
 import '@/composables/useSeed';
 import LogoBar from './aside/LogoBar.vue';
 import QuickNav from './aside/QuickNav.vue';
-import MyGroupList from './aside/MyGroupList.vue';
+import CategoryList from './aside/CategoryList.vue';
 import UserBlock from './aside/UserBlock.vue';
 import SearchBox from './main/head/SearchBox.vue';
 import SyncStatus from './main/head/SyncStatus.vue';
@@ -33,7 +33,7 @@ seedDefaults()
     <aside class="aside">
       <LogoBar />
       <QuickNav :active="activeNav" @nav-click="setNav" />
-      <MyGroupList :active="activeNav" @nav-click="setNav" />
+      <CategoryList :active="activeNav" @nav-click="setNav" />
       <UserBlock />
     </aside>
     <main class="main">

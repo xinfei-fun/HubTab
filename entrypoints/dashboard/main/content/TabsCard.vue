@@ -5,7 +5,7 @@
 
         <CollapsibleTrigger class="card-header" as="div" @click="onSelectGroup">
             <ChevronRight class="chevron" :size="14" />
-            <Layers :size="16" class="groupIcon" />
+            <component :is="categoryIcon" :size="16" class="groupIcon" />
             <span class="date">{{ dateText }}</span>
             <span class="time">{{ timeText }}</span>
             <div class="divider"></div>
@@ -74,7 +74,7 @@
 
 <script setup>
     import { computed, ref } from 'vue';
-    import { ChevronRight, Ellipsis, ExternalLink, Globe, Layers, PencilLine, Star, Trash2, X } from '@lucide/vue';
+    import { ChevronRight, Ellipsis, ExternalLink, Globe, PencilLine, Star, Trash2, X } from '@lucide/vue';
     import {
         AlertDialogAction,
         AlertDialogCancel,
@@ -94,8 +94,9 @@
         DropdownMenuSeparator,
         DropdownMenuTrigger,
     } from 'reka-ui';
-    import { useTabs } from '@/composables/useTabs';
-    import { useTabGroups } from '@/composables/useTabGroups';
+import { useTabs } from '@/composables/useTabs';
+import { useTabGroups } from '@/composables/useTabGroups';
+import { useCategories, CATEGORY_ICONS } from '@/composables/useCategories';
 
     defineOptions({ name: 'TabsCard' });
 
@@ -103,13 +104,19 @@
         group: { type: Object, required: true }
     })
 
-    const { getTabsByGroup } = useTabs()
-    const { toggleFavorite, removeGroup, removeTabFromGroup, selectGroup } = useTabGroups()
+const { getTabsByGroup } = useTabs()
+const { toggleFavorite, removeGroup, removeTabFromGroup, selectGroup } = useTabGroups()
+const { list: categories } = useCategories()
 
-    const tabs = computed(() => getTabsByGroup(props.group.id))
+const tabs = computed(() => getTabsByGroup(props.group.id))
 
-    const isOpen = ref(true);
-    const showDeleteDialog = ref(false);
+const isOpen = ref(true);
+const showDeleteDialog = ref(false);
+
+const categoryIcon = computed(() => {
+  const cat = categories.value.find(c => c.id === props.group.categoryId)
+  return CATEGORY_ICONS[cat?.icon ?? 'all']
+})
 
     const dateText = computed(() => {
         const d = new Date(props.group.createdAt)

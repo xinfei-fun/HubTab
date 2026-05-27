@@ -1,7 +1,7 @@
 <template>
   <div class="myGroupList">
     <header class="head">
-      <span class="title">我的分组</span>
+      <span class="title">我的类别</span>
       <SquarePlus class="addBtn" :size="16" stroke-width="2" />
     </header>
     <section class="list">
@@ -16,7 +16,7 @@
         :class="{ item_act: active === cat.id }"
         @click="$emit('navClick', cat.id)"
       >
-        <component :is="iconMap[cat.icon] || iconMap.all" class="icon" :size="20" stroke-width="1.5" />
+        <component :is="CATEGORY_ICONS[cat.icon] || CATEGORY_ICONS.all" class="icon" :size="20" stroke-width="1.5" />
         <span class="txt">{{ cat.name }}</span>
       </div>
     </section>
@@ -24,10 +24,10 @@
 </template>
 
 <script setup lang="ts">
-import { Briefcase, GraduationCap, Layers, SquarePlus, User } from '@lucide/vue';
-import { useCategories } from '@/composables/useCategories';
+import { Layers, SquarePlus } from '@lucide/vue';
+import { useCategories, CATEGORY_ICONS } from '@/composables/useCategories';
 
-defineOptions({ name: 'MyGroupList' })
+defineOptions({ name: 'CategoryList' })
 
 defineProps<{
   active: string
@@ -38,13 +38,6 @@ defineEmits<{
 }>()
 
 const { list: categories } = useCategories()
-
-const iconMap: Record<string, typeof Layers> = {
-  all: Layers,
-  work: Briefcase,
-  personal: User,
-  study: GraduationCap,
-}
 </script>
 
 <style lang="scss" scoped>

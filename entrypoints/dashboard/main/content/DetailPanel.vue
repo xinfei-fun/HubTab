@@ -75,7 +75,7 @@
     </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
     import { computed, ref, watch } from 'vue';
     import { Monitor, Star, AppWindow, Folder, Globe, ExternalLink, X } from '@lucide/vue';
     import { useTabGroups } from '@/composables/useTabGroups';
@@ -86,7 +86,7 @@
     const { selectedGroup, toggleFavorite, clearSelection } = useTabGroups()
     const { getTabsByGroup } = useTabs()
 
-    const activeTabId = ref(null)
+    const activeTabId = ref<string | null>(null)
 
     const tabs = computed(() => {
         if (!selectedGroup.value) return []
@@ -113,7 +113,7 @@
     const categoryName = computed(() => {
         const g = selectedGroup.value
         if (!g) return ''
-        const map = { work: '工作', personal: '个人', study: '学习', default: '默认' }
+        const map: Record<string, string> = { uncategorized: '默认', work: '工作', personal: '个人', study: '学习' }
         return map[g.categoryId] || g.categoryId
     })
 
