@@ -83,7 +83,7 @@
 
     defineOptions({ name: 'DetailPanel' });
 
-    const { selectedGroup, toggleFavorite, clearSelection } = useTabGroups()
+    const { selectedGroup, selectedTabId, toggleFavorite, clearSelection } = useTabGroups()
     const { getTabsByGroup } = useTabs()
 
     const activeTabId = ref<string | null>(null)
@@ -93,11 +93,13 @@
         return getTabsByGroup(selectedGroup.value.id)
     })
 
-    watch([selectedGroup, tabs], () => {
-        if (tabs.value.length > 0 && !tabs.value.find(t => t.id === activeTabId.value)) {
-            activeTabId.value = tabs.value[0].id
-        }
-    })
+watch([selectedGroup, tabs, selectedTabId], () => {
+  if (selectedTabId.value && tabs.value.find(t => t.id === selectedTabId.value)) {
+    activeTabId.value = selectedTabId.value
+  } else if (tabs.value.length > 0 && !tabs.value.find(t => t.id === activeTabId.value)) {
+    activeTabId.value = tabs.value[0].id
+  }
+})
 
     const groupTitle = computed(() => {
         const g = selectedGroup.value

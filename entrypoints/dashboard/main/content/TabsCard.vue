@@ -3,7 +3,7 @@
     <AlertDialogRoot v-model:open="showDeleteDialog">
     <CollapsibleRoot v-model:open="isOpen" class="cardroot">
 
-        <CollapsibleTrigger class="card-header" as="div" @click="onSelectGroup">
+        <CollapsibleTrigger class="card-header" as="div">
             <ChevronRight class="chevron" :size="14" />
             <component :is="categoryIcon" :size="16" class="groupIcon" />
             <span class="date">{{ dateText }}</span>
@@ -42,10 +42,10 @@
         </CollapsibleTrigger>
 
         <CollapsibleContent class="card-content">
-            <div v-for="tab in tabs" :key="tab.id" class="tabItem">
+            <div v-for="tab in tabs" :key="tab.id" class="tabItem" @click="onSelectGroup(tab.id)">
                 <img v-if="tab.favicon" :src="tab.favicon" class="favicon" width="18" height="18" />
                 <Globe v-else :size="18" class="globe" />
-                <a class="tabTitle" :href="tab.url" :title="tab.url" target="_blank">{{ tab.title }}</a>
+                <a class="tabTitle" :href="tab.url" :title="tab.url" target="_blank" @click.stop>{{ tab.title }}</a>
                 <span class="tabUrl">{{ tab.domain }}</span>
                 <div class="tabActions" @click.stop>
                     <button class="tabActionBtn" title="删除" @click="removeTabFromGroup(tab.id, group.id)">
@@ -72,7 +72,7 @@
 
 </template>
 
-<script setup>
+<script setup lang="ts">
     import { computed, ref } from 'vue';
     import { ChevronRight, Ellipsis, ExternalLink, Globe, PencilLine, Star, Trash2, X } from '@lucide/vue';
     import {
@@ -129,9 +129,9 @@ const categoryIcon = computed(() => {
     })
 
     function onEdit() { }
-    function onSelectGroup() {
-        selectGroup(props.group.id)
-    }
+function onSelectGroup(tabId?: string) {
+  selectGroup(props.group.id, tabId)
+}
     function onDelete() {
         showDeleteDialog.value = true;
     }

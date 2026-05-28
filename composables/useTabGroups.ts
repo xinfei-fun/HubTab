@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useLiveQuery } from './useLiveQuery'
 import { useDb } from './useDb'
 import type { TabGroup, Tab } from '@/types'
@@ -8,6 +8,8 @@ const db = useDb()
 const activeNav = ref('overview')
 
 const selectedGroupId = ref<string | null>(null)
+
+const selectedTabId = ref<string | null>(null)
 
 const selectedGroup = computed(() => {
   if (!selectedGroupId.value) return null
@@ -48,16 +50,24 @@ const counts = computed(() => ({
   favorites: allGroups.value.filter(g => g.isFavorite).length,
 }))
 
+watch(displayedGroups, (groups) => {
+  if (selectedGroupId.value && !groups.find(g => g.id === selectedGroupId.value)) {
+    clearSelection()
+  }
+})
+
 function setNav(nav: string) {
   activeNav.value = nav
 }
 
-function selectGroup(id: string) {
+function selectGroup(id: string, tabId?: string) {
   selectedGroupId.value = id
+  selectedTabId.value = tabId ?? null
 }
 
 function clearSelection() {
   selectedGroupId.value = null
+  selectedTabId.value = null
 }
 
 async function addGroup(
@@ -144,6 +154,7 @@ export function useTabGroups() {
     counts,
     selectedGroupId,
     selectedGroup,
+    selectedTabId,
     setNav,
     selectGroup,
     clearSelection,
