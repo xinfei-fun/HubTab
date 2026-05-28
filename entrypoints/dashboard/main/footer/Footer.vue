@@ -6,13 +6,7 @@ defineOptions({
 
 <template>
   <footer class="footer">
-    <span class="footer-divider">&middot;</span>
-    <a href="#">帮助中心</a>
-    <span class="footer-divider">&middot;</span>
-    <a href="https://xinfei-fun.github.io/HubTab/privacy.html" target="_blank" rel="noopener">隐私政策</a>
-    <span class="footer-divider">&middot;</span>
-    <a href="#">使用条款</a>
-    <span class="footer-divider">&middot;</span>
+    <a href="https://hubtab.hubgpt.cc/privacy.html" target="_blank" rel="noopener">隐私政策</a>
   </footer>
 </template>
 

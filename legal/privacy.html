@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HubTab Privacy Policy</title>
+  <style>
+    body {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 48px 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Microsoft YaHei";
+      color: #2d3748;
+      line-height: 1.8;
+      background: #fff;
+    }
+    .header {
+      position: relative;
+    }
+    h1 {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+    .date {
+      color: #a0aec0;
+      font-size: 14px;
+      margin-bottom: 32px;
+    }
+    h2 {
+      font-size: 18px;
+      margin-top: 32px;
+      margin-bottom: 8px;
+    }
+    p {
+      margin: 8px 0;
+      font-size: 15px;
+    }
+    a {
+      color: #4a90d9;
+      text-decoration: none;
+    }
+    .lang-toggle {
+      position: absolute;
+      top: 0;
+      right: 0;
+      font-size: 13px;
+      color: #a0aec0;
+    }
+    .lang-toggle button {
+      background: none;
+      border: none;
+      color: #a0aec0;
+      cursor: pointer;
+      font-size: 13px;
+      padding: 2px 4px;
+      font-family: inherit;
+    }
+    .lang-toggle button:hover {
+      color: #4a90d9;
+    }
+    .lang-toggle button.active {
+      color: #2d3748;
+      font-weight: 600;
+      cursor: default;
+    }
+    .lang-toggle .sep {
+      margin: 0 2px;
+      user-select: none;
+    }
+    .lang-content { display: none; }
+    .lang-content.visible { display: block; }
+  </style>
+  <script>
+    (function() {
+      var saved = localStorage.getItem('hubtab-lang');
+      var lang;
+      if (saved === 'zh' || saved === 'en') {
+        lang = saved;
+      } else if (navigator.language.toLowerCase().startsWith('zh')) {
+        lang = 'zh';
+      } else {
+        lang = 'en';
+      }
+      window.__hubtabLang = lang;
+      document.documentElement.lang = lang;
+    })();
+  </script>
+</head>
+<body>
+<div class="header">
+  <div class="lang-toggle">
+    <button id="btn-zh">中文</button><span class="sep">|</span><button id="btn-en">EN</button>
+  </div>
+</div>
+
+<div class="lang-content" id="content-zh">
+  <h1>HubTab 隐私政策</h1>
+  <p class="date">生效日期：2026 年 5 月 28 日</p>
+
+  <h2>一、我们收集哪些数据</h2>
+  <p>当您使用 HubTab 收纳标签页时，我们会记录以下信息：</p>
+  <p>标签页标题、URL 地址、域名、网站图标（favicon），以及您主动创建的分组（分类）名称。</p>
+
+  <h2>二、数据存储在哪里</h2>
+  <p>上述全部数据仅存储在您浏览器本地的 IndexedDB 数据库中，不会上传到任何远程服务器。</p>
+
+  <h2>三、数据如何使用</h2>
+  <p>数据仅用于在 HubTab 扩展内展示和管理您收纳的标签页，不做任何其他用途。</p>
+
+  <h2>四、数据是否与第三方共享</h2>
+  <p>不。我们不会将您的任何数据分享、出售或传输给任何第三方。HubTab 不包含任何广告、追踪脚本或统计分析代码。</p>
+
+  <h2>五、您的权利</h2>
+  <p>您可以随时在扩展内删除任意已收纳的标签或分组。卸载 HubTab 扩展后，浏览器会自动清除扩展相关的全部本地数据。</p>
+
+  <h2>六、未来变更</h2>
+  <p>如果我们未来添加云同步等功能，会在功能上线前更新本隐私政策，并在扩展内向您征求明确同意。</p>
+
+  <h2>七、联系我们</h2>
+  <p>对隐私政策有任何疑问，请联系：<a href="mailto:vliumang@gmail.com">vliumang@gmail.com</a></p>
+</div>
+
+<div class="lang-content" id="content-en">
+  <h1>HubTab Privacy Policy</h1>
+  <p class="date">Effective Date: May 28, 2026</p>
+
+  <h2>1. What Data We Collect</h2>
+  <p>When you use HubTab to save tabs, we record the following information:</p>
+  <p>Page titles, URLs, domains, favicons, and the names of groups (categories) you create.</p>
+
+  <h2>2. Where Data Is Stored</h2>
+  <p>All data is stored exclusively in your browser's local IndexedDB database. No data is uploaded to any remote server.</p>
+
+  <h2>3. How Data Is Used</h2>
+  <p>Data is used solely to display and manage your saved tabs within the HubTab extension. It is never used for any other purpose.</p>
+
+  <h2>4. Data Sharing With Third Parties</h2>
+  <p>No. We do not share, sell, or transfer any of your data to any third party. HubTab contains no advertisements, tracking scripts, or analytics code.</p>
+
+  <h2>5. Your Rights</h2>
+  <p>You may delete any saved tab or group at any time within the extension. Uninstalling HubTab will cause your browser to delete all associated local data.</p>
+
+  <h2>6. Future Changes</h2>
+  <p>If we add features such as cloud sync in the future, we will update this privacy policy before launch and seek your explicit consent within the extension.</p>
+
+  <h2>7. Contact Us</h2>
+  <p>If you have any questions about this privacy policy, please contact: <a href="mailto:vliumang@gmail.com">vliumang@gmail.com</a></p>
+</div>
+
+<script>
+(function() {
+  var lang = window.__hubtabLang;
+
+  function setLang(l) {
+    lang = l;
+    localStorage.setItem('hubtab-lang', l);
+    document.documentElement.lang = l;
+    document.getElementById('content-zh').classList.toggle('visible', l === 'zh');
+    document.getElementById('content-en').classList.toggle('visible', l === 'en');
+    document.getElementById('btn-zh').classList.toggle('active', l === 'zh');
+    document.getElementById('btn-en').classList.toggle('active', l === 'en');
+  }
+
+  document.getElementById('btn-zh').addEventListener('click', function() { setLang('zh'); });
+  document.getElementById('btn-en').addEventListener('click', function() { setLang('en'); });
+
+  setLang(lang);
+})();
+</script>
+</body>
+</html>

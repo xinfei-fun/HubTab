@@ -6,5 +6,6 @@ export default defineConfig({
   manifest: {
     action: {},
     permissions: ['tabs'],
+    privacy_policy_url: 'https://hubtab.hubgpt.cc/privacy.html',
   },
 });
