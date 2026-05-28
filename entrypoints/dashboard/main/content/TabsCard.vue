@@ -43,8 +43,7 @@
 
         <CollapsibleContent class="card-content">
             <div v-for="tab in tabs" :key="tab.id" class="tabItem" @click="onSelectGroup(tab.id)">
-                <img v-if="tab.favicon" :src="tab.favicon" class="favicon" width="18" height="18" />
-                <Globe v-else :size="18" class="globe" />
+                <SmartImage :src="tab.favicon" :width="18" :height="18" />
                 <a class="tabTitle" :href="tab.url" :title="tab.url" target="_blank" @click.stop>{{ tab.title }}</a>
                 <span class="tabUrl">{{ tab.domain }}</span>
                 <div class="tabActions" @click.stop>
@@ -74,7 +73,8 @@
 
 <script setup lang="ts">
     import { computed, ref } from 'vue';
-    import { ChevronRight, Ellipsis, ExternalLink, Globe, PencilLine, Star, Trash2, X } from '@lucide/vue';
+    import { ChevronRight, Ellipsis, ExternalLink, PencilLine, Star, Trash2, X } from '@lucide/vue';
+    import SmartImage from '@/components/SmartImage.vue';
     import {
         AlertDialogAction,
         AlertDialogCancel,
@@ -258,18 +258,6 @@ function onSelectGroup(tabId?: string) {
 
                 &:last-child {
                     background-image: none;
-                }
-
-                .favicon {
-                    flex: none;
-                    width: 18px;
-                    height: 18px;
-                    border-radius: 2px;
-                }
-
-                .globe {
-                    flex: none;
-                    color: #A0A8B8;
                 }
 
                 .tabTitle {

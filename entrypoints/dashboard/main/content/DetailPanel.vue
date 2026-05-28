@@ -60,8 +60,7 @@
                         :class="{ active: activeTabId === tab.id }"
                         @click="activeTabId = tab.id"
                     >
-                        <img v-if="tab.favicon" :src="tab.favicon" class="favicon" />
-                        <Globe v-else :size="14" class="globe-icon" />
+                        <SmartImage :src="tab.favicon" :width="14" :height="14" class="tab-icon" />
                         <span class="tab-title" :title="tab.title">{{ tab.title }}</span>
                         <span class="tab-domain">{{ tab.domain }}</span>
                         <a :href="tab.url" target="_blank" rel="noopener noreferrer" class="external-link" @click.stop>
@@ -78,6 +77,7 @@
 <script setup lang="ts">
     import { computed, ref, watch } from 'vue';
     import { Monitor, Star, AppWindow, Folder, Globe, ExternalLink, X } from '@lucide/vue';
+    import SmartImage from '@/components/SmartImage.vue';
     import { useTabGroups } from '@/composables/useTabGroups';
     import { useTabs } from '@/composables/useTabs';
 
@@ -602,17 +602,7 @@ watch([selectedGroup, tabs, selectedTabId], () => {
                 }
             }
 
-            .favicon {
-                width: 14px;
-                height: 14px;
-                border-radius: 2px;
-                flex: none;
-                margin-right: 8px;
-            }
-
-            .globe-icon {
-                color: #a0aec0;
-                flex: none;
+            .tab-icon {
                 margin-right: 8px;
             }
 

@@ -48,7 +48,7 @@
               <ComboboxItemIndicator class="indicator">
                 <Check :size="14" />
               </ComboboxItemIndicator>
-              <img v-if="tab.favicon" :src="tab.favicon" class="favicon" width="16" height="16" />
+              <SmartImage :src="tab.favicon" :width="16" :height="16" />
               <span class="tabTitle">{{ tab.title }}</span>
               <span class="tabUrl">{{ tab.url }}</span>
             </ComboboxItem>
@@ -71,6 +71,7 @@
     Search,
     User,
   } from '@lucide/vue';
+  import SmartImage from '@/components/SmartImage.vue';
   import {
     ComboboxAnchor,
     ComboboxContent,
@@ -352,13 +353,6 @@
 
     &[data-highlighted] {
       background: #E8EFFD;
-    }
-
-    .favicon {
-      flex: none;
-      width: 16px;
-      height: 16px;
-      border-radius: 2px;
     }
 
     .tabTitle {
