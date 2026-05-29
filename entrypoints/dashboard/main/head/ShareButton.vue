@@ -1,13 +1,16 @@
 <template>
-  <button class="shareButton" type="button" title="分享" aria-label="分享">
+  <button class="shareButton" type="button" :title="t('share.title')" :aria-label="t('share.title')">
     <Share2 :size="16" />
   </button>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { Share2 } from '@lucide/vue';
+import { useI18n } from 'vue-i18n';
 
 defineOptions({ name: 'ShareButton' });
+
+const { t } = useI18n()
 </script>
 
 <style lang="scss" scoped>

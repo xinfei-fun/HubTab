@@ -1,13 +1,13 @@
 <template>
   <div class="myGroupList">
     <header class="head">
-      <span class="title">我的类别</span>
+      <span class="title">{{ t('category.myCategories') }}</span>
       <SquarePlus class="addBtn" :size="16" stroke-width="2" />
     </header>
     <section class="list">
       <div class="item" :class="{ item_act: active === 'all' }" @click="$emit('navClick', 'all')">
         <Layers class="icon" :size="20" stroke-width="1.5" />
-        <span class="txt">全部</span>
+        <span class="txt">{{ t('category.all') }}</span>
       </div>
       <div
         v-for="cat in categories"
@@ -17,7 +17,7 @@
         @click="$emit('navClick', cat.id)"
       >
         <component :is="CATEGORY_ICONS[cat.icon] || CATEGORY_ICONS.all" class="icon" :size="20" stroke-width="1.5" />
-        <span class="txt">{{ cat.name }}</span>
+        <span class="txt">{{ getCategoryDisplayName(cat.id, cat.name) }}</span>
       </div>
     </section>
   </div>
@@ -25,7 +25,9 @@
 
 <script setup lang="ts">
 import { Layers, SquarePlus } from '@lucide/vue';
+import { useI18n } from 'vue-i18n';
 import { useCategories, CATEGORY_ICONS } from '@/composables/useCategories';
+import { getCategoryDisplayName } from '@/composables/useI18n';
 
 defineOptions({ name: 'CategoryList' })
 
@@ -37,6 +39,7 @@ defineEmits<{
   navClick: [nav: string]
 }>()
 
+const { t } = useI18n()
 const { list: categories } = useCategories()
 </script>
 

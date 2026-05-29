@@ -2,18 +2,18 @@
   <div class="groupContainer">
     <div class="group" :class="{ group_act: active === 'overview' }" @click="$emit('navClick', 'overview')">
       <ChartNoAxesCombined class="icon" :size="20" />
-      <span class="txt">总揽</span>
+      <span class="txt">{{ t('nav.overview') }}</span>
     </div>
 
     <div class="group" :class="{ group_act: active === 'recent' }" @click="$emit('navClick', 'recent')">
       <Clock class="icon" :size="20" />
-      <span class="txt">最近收纳</span>
+      <span class="txt">{{ t('nav.recent') }}</span>
       <span class="num">{{ counts.recent }}</span>
     </div>
 
     <div class="group" :class="{ group_act: active === 'favorites' }" @click="$emit('navClick', 'favorites')">
       <Star class="icon" :size="20" />
-      <span class="txt">收藏</span>
+      <span class="txt">{{ t('nav.favorites') }}</span>
       <span class="num">{{ counts.favorites }}</span>
     </div>
   </div>
@@ -21,6 +21,7 @@
 
 <script setup lang="ts">
 import { ChartNoAxesCombined, Clock, Star } from '@lucide/vue';
+import { useI18n } from 'vue-i18n';
 import { useTabGroups } from '@/composables/useTabGroups';
 
 defineOptions({ name: 'QuickNav' })
@@ -33,6 +34,7 @@ defineEmits<{
   navClick: [nav: string]
 }>()
 
+const { t } = useI18n()
 const { counts } = useTabGroups()
 </script>
 

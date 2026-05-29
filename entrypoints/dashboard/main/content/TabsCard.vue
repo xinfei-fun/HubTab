@@ -9,31 +9,30 @@
             <span class="date">{{ dateText }}</span>
             <span class="time">{{ timeText }}</span>
             <div class="divider"></div>
-            <span class="count">{{ tabs.length }} 个标签页</span>
+            <span class="count">{{ t('tabsCard.tabCount', { count: tabs.length }) }}</span>
 
-            <!-- 右侧 -->
             <div class="right" @click.stop>
-                <button class="actionBtn" title="全部打开">
+                <button class="actionBtn" :title="t('tabsCard.openAll')">
                     <ExternalLink :size="15" />
                 </button>
-                <button class="actionBtn" title="收藏分组" @click="onToggleFavorite" :class="{ active: group.isFavorite }">
+                <button class="actionBtn" :title="t('tabsCard.favoriteGroup')" @click="onToggleFavorite" :class="{ active: group.isFavorite }">
                     <Star :size="15" />
                 </button>
 
                 <DropdownMenuRoot>
-                    <DropdownMenuTrigger class="actionBtn" title="更多操作">
+                    <DropdownMenuTrigger class="actionBtn" :title="t('tabsCard.moreActions')">
                         <Ellipsis :size="15" />
                     </DropdownMenuTrigger>
                     <DropdownMenuPortal>
                         <DropdownMenuContent class="tabsCard_menu" side="bottom" align="end" :side-offset="4">
                             <DropdownMenuItem class="tabsCard_menuItem" @click="onEdit">
                                 <PencilLine :size="14" />
-                                <span>编辑分组</span>
+                                <span>{{ t('tabsCard.editGroup') }}</span>
                             </DropdownMenuItem>
                             <DropdownMenuSeparator class="tabsCard_separator" />
                             <DropdownMenuItem class="tabsCard_menuItem tabsCard_danger" @click="onDelete">
                                 <Trash2 :size="14" />
-                                <span>删除分组</span>
+                                <span>{{ t('tabsCard.deleteGroup') }}</span>
                             </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenuPortal>
@@ -47,7 +46,7 @@
                 <a class="tabTitle" :href="tab.url" :title="tab.url" target="_blank" @click.stop>{{ tab.title }}</a>
                 <span class="tabUrl">{{ tab.domain }}</span>
                 <div class="tabActions" @click.stop>
-                    <button class="tabActionBtn" title="删除" @click="removeTabFromGroup(tab.id, group.id)">
+                    <button class="tabActionBtn" :title="t('tabsCard.delete')" @click="removeTabFromGroup(tab.id, group.id)">
                         <X :size="14" />
                     </button>
                 </div>
@@ -59,11 +58,11 @@
     <AlertDialogPortal>
         <AlertDialogOverlay class="tabsCard_alertOverlay" />
         <AlertDialogContent class="tabsCard_alertContent">
-            <AlertDialogTitle class="tabsCard_alertTitle">确认删除</AlertDialogTitle>
-            <AlertDialogDescription class="tabsCard_alertDesc">此操作不可撤销，确定要删除该分组吗？</AlertDialogDescription>
+            <AlertDialogTitle class="tabsCard_alertTitle">{{ t('tabsCard.confirmDelete') }}</AlertDialogTitle>
+            <AlertDialogDescription class="tabsCard_alertDesc">{{ t('tabsCard.deleteWarning') }}</AlertDialogDescription>
             <div class="tabsCard_alertButtons">
-                <AlertDialogCancel class="tabsCard_alertBtn tabsCard_alertCancel">取消</AlertDialogCancel>
-                <AlertDialogAction class="tabsCard_alertBtn tabsCard_alertConfirm" @click="confirmDelete">确认删除</AlertDialogAction>
+                <AlertDialogCancel class="tabsCard_alertBtn tabsCard_alertCancel">{{ t('tabsCard.cancel') }}</AlertDialogCancel>
+                <AlertDialogAction class="tabsCard_alertBtn tabsCard_alertConfirm" @click="confirmDelete">{{ t('tabsCard.confirmDelete') }}</AlertDialogAction>
             </div>
         </AlertDialogContent>
     </AlertDialogPortal>
@@ -74,6 +73,7 @@
 <script setup lang="ts">
     import { computed, ref } from 'vue';
     import { ChevronRight, Ellipsis, ExternalLink, PencilLine, Star, Trash2, X } from '@lucide/vue';
+    import { useI18n } from 'vue-i18n';
     import SmartImage from '@/components/SmartImage.vue';
     import {
         AlertDialogAction,
@@ -104,6 +104,7 @@ import { useCategories, CATEGORY_ICONS } from '@/composables/useCategories';
         group: { type: Object, required: true }
     })
 
+const { t } = useI18n()
 const { getTabsByGroup } = useTabs()
 const { toggleFavorite, removeGroup, removeTabFromGroup, selectGroup } = useTabGroups()
 const { list: categories } = useCategories()
@@ -326,12 +327,10 @@ function onSelectGroup(tabId?: string) {
 
     }
 
-    /* chevron rotates when open */
     [data-state="open"] .chevron {
         transform: rotate(90deg);
     }
 
-    /* expand/collapse animation */
     .card-content[data-state="open"] {
         animation: expand 250ms ease-out;
     }

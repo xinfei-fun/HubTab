@@ -2,17 +2,15 @@
   <div class="userBlock">
     <div class="topDivider" />
 
-    <!-- 未登录 -->
     <button v-if="!isLoggedIn" class="trigger" type="button" @click="login">
       <AvatarRoot class="avatar placeholder">
         <AvatarFallback>
           <User :size="18" />
         </AvatarFallback>
       </AvatarRoot>
-      <span class="name">未登录</span>
+      <span class="name">{{ t('user.notLoggedIn') }}</span>
     </button>
 
-    <!-- 已登录 -->
     <PopoverRoot v-else v-model:open="openPopover">
       <PopoverTrigger class="trigger">
         <AvatarRoot class="avatar loggedIn">
@@ -31,22 +29,22 @@
             </AvatarRoot>
             <div class="profileMeta">
               <span class="profileName">{{ userName }}</span>
-              <span class="profilePlan">免费版</span>
+              <span class="profilePlan">{{ t('user.freePlan') }}</span>
             </div>
           </div>
           <Separator class="separator" />
           <div class="menuItem" @click="onUpgrade">
             <Crown :size="16" />
-            <span>升级 Pro</span>
+            <span>{{ t('user.upgradePro') }}</span>
           </div>
           <div class="menuItem" @click="onSettings">
             <Settings :size="16" />
-            <span>设置</span>
+            <span>{{ t('user.settings') }}</span>
           </div>
           <Separator class="separator" />
           <div class="menuItem danger" @click="onLogout">
             <LogOut :size="16" />
-            <span>退出登录</span>
+            <span>{{ t('user.logout') }}</span>
           </div>
           <PopoverArrow class="arrow" />
         </PopoverContent>
@@ -55,9 +53,10 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { nextTick, ref } from 'vue';
 import { ChevronUp, Crown, LogOut, Settings, User } from '@lucide/vue';
+import { useI18n } from 'vue-i18n';
 import {
   AvatarFallback,
   AvatarImage,
@@ -72,9 +71,11 @@ import {
 
 defineOptions({ name: 'UserBlock' });
 
+const { t } = useI18n()
+
 const isLoggedIn = ref(false);
-const userName = ref('张三');
-const userInitial = ref('张');
+const userName = ref('Zhang San');
+const userInitial = ref('ZS');
 const avatarUrl = ref('');
 const openPopover = ref(false);
 

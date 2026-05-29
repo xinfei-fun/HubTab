@@ -9,6 +9,7 @@ import CategoryList from './aside/CategoryList.vue';
 // import UserBlock from './aside/UserBlock.vue';
 import SearchBox from './main/head/SearchBox.vue';
 import ShareButton from './main/head/ShareButton.vue';
+import LocaleSwitcher from './main/head/LocaleSwitcher.vue';
 import TabList from './main/content/TabList.vue';
 import DetailPanel from './main/content/DetailPanel.vue';
 import OverviewPanel from './main/content/OverviewPanel.vue';
@@ -39,7 +40,10 @@ seedDefaults()
     <main class="main">
       <header class="header">
         <SearchBox />
-        <ShareButton />
+        <div class="header-right">
+          <LocaleSwitcher />
+          <ShareButton />
+        </div>
       </header>
       <article class="article">
         <OverviewPanel v-if="showOverview" />
@@ -116,6 +120,12 @@ seedDefaults()
         background: rgba(248, 249, 251, 0.88);
         backdrop-filter: blur(8px);
 
+        .header-right {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex: none;
+        }
       }
 
       article {

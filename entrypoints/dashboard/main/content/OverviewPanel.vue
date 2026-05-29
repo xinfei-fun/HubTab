@@ -5,20 +5,20 @@
         <div class="stat-icon stat-icon--blue"><Layers :size="20" /></div>
         <div class="stat-info">
           <span class="stat-value">{{ stats.totalTabs }}</span>
-          <span class="stat-label">收纳总数</span>
+          <span class="stat-label">{{ t('overview.totalCollected') }}</span>
         </div>
       </div>
       <div class="stat-card" @click="navigate('recent')">
         <div class="stat-icon stat-icon--purple"><TrendingUp :size="20" /></div>
         <div class="stat-info">
           <span class="stat-value">+{{ stats.thisWeekNew }}</span>
-          <span class="stat-label">本周新增</span>
+          <span class="stat-label">{{ t('overview.newThisWeek') }}</span>
         </div>
       </div>
     </section>
 
     <section class="top-sites-card">
-      <h3 class="chart-title">热门站点 Top 5</h3>
+      <h3 class="chart-title">{{ t('overview.topSites') }}</h3>
       <div v-if="topSites.length" class="sites-list">
         <div v-for="(site, idx) in topSites" :key="site.domain" class="site-row">
           <span class="site-rank">{{ idx + 1 }}</span>
@@ -31,13 +31,13 @@
       </div>
       <div v-else class="sites-empty">
         <Globe :size="32" stroke-width="1.5" class="sites-empty-icon" />
-        <span class="sites-empty-text">暂无站点数据</span>
+        <span class="sites-empty-text">{{ t('overview.noSiteData') }}</span>
       </div>
     </section>
 
     <section class="charts-row">
       <div class="chart-card">
-        <h3 class="chart-title">分组分布</h3>
+        <h3 class="chart-title">{{ t('overview.categoryDist') }}</h3>
         <div class="donut-wrapper">
           <div class="donut-chart">
             <svg viewBox="0 0 140 140">
@@ -57,7 +57,7 @@
             </svg>
             <div class="donut-center">
               <span class="donut-value">{{ stats.totalTabs }}</span>
-              <span class="donut-label">标签总数</span>
+              <span class="donut-label">{{ t('overview.totalTabs') }}</span>
             </div>
           </div>
           <div class="donut-legend">
@@ -71,7 +71,7 @@
       </div>
 
       <div class="chart-card">
-        <h3 class="chart-title">近7天收纳趋势</h3>
+        <h3 class="chart-title">{{ t('overview.weeklyTrend') }}</h3>
         <div class="bar-wrapper">
           <div v-for="item in weeklyTrend" :key="item.day" class="bar-col">
             <span class="bar-value">{{ item.count }}</span>
@@ -89,11 +89,13 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { Globe, Layers, TrendingUp } from '@lucide/vue';
+import { useI18n } from 'vue-i18n';
 import { useTabGroups } from '@/composables/useTabGroups';
 import { useTabs } from '@/composables/useTabs';
 
 defineOptions({ name: 'OverviewPanel' });
 
+const { t } = useI18n()
 const { allGroups, setNav } = useTabGroups()
 const { allTabs } = useTabs()
 
@@ -118,10 +120,10 @@ const groupDist = computed(() => {
     catMap[t.categoryId] = (catMap[t.categoryId] || 0) + 1
   })
   return [
-    { name: '工作', value: catMap['work'] || 0, color: '#1372FD' },
-    { name: '个人', value: catMap['personal'] || 0, color: '#FF9800' },
-    { name: '学习', value: catMap['study'] || 0, color: '#9C27B0' },
-    { name: '未分组', value: catMap['default'] || 0, color: '#CBD5E1' },
+    { name: t('category.work'), value: catMap['work'] || 0, color: '#1372FD' },
+    { name: t('category.personal'), value: catMap['personal'] || 0, color: '#FF9800' },
+    { name: t('category.study'), value: catMap['study'] || 0, color: '#9C27B0' },
+    { name: t('category.uncategorized'), value: catMap['default'] || 0, color: '#CBD5E1' },
   ]
 })
 
@@ -130,9 +132,9 @@ const circ = 2 * Math.PI * 56;
 
 const donutSegments = computed(() => {
   let cum = 0;
-  const t = total.value || 1;
+  const totalVal = total.value || 1;
   return groupDist.value.map((g) => {
-    const pct = g.value / t;
+    const pct = g.value / totalVal;
     const dash = pct * circ;
     const seg = {
       ...g,
@@ -146,7 +148,7 @@ const donutSegments = computed(() => {
 });
 
 const weeklyTrend = computed(() => {
-  const days = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+  const days = [t('day.sun'), t('day.mon'), t('day.tue'), t('day.wed'), t('day.thu'), t('day.fri'), t('day.sat')]
   const counts = new Array(7).fill(0)
   const now = new Date()
   const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000

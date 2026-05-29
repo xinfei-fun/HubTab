@@ -34,16 +34,16 @@
 
       <ComboboxAnchor class="inputWrap">
         <Search :size="16" class="searchIcon" />
-        <ComboboxInput ref="inputRef" v-model="searchQuery" class="input" placeholder="搜索标签页..." />
+        <ComboboxInput ref="inputRef" v-model="searchQuery" class="input" :placeholder="t('search.placeholder')" />
         <kbd class="kbd">{{ shortcut }}</kbd>
       </ComboboxAnchor>
 
       <ComboboxPortal>
         <ComboboxContent class="comboboxContent" side="bottom" :side-offset="2" position="popper"
           position-strategy="fixed">
-          <ComboboxEmpty class="empty">无结果</ComboboxEmpty>
+          <ComboboxEmpty class="empty">{{ t('search.noResults') }}</ComboboxEmpty>
           <ComboboxGroup>
-            <ComboboxLabel class="comboboxLabel">标签页</ComboboxLabel>
+            <ComboboxLabel class="comboboxLabel">{{ t('search.tabs') }}</ComboboxLabel>
             <ComboboxItem v-for="tab in filteredTabs" :key="tab.id" :value="tab" class="comboboxItem">
               <ComboboxItemIndicator class="indicator">
                 <Check :size="14" />
@@ -59,101 +59,105 @@
   </div>
 </template>
 
-<script setup>
-  import { computed, ref } from 'vue';
-  import { onKeyStroke } from '@vueuse/core';
-  import {
-    Check,
-    ChevronDown,
-    GraduationCap,
-    Inbox,
-    Layers,
-    Search,
-    User,
-  } from '@lucide/vue';
-  import SmartImage from '@/components/SmartImage.vue';
-  import {
-    ComboboxAnchor,
-    ComboboxContent,
-    ComboboxEmpty,
-    ComboboxGroup,
-    ComboboxInput,
-    ComboboxItem,
-    ComboboxItemIndicator,
-    ComboboxLabel,
-    ComboboxPortal,
-    ComboboxRoot,
-    SelectArrow,
-    SelectContent,
-    SelectGroup,
-    SelectIcon,
-    SelectItem,
-    SelectItemIndicator,
-    SelectItemText,
-    SelectLabel,
-    SelectPortal,
-    SelectRoot,
-    SelectSeparator,
-    SelectTrigger,
-    SelectValue,
-    SelectViewport,
-  } from 'reka-ui';
-  import { useCategories } from '@/composables/useCategories';
-  import { useTabs } from '@/composables/useTabs';
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { onKeyStroke } from '@vueuse/core';
+import { useI18n } from 'vue-i18n';
+import {
+  Check,
+  ChevronDown,
+  GraduationCap,
+  Inbox,
+  Layers,
+  Search,
+  User,
+} from '@lucide/vue';
+import SmartImage from '@/components/SmartImage.vue';
+import {
+  ComboboxAnchor,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxGroup,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxItemIndicator,
+  ComboboxLabel,
+  ComboboxPortal,
+  ComboboxRoot,
+  SelectArrow,
+  SelectContent,
+  SelectGroup,
+  SelectIcon,
+  SelectItem,
+  SelectItemIndicator,
+  SelectItemText,
+  SelectLabel,
+  SelectPortal,
+  SelectRoot,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+  SelectViewport,
+} from 'reka-ui';
+import { useCategories } from '@/composables/useCategories';
+import { useTabs } from '@/composables/useTabs';
+import { getCategoryDisplayName } from '@/composables/useI18n';
 
-  defineOptions({ name: 'SearchBox' });
+defineOptions({ name: 'SearchBox' });
 
-  const inputRef = ref(null);
+const { t } = useI18n()
 
-  const selectedGroup = ref('all');
-  const selectedTab = ref(null);
-  const searchQuery = ref('');
+const inputRef = ref<{ $el: HTMLElement } | null>(null);
 
-  const iconMap = {
-    all: Layers,
-    default: Inbox,
-    work: User,
-    personal: User,
-    study: GraduationCap,
-  }
+const selectedGroup = ref('all');
+const selectedTab = ref(null);
+const searchQuery = ref('');
 
-  const { list: categories } = useCategories()
-  const { searchTabs } = useTabs()
+const iconMap: Record<string, typeof Layers> = {
+  all: Layers,
+  default: Inbox,
+  work: User,
+  personal: User,
+  study: GraduationCap,
+}
 
-  const groups = computed(() => [
-    { value: 'all', label: '全部', icon: Layers },
-    ...categories.value.map(c => ({ value: c.id, label: c.name, icon: iconMap[c.icon] || Layers })),
-  ])
+const { list: categories } = useCategories()
+const { searchTabs } = useTabs()
 
-  const currentGroupIcon = computed(() => {
-    return groups.value.find(g => g.value === selectedGroup.value)?.icon ?? Layers;
-  });
+const groups = computed(() => [
+  { value: 'all', label: t('category.all'), icon: Layers },
+  ...categories.value.map(c => ({ value: c.id, label: getCategoryDisplayName(c.id, c.name), icon: iconMap[c.icon] || Layers })),
+])
 
-  const currentGroup = computed(() => {
-    return groups.value.find(g => g.value === selectedGroup.value) ?? groups.value[0];
-  });
+const currentGroupIcon = computed(() => {
+  return groups.value.find(g => g.value === selectedGroup.value)?.icon ?? Layers;
+});
 
-  const filteredTabs = computed(() => {
-    const q = searchQuery.value.trim().toLowerCase();
-    return searchTabs(q, selectedGroup.value).map(tab => ({
-      id: tab.id,
-      title: tab.title,
-      url: tab.url,
-      favicon: tab.favicon,
-    }));
-  });
+const currentGroup = computed(() => {
+  return groups.value.find(g => g.value === selectedGroup.value) ?? groups.value[0];
+});
 
-  const isMac = typeof navigator !== 'undefined' && /Mac|iPhone/i.test(navigator.platform);
-  const shortcut = isMac ? '⌘K' : 'Ctrl+K';
+const filteredTabs = computed(() => {
+  const q = searchQuery.value.trim().toLowerCase();
+  return searchTabs(q, selectedGroup.value).map(tab => ({
+    id: tab.id,
+    title: tab.title,
+    url: tab.url,
+    favicon: tab.favicon,
+  }));
+});
 
-  onKeyStroke('k', (e) => {
-    const isSearchShortcut = isMac ? e.metaKey : e.ctrlKey;
+const isMac = typeof navigator !== 'undefined' && /Mac|iPhone/i.test(navigator.platform);
+const shortcut = isMac ? '⌘K' : 'Ctrl+K';
 
-    if (!isSearchShortcut) return;
+onKeyStroke('k', (e) => {
+  const isSearchShortcut = isMac ? e.metaKey : e.ctrlKey;
 
-    e.preventDefault();
-    inputRef.value?.$el?.focus?.();
-  });
+  if (!isSearchShortcut) return;
+
+  e.preventDefault();
+  inputRef.value?.$el?.focus?.();
+});
 </script>
 
 <style lang="scss" scoped>

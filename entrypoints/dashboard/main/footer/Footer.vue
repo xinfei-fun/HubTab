@@ -1,12 +1,16 @@
-<script setup>
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n';
+
 defineOptions({
   name: 'Footer'
 })
+
+const { t } = useI18n()
 </script>
 
 <template>
   <footer class="footer">
-    <a href="https://hubtab.hubgpt.cc/privacy.html" target="_blank" rel="noopener">隐私政策</a>
+    <a href="https://hubtab.hubgpt.cc/privacy.html" target="_blank" rel="noopener">{{ t('footer.privacy') }}</a>
   </footer>
 </template>
 

@@ -3,17 +3,19 @@
         <img class="logo" src="@/assets/logo.svg" alt="logo">
         <div class="titlebar">
             <span class="title">HubTab</span>
-            <span class="desc">让标签井井有条</span>
+            <span class="desc">{{ t('tagline') }}</span>
         </div>
     </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n';
 
-    defineOptions({
-        name: 'LogoBar'
-    })
+defineOptions({
+    name: 'LogoBar'
+})
 
+const { t } = useI18n()
 </script>
 
 <style lang="scss" scoped>

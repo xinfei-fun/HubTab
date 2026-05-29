@@ -12,22 +12,25 @@
 
     <span class="divider" aria-hidden="true" />
 
-    <button class="iconButton shareButton" type="button" title="分享" aria-label="分享">
+    <button class="iconButton shareButton" type="button" :title="t('share.title')" :aria-label="t('share.title')">
       <Share2 :size="16" />
     </button>
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, ref } from 'vue';
 import { Cloud, CloudAlert, CloudCheck, CloudOff, Share2 } from '@lucide/vue';
+import { useI18n } from 'vue-i18n';
 
 defineOptions({ name: 'SyncStatus' });
 
+const { t } = useI18n()
+
 const status = ref(2);
 
-const labels = ['同步中', '已同步', '未同步', '同步失败'];
-const syncLabel = computed(() => labels[status.value] ?? '');
+const syncKeys = ['sync.syncing', 'sync.synced', 'sync.offline', 'sync.failed']
+const syncLabel = computed(() => t(syncKeys[status.value] ?? ''))
 
 function cycleStatus() {
   status.value = (status.value + 1) % 4;

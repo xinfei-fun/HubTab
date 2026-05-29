@@ -1,42 +1,37 @@
 <template>
     <div class="detail-container" :class="{ 'is-empty': !selectedGroup }">
-        <!-- 空状态 -->
         <div v-if="!selectedGroup" class="empty-state">
             <div class="empty-box">
                 <Monitor :size="32" stroke-width="1.2" class="empty-icon" />
-                <span class="empty-text">选择标签页查看预览</span>
+                <span class="empty-text">{{ t('detail.emptyState') }}</span>
             </div>
         </div>
 
-        <!-- 详情面板内容 -->
         <div v-else class="panel-content">
-            <!-- 头部 -->
             <div class="header">
                 <div class="header-left">
                     <Folder :size="14" class="group-icon" />
                     <span class="title">{{ groupTitle }}</span>
                 </div>
                 <div class="header-right">
-                    <button class="icon-btn" :class="{ active: selectedGroup?.isFavorite }" @click="toggleFavorite(selectedGroup.id)" title="收藏">
+                    <button class="icon-btn" :class="{ active: selectedGroup?.isFavorite }" @click="toggleFavorite(selectedGroup.id)" :title="t('detail.favorite')">
                         <Star :size="14" />
                     </button>
-                    <button class="icon-btn" @click="handleClose" title="关闭">
+                    <button class="icon-btn" @click="handleClose" :title="t('detail.close')">
                         <X :size="14" />
                     </button>
                 </div>
             </div>
 
-            <!-- 子头部 -->
             <div class="subheader">
-                <span class="tab-count">{{ tabs.length }} 个标签</span>
+                <span class="tab-count">{{ t('detail.tabCount', { count: tabs.length }) }}</span>
                 <span class="divider">|</span>
                 <span class="source">
                     <AppWindow :size="13" class="chrome-icon" />
-                    收纳于 {{ categoryName }} 窗口
+                    {{ t('detail.savedFrom', { category: categoryName }) }}
                 </span>
             </div>
 
-            <!-- 16:9 网页预览图 -->
             <div class="preview-container">
                 <div class="web-preview generic-web">
                     <div class="generic-globe">
@@ -49,8 +44,7 @@
 
             <div class="divider-line"></div>
 
-            <!-- 标签列表 -->
-            <span class="tab-list-title">标签列表</span>
+            <span class="tab-list-title">{{ t('detail.tabList') }}</span>
             <div class="tab-list-section">
                 <div class="preview-tabs">
                     <div 
@@ -77,11 +71,15 @@
 <script setup lang="ts">
     import { computed, ref, watch } from 'vue';
     import { Monitor, Star, AppWindow, Folder, Globe, ExternalLink, X } from '@lucide/vue';
+    import { useI18n } from 'vue-i18n';
     import SmartImage from '@/components/SmartImage.vue';
     import { useTabGroups } from '@/composables/useTabGroups';
     import { useTabs } from '@/composables/useTabs';
+    import { getCategoryDisplayName } from '@/composables/useI18n';
 
     defineOptions({ name: 'DetailPanel' });
+
+    const { t } = useI18n()
 
     const { selectedGroup, selectedTabId, toggleFavorite, clearSelection } = useTabGroups()
     const { getTabsByGroup } = useTabs()
@@ -107,7 +105,7 @@ watch([selectedGroup, tabs, selectedTabId], () => {
         const d = new Date(g.createdAt)
         const today = new Date()
         const isToday = d.toDateString() === today.toDateString()
-        const prefix = isToday ? '今天' : d.toISOString().slice(0, 10)
+        const prefix = isToday ? t('detail.today') : d.toISOString().slice(0, 10)
         const time = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
         return prefix + ' ' + time
     })
@@ -115,8 +113,7 @@ watch([selectedGroup, tabs, selectedTabId], () => {
     const categoryName = computed(() => {
         const g = selectedGroup.value
         if (!g) return ''
-        const map: Record<string, string> = { uncategorized: '默认', work: '工作', personal: '个人', study: '学习' }
-        return map[g.categoryId] || g.categoryId
+        return getCategoryDisplayName(g.categoryId, g.categoryId)
     })
 
     const activeTab = computed(() => tabs.value.find(t => t.id === activeTabId.value))
@@ -145,7 +142,6 @@ watch([selectedGroup, tabs, selectedTabId], () => {
         }
     }
 
-    // 空状态样式
     .empty-state {
         flex: 1;
         display: flex;
@@ -183,7 +179,6 @@ watch([selectedGroup, tabs, selectedTabId], () => {
         }
     }
 
-    // 详情内容
     .panel-content {
         flex: 1;
         display: flex;
@@ -192,7 +187,6 @@ watch([selectedGroup, tabs, selectedTabId], () => {
         overflow: hidden;
     }
 
-    // 头部
     .header {
         display: flex;
         justify-content: space-between;
@@ -246,7 +240,6 @@ watch([selectedGroup, tabs, selectedTabId], () => {
         }
     }
 
-    // 子头部
     .subheader {
         display: flex;
         align-items: center;
@@ -270,7 +263,6 @@ watch([selectedGroup, tabs, selectedTabId], () => {
         }
     }
 
-    // 16:9 网页预览图
     .preview-container {
         width: 100%;
         aspect-ratio: 16 / 9;
@@ -282,7 +274,6 @@ watch([selectedGroup, tabs, selectedTabId], () => {
         background: #f7fafc;
     }
 
-    // CSS Web Previews (模拟高保真网页缩略图)
     .web-preview {
         width: 100%;
         height: 100%;
@@ -297,7 +288,6 @@ watch([selectedGroup, tabs, selectedTabId], () => {
         user-select: none;
     }
 
-    // React 网页模拟
     .react-web {
         background: #23272f;
         color: #149eca;
@@ -374,7 +364,6 @@ watch([selectedGroup, tabs, selectedTabId], () => {
         }
     }
 
-    // TS 网页模拟
     .ts-web {
         background: #3178c6;
         color: #fff;
@@ -403,7 +392,6 @@ watch([selectedGroup, tabs, selectedTabId], () => {
         }
     }
 
-    // Vite 网页模拟
     .vite-web {
         background: #111;
         overflow: hidden;
@@ -461,7 +449,6 @@ watch([selectedGroup, tabs, selectedTabId], () => {
         }
     }
 
-    // GitHub 网页模拟
     .github-web {
         background: #0d1117;
         color: #f0f6fc;
@@ -487,7 +474,6 @@ watch([selectedGroup, tabs, selectedTabId], () => {
         }
     }
 
-    // 通用网页模拟
     .generic-web {
         background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
         color: #4a5568;
@@ -519,7 +505,6 @@ watch([selectedGroup, tabs, selectedTabId], () => {
         }
     }
 
-    // 网页切换动画
     .fade-enter-active, .fade-leave-active {
         transition: opacity 200ms ease;
     }
@@ -533,7 +518,6 @@ watch([selectedGroup, tabs, selectedTabId], () => {
         margin-block: 16px;
     }
 
-    // 详情内标签列表
     .tab-list-section {
         flex: 1;
         display: flex;
@@ -642,7 +626,6 @@ watch([selectedGroup, tabs, selectedTabId], () => {
         }
     }
 
-    // Keyframes
     @keyframes react-spin {
         from { transform: rotate(0deg); }
         to { transform: rotate(360deg); }
