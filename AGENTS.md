@@ -49,7 +49,7 @@ dashboard/App.vue
 ├── aside/
 │   ├── LogoBar.vue       （logo + 应用名）
 │   ├── QuickNav.vue      （总揽 / 最近收纳 / 收藏）
-│   ├── MyGroupList.vue   （分组：全部/工作/个人/学习 — 动态渲染）
+│   ├── CategoryList.vue   （分组：全部/工作/个人/学习 — 动态渲染）
 │   └── UserBlock.vue     （登录态 / 用户菜单）
 └── main/
     ├── head/

@@ -8,7 +8,7 @@ import QuickNav from './aside/QuickNav.vue';
 import CategoryList from './aside/CategoryList.vue';
 // import UserBlock from './aside/UserBlock.vue';
 import SearchBox from './main/head/SearchBox.vue';
-import ShareButton from './main/head/ShareButton.vue';
+import ShareMenu from './main/head/ShareMenu.vue';
 import LocaleSwitcher from './main/head/LocaleSwitcher.vue';
 import TabList from './main/content/TabList.vue';
 import DetailPanel from './main/content/DetailPanel.vue';
@@ -42,7 +42,7 @@ seedDefaults()
         <SearchBox />
         <div class="header-right">
           <LocaleSwitcher />
-          <ShareButton />
+          <ShareMenu />
         </div>
       </header>
       <article class="article">

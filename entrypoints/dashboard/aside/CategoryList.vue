@@ -1,5 +1,5 @@
 <template>
-  <div class="myGroupList">
+    <div class="categoryList">
     <header class="head">
       <span class="title">{{ t('category.myCategories') }}</span>
       <SquarePlus class="addBtn" :size="16" stroke-width="2" />
@@ -44,7 +44,7 @@ const { list: categories } = useCategories()
 </script>
 
 <style lang="scss" scoped>
-  .myGroupList {
+  .categoryList {
     margin-top: 12px;
   }
 

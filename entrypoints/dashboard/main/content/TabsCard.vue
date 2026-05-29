@@ -25,9 +25,14 @@
                     </DropdownMenuTrigger>
                     <DropdownMenuPortal>
                         <DropdownMenuContent class="tabsCard_menu" side="bottom" align="end" :side-offset="4">
-                            <DropdownMenuItem class="tabsCard_menuItem" @click="onEdit">
-                                <PencilLine :size="14" />
-                                <span>{{ t('tabsCard.editGroup') }}</span>
+                            <DropdownMenuItem class="tabsCard_menuItem" @click="onExportGroup">
+                                <Download :size="14" />
+                                <span>导出标签</span>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem class="tabsCard_menuItem tabsCard_disabled" disabled>
+                                <Share2 :size="14" />
+                                <span>生成分享链接</span>
+                                <span class="tabsCard_badge">即将上线</span>
                             </DropdownMenuItem>
                             <DropdownMenuSeparator class="tabsCard_separator" />
                             <DropdownMenuItem class="tabsCard_menuItem tabsCard_danger" @click="onDelete">
@@ -72,7 +77,7 @@
 
 <script setup lang="ts">
     import { computed, ref } from 'vue';
-    import { ChevronRight, Ellipsis, ExternalLink, PencilLine, Star, Trash2, X } from '@lucide/vue';
+    import { ChevronRight, Download, Ellipsis, ExternalLink, Share2, Star, Trash2, X } from '@lucide/vue';
     import { useI18n } from 'vue-i18n';
     import SmartImage from '@/components/SmartImage.vue';
     import {
@@ -97,6 +102,7 @@
 import { useTabs } from '@/composables/useTabs';
 import { useTabGroups } from '@/composables/useTabGroups';
 import { useCategories, CATEGORY_ICONS } from '@/composables/useCategories';
+import { useExportImport } from '@/composables/useExportImport';
 
     defineOptions({ name: 'TabsCard' });
 
@@ -108,6 +114,7 @@ const { t } = useI18n()
 const { getTabsByGroup } = useTabs()
 const { toggleFavorite, removeGroup, removeTabFromGroup, selectGroup } = useTabGroups()
 const { list: categories } = useCategories()
+const { exportGroup } = useExportImport()
 
 const tabs = computed(() => getTabsByGroup(props.group.id))
 
@@ -129,7 +136,9 @@ const categoryIcon = computed(() => {
         return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
     })
 
-    function onEdit() { }
+    function onExportGroup() {
+      exportGroup(props.group.id)
+    }
 function onSelectGroup(tabId?: string) {
   selectGroup(props.group.id, tabId)
 }
@@ -393,6 +402,21 @@ function onSelectGroup(tabId?: string) {
         &[data-highlighted] {
             background: #FEF2F2;
         }
+    }
+
+    .tabsCard_disabled {
+        color: #A0A8B8;
+        cursor: not-allowed;
+
+        &[data-highlighted] {
+            background: transparent;
+        }
+    }
+
+    .tabsCard_badge {
+        margin-left: auto;
+        font-size: 11px;
+        color: #A0A8B8;
     }
 
     .tabsCard_separator {
