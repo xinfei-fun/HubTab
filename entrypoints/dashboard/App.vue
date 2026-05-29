@@ -6,9 +6,9 @@ import '@/composables/useSeed';
 import LogoBar from './aside/LogoBar.vue';
 import QuickNav from './aside/QuickNav.vue';
 import CategoryList from './aside/CategoryList.vue';
-import UserBlock from './aside/UserBlock.vue';
+// import UserBlock from './aside/UserBlock.vue';
 import SearchBox from './main/head/SearchBox.vue';
-import SyncStatus from './main/head/SyncStatus.vue';
+import ShareButton from './main/head/ShareButton.vue';
 import TabList from './main/content/TabList.vue';
 import DetailPanel from './main/content/DetailPanel.vue';
 import OverviewPanel from './main/content/OverviewPanel.vue';
@@ -34,12 +34,12 @@ seedDefaults()
       <LogoBar />
       <QuickNav :active="activeNav" @nav-click="setNav" />
       <CategoryList :active="activeNav" @nav-click="setNav" />
-      <UserBlock />
+      <!-- <UserBlock /> -->
     </aside>
     <main class="main">
       <header class="header">
         <SearchBox />
-        <SyncStatus />
+        <ShareButton />
       </header>
       <article class="article">
         <OverviewPanel v-if="showOverview" />
