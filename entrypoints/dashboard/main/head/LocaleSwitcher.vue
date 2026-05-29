@@ -1,6 +1,7 @@
 <template>
-  <button class="localeBtn" type="button" :title="t('locale.switch')" :aria-label="t('locale.switch')" @click="toggleLocale">
-    <Globe :size="16" />
+  <button class="localeBtn" type="button" @click="toggleLocale">
+    <Globe :size="14" />
+    <span class="localeLabel">{{ t('locale.switch') }}</span>
   </button>
 </template>
 
@@ -23,15 +24,16 @@ function toggleLocale() {
 .localeBtn {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 32px;
+  gap: 6px;
   height: 32px;
-  padding: 0;
+  padding: 0 10px;
   border: 0;
   border-radius: 8px;
   background: transparent;
   cursor: pointer;
   color: #a0a8b8;
+  font-size: 13px;
+  font-weight: 500;
   transition: background-color 0.2s, color 0.2s;
 
   &:hover {
@@ -43,5 +45,9 @@ function toggleLocale() {
     outline: 2px solid rgba(19, 114, 253, 0.35);
     outline-offset: 2px;
   }
+}
+
+.localeLabel {
+  white-space: nowrap;
 }
 </style>
