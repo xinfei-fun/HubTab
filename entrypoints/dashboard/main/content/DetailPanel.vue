@@ -339,6 +339,8 @@ watch([selectedGroup, tabs, selectedTabId], () => {
         border: 1px solid #edf2f7;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
         background: #f7fafc;
+        cursor: pointer;
+        user-select: none;
     }
 
     .web-preview {
