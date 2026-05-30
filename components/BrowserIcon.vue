@@ -14,13 +14,13 @@ defineProps<{ browser: BrowserName | string | null }>()
   <img v-if="browser === 'chrome'" :src="chromeSvg" class="browser-icon" />
   <img v-else-if="browser === 'edge'" :src="edgeSvg" class="browser-icon" />
   <img v-else-if="browser === 'firefox'" :src="firefoxSvg" class="browser-icon" />
-  <Globe v-else :size="13" class="browser-icon fallback" />
+  <Globe v-else :size="14" class="browser-icon fallback" />
 </template>
 
 <style lang="scss" scoped>
 .browser-icon {
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
   display: block;
   flex: none;
 }

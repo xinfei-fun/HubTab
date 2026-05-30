@@ -27,7 +27,7 @@
                 <span class="tab-count">{{ t('detail.tabCount', { count: tabs.length }) }}</span>
                 <span class="divider">|</span>
                 <span v-if="selectedGroup" class="source">
-                    <AppWindow :size="13" class="window-icon" />
+                    <AppWindow :size="14" class="window-icon" />
                     {{ t('detail.savedFrom') }}
                     <BrowserIcon :browser="selectedGroup.sourceBrowser ?? 'other'" />
                 </span>
@@ -330,7 +330,7 @@ watch([selectedGroup, tabs, selectedTabId], () => {
             gap: 4px;
 
             .window-icon {
-                color: #718096;
+                color: #4285F4;
             }
         }
     }
