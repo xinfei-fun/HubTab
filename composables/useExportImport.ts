@@ -17,6 +17,18 @@ function escapeHtml(str: string) {
     .replace(/>/g, '&gt;')
 }
 
+function getTimeStr(): string {
+  const d = new Date()
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+}
+
+function getDisplayTime(): string {
+  const d = new Date()
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+}
+
 function buildTextExport(groups: Array<{ tabs: Array<{ title: string; url: string; favicon: string }> }>): string {
   const blocks: string[] = []
   for (const g of groups) {
@@ -31,7 +43,8 @@ function buildExportHtml(
   title: string,
   stats: string,
   linkSections: Array<{ categoryName: string; tabs: Array<{ title: string; url: string; favicon: string }> }>,
-  textExport: string
+  textExport: string,
+  exportTime: string
 ): string {
   let linkHtml = ''
   for (const section of linkSections) {
@@ -50,8 +63,6 @@ function buildExportHtml(
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
 
-  const dateStr = new Date().toISOString().slice(0, 10)
-
   return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -61,51 +72,81 @@ function buildExportHtml(
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Microsoft YaHei",sans-serif;background:#f7f9fe;color:#1a202c;line-height:1.6}
-  .container{max-width:1200px;margin:0 auto;padding:32px 24px}
-  .header{margin-bottom:32px}
+  .container{max-width:960px;margin:0 auto;padding:32px 24px}
+  .header{margin-bottom:24px}
   .header h1{font-size:24px;font-weight:700;color:#1372FD}
-  .header .meta{font-size:14px;color:#718096;margin-top:8px}
-  .columns{display:flex;gap:24px}
-  .col-left{flex:1;min-width:0}
-  .col-right{width:380px;flex:none;position:sticky;top:24px;align-self:flex-start}
+  .header .meta{font-size:14px;color:#718096;margin-top:8px;display:flex;justify-content:space-between;align-items:center}
+  .header .export-time{color:#a0aec0;font-size:13px}
+  .tabs{display:flex;align-items:center;gap:0;border-bottom:2px solid #e2e8f0;margin-bottom:24px}
+  .tab{padding:10px 20px;font-size:14px;font-weight:500;color:#718096;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s;user-select:none}
+  .tab:hover{color:#4a5568}
+  .tab.active{color:#1372FD;border-bottom-color:#1372FD;font-weight:600}
+  .copy-btn{position:absolute;top:8px;right:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:6px;color:#94a3b8;cursor:pointer;transition:all .15s;z-index:1}
+  .copy-btn:hover{color:#475569;background:#e2e8f0}
+  .copy-btn.copied{color:#22c55e}
+  .view{display:none}
+  .view.active{display:block}
   .section{margin-bottom:20px}
   .section-title{font-size:15px;font-weight:600;color:#4a5568;margin-bottom:8px;padding:8px 12px;background:#fff;border-radius:8px;border:1px solid #e2e8f0}
   .link-row{display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:13px}
   .link-row .favicon{flex:none;width:16px;height:16px;border-radius:2px}
   .link-row .link{color:#1372FD;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .link-row .link:hover{text-decoration:underline}
-  .text-panel{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:16px}
-  .text-panel pre{font-size:12px;font-family:"SF Mono","Cascadia Code","Fira Code",monospace;color:#4a5568;white-space:pre-wrap;word-break:break-all;margin-bottom:12px;max-height:500px;overflow-y:auto}
-  .copy-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:#1372FD;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s}
-  .copy-btn:hover{background:#0d5edb}
-  .copy-btn.copied{background:#22c55e}
-  @media(max-width:768px){.columns{flex-direction:column}.col-right{width:100%}}
+  .text-panel{background:#f1f3f5;border:1px solid #e2e8f0;border-radius:10px;position:relative}
+  .text-panel pre{font-size:12px;font-family:"SF Mono","Cascadia Code","Fira Code","Consolas",monospace;color:#374151;white-space:pre;padding:16px 44px 16px 16px;margin:0;background:transparent;line-height:1.7}
 </style>
 </head>
 <body>
 <div class="container">
   <div class="header">
     <h1>HubTab</h1>
-    <div class="meta">${escapeHtml(stats)}</div>
+    <div class="meta">
+      <span>${escapeHtml(stats)}</span>
+      <span class="export-time">导出时间：${exportTime}</span>
+    </div>
   </div>
-  <div class="columns">
-    <div class="col-left">${linkHtml}</div>
-    <div class="col-right">
-      <div class="text-panel">
-        <pre>${escapedText}</pre>
-        <button class="copy-btn" onclick="copyText()">📋 一键复制</button>
-      </div>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('links')">链接视图</div>
+    <div class="tab" onclick="switchTab('text')">文本视图</div>
+  </div>
+  <div class="view active" id="view-links">${linkHtml}</div>
+  <div class="view" id="view-text">
+    <div class="text-panel">
+      <button class="copy-btn" id="copy-btn" onclick="copyText()" title="复制全部文本" style="display:none">
+        <svg id="copy-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5a1 1 0 0 0-1-1H3.5a1 1 0 0 0-1 1V10a1 1 0 0 0 1 1H5"/></svg>
+        <svg id="check-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polyline points="2.5 8 6 11.5 13.5 4"/></svg>
+      </button>
+      <pre>${escapedText}</pre>
     </div>
   </div>
 </div>
 <script>
+  function switchTab(name) {
+    var tabs = document.querySelectorAll('.tab');
+    var views = document.querySelectorAll('.view');
+    var copyBtn = document.getElementById('copy-btn');
+    tabs.forEach(function(t) { t.classList.remove('active'); });
+    views.forEach(function(v) { v.classList.remove('active'); });
+    if (name === 'links') {
+      tabs[0].classList.add('active');
+      document.getElementById('view-links').classList.add('active');
+      copyBtn.style.display = 'none';
+    } else {
+      tabs[1].classList.add('active');
+      document.getElementById('view-text').classList.add('active');
+      copyBtn.style.display = 'flex';
+    }
+  }
   function copyText() {
     var pre = document.querySelector('pre');
-    var btn = document.querySelector('.copy-btn');
+    var btn = document.getElementById('copy-btn');
+    var copyIcon = document.getElementById('copy-icon');
+    var checkIcon = document.getElementById('check-icon');
     navigator.clipboard.writeText(pre.textContent || '').then(function() {
-      btn.textContent = '✅ 已复制';
+      copyIcon.style.display = 'none';
+      checkIcon.style.display = 'block';
       btn.classList.add('copied');
-      setTimeout(function() { btn.textContent = '📋 一键复制'; btn.classList.remove('copied'); }, 2000);
+      setTimeout(function() { copyIcon.style.display = 'block'; checkIcon.style.display = 'none'; btn.classList.remove('copied'); }, 2000);
     }, function() {
       var range = document.createRange();
       range.selectNodeContents(pre);
@@ -113,9 +154,10 @@ function buildExportHtml(
       sel.removeAllRanges();
       sel.addRange(range);
       document.execCommand('copy');
-      btn.textContent = '✅ 已复制';
+      copyIcon.style.display = 'none';
+      checkIcon.style.display = 'block';
       btn.classList.add('copied');
-      setTimeout(function() { btn.textContent = '📋 一键复制'; btn.classList.remove('copied'); }, 2000);
+      setTimeout(function() { copyIcon.style.display = 'block'; checkIcon.style.display = 'none'; btn.classList.remove('copied'); }, 2000);
     });
   }
 </` + `script>
@@ -229,9 +271,10 @@ export function useExportImport() {
     const textExport = buildTextExport(textGroups)
     const totalTabs = textGroups.reduce((sum, g) => sum + g.tabs.length, 0)
     const stats = `共 ${textGroups.length} 个分组 · ${totalTabs} 个标签`
-    const dateStr = new Date().toISOString().slice(0, 10)
-    const html = buildExportHtml('HubTab 导出', stats, linkSections, textExport)
-    triggerDownload(html, `hubtab-export-${dateStr}.html`)
+    const timeStr = getTimeStr()
+    const displayTime = getDisplayTime()
+    const html = buildExportHtml('HubTab 导出', stats, linkSections, textExport, displayTime)
+    triggerDownload(html, `hubtab-export-all-${timeStr}.html`)
   }
 
   function exportGroup(groupId: string) {
@@ -246,9 +289,10 @@ export function useExportImport() {
     const textGroups = [{ tabs }]
     const textExport = buildTextExport(textGroups)
     const stats = `1 个分组 · ${tabs.length} 个标签`
-    const dateStr = new Date().toISOString().slice(0, 10)
-    const html = buildExportHtml('HubTab 导出', stats, linkSections, textExport)
-    triggerDownload(html, `hubtab-export-${dateStr}.html`)
+    const timeStr = getTimeStr()
+    const displayTime = getDisplayTime()
+    const html = buildExportHtml('HubTab 导出', stats, linkSections, textExport, displayTime)
+    triggerDownload(html, `hubtab-export-group-${timeStr}.html`)
   }
 
   async function importFromParsed(groups: ParsedGroup[], categoryId: string): Promise<{ groupCount: number; tabCount: number }> {

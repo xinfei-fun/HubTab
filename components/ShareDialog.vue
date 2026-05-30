@@ -3,61 +3,64 @@
     <DialogPortal>
       <DialogOverlay class="overlay" />
       <DialogContent class="content">
-        <DialogTitle class="title">
-          <Link :size="18" class="titleIcon" />
-          <span>分享链接</span>
-        </DialogTitle>
-
-        <DialogDescription class="desc">
-          复制以下链接发送给好友，即可查看你分享的标签页。
-        </DialogDescription>
-
-        <div class="urlRow">
-          <div class="urlBox">
-            <span v-if="loading" class="loadingText">正在生成链接...</span>
-            <span v-else-if="cachedUrl" class="urlText">{{ cachedUrl }}</span>
-            <span v-else class="urlPlaceholder">点击右侧按钮生成链接</span>
+        <!-- Header -->
+        <div class="header">
+          <div class="headerLeft">
+            <component :is="modeIcon" :size="20" class="headerIcon" />
+            <span class="badge">{{ badgeText }}</span>
+            <DialogTitle class="title">{{ titleText }}</DialogTitle>
           </div>
-          <div class="urlActions">
-            <button
-              class="urlBtn"
-              :class="{ copied: copyDone }"
-              :disabled="!cachedUrl"
-              title="复制链接"
-              @click="onCopy"
-            >
-              <Check v-if="copyDone" :size="16" class="copyCheck" />
-              <Clipboard v-else :size="16" />
-            </button>
-            <button class="urlBtn" title="重新生成" @click="onRegenerate">
-              <RefreshCw :size="16" :class="{ spinning: loading }" />
-            </button>
-          </div>
+          <DialogClose class="closeBtn">
+            <X :size="18" />
+          </DialogClose>
         </div>
 
-        <div class="passRow">
-          <input
-            id="passcode"
-            class="passInput"
-            type="text"
-            inputmode="numeric"
-            maxlength="4"
-            pattern="[0-9]*"
-            autocomplete="off"
-            :disabled="!usePasscode"
-            v-model="passcode"
-            placeholder="4位数字"
-          />
-          <label class="passCheck">
-            <input type="checkbox" v-model="usePasscode" />
-            <span class="passCheckLabel">启用访问密码</span>
-          </label>
-        </div>
+        <!-- Body -->
+        <div class="body">
+          <DialogDescription class="desc">
+            {{ descText }}
+          </DialogDescription>
 
-        <p class="expire">链接 30 天后自动失效</p>
+          <div class="urlRow">
+            <div class="urlBox">
+              <span class="urlText">{{ cachedUrl || '' }}</span>
+            </div>
+            <div class="urlActions">
+              <button
+                class="urlBtn"
+                :class="{ copied: copyDone }"
+                :disabled="!cachedUrl"
+                title="复制链接"
+                @click="onCopy"
+              >
+                <Check v-if="copyDone" :size="16" class="copyCheck" />
+                <Clipboard v-else :size="16" />
+              </button>
+              <button class="urlBtn" title="重新生成" @click="onRegenerate">
+                <RefreshCw :size="16" :class="{ spinning: loading }" />
+              </button>
+            </div>
+          </div>
 
-        <div class="actions">
-          <DialogClose class="closeBtn">关闭</DialogClose>
+          <div class="passRow">
+            <input
+              id="passcode"
+              class="passInput"
+              type="text"
+              inputmode="numeric"
+              maxlength="4"
+              pattern="[0-9]*"
+              autocomplete="off"
+              v-model="passcode"
+              placeholder="4位数字"
+            />
+            <label class="passCheck">
+              <input type="checkbox" v-model="usePasscode" />
+              <span class="passCheckLabel">启用访问密码</span>
+            </label>
+          </div>
+
+          <p class="expire">链接 30 天后自动失效</p>
         </div>
       </DialogContent>
     </DialogPortal>
@@ -65,8 +68,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
-import { Check, Clipboard, Link, RefreshCw } from '@lucide/vue';
+import { computed, ref, watch } from 'vue';
+import { Check, Clipboard, Layers, Link, RefreshCw, X } from '@lucide/vue';
 import {
   DialogClose,
   DialogContent,
@@ -76,23 +79,48 @@ import {
   DialogRoot,
   DialogTitle,
 } from 'reka-ui';
+import { useTabGroups } from '@/composables/useTabGroups';
+import { useCategories } from '@/composables/useCategories';
 import { useShare } from '@/composables/useShare';
 
 defineOptions({ name: 'ShareDialog' });
 
 const {
   isOpen,
+  shareGroupId,
   loading,
   cachedUrl,
   passcode,
   usePasscode,
-  close,
   createLink,
   copyLink,
 } = useShare();
 
+const { allGroups } = useTabGroups();
+const { list: categories } = useCategories();
+
 const copyDone = ref(false);
 let copyTimer: ReturnType<typeof setTimeout> | null = null;
+
+const isAllMode = computed(() => shareGroupId.value === null);
+
+const modeIcon = computed(() => (isAllMode.value ? Layers : Link));
+
+const badgeText = computed(() => {
+  if (isAllMode.value) return '全部';
+  const group = allGroups.value.find(g => g.id === shareGroupId.value);
+  if (!group) return '';
+  const cat = categories.value.find(c => c.id === group.categoryId);
+  return cat?.name || '';
+});
+
+const titleText = computed(() => (isAllMode.value ? '分享全部链接' : '分享标签组'));
+
+const descText = computed(() =>
+  isAllMode.value
+    ? '将所有标签组打包分享，接收方可按分类浏览。'
+    : '复制以下链接发送给好友，即可查看该分组下的标签页。'
+);
 
 async function onCopy() {
   await copyLink();
@@ -108,6 +136,9 @@ function onRegenerate() {
 watch(isOpen, (val) => {
   if (val) {
     copyDone.value = false;
+    if (!cachedUrl.value) {
+      createLink();
+    }
   }
 });
 </script>
@@ -129,25 +160,66 @@ watch(isOpen, (val) => {
     max-width: 90vw;
     background: #fff;
     border-radius: 14px;
-    padding: 28px 28px 20px;
     box-shadow: 0 8px 36px rgba(0, 0, 0, 0.14);
     z-index: 10011;
     outline: none;
   }
 
-  .title {
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 28px 16px;
+  }
+
+  .headerLeft {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 17px;
+  }
+
+  .headerIcon {
+    color: #1372FD;
+    flex: none;
+  }
+
+  .badge {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #e8effd;
+    color: #1372fd;
+    flex: none;
+  }
+
+  .title {
+    font-size: 16px;
     font-weight: 700;
     color: #1a202c;
-    margin-bottom: 12px;
+  }
 
-    .titleIcon {
-      color: #1372FD;
-      flex: none;
+  .closeBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #a0a8b8;
+    cursor: pointer;
+    flex: none;
+
+    &:hover {
+      background: #f1f5f9;
+      color: #4a5568;
     }
+  }
+
+  .body {
+    padding: 0 28px 24px;
   }
 
   .desc {
@@ -184,20 +256,6 @@ watch(isOpen, (val) => {
       text-overflow: ellipsis;
       white-space: nowrap;
       user-select: all;
-    }
-
-    .urlPlaceholder {
-      flex: 1;
-      min-width: 0;
-      font-size: 13px;
-      color: #a0a8b8;
-    }
-
-    .loadingText {
-      flex: 1;
-      min-width: 0;
-      font-size: 13px;
-      color: #a0a8b8;
     }
   }
 
@@ -268,12 +326,6 @@ watch(isOpen, (val) => {
         border-color: #1372FD;
         box-shadow: 0 0 0 2px rgba(19, 114, 253, 0.1);
       }
-
-      &:disabled {
-        background: #f1f5f9;
-        color: #cbd5e1;
-        cursor: not-allowed;
-      }
     }
 
     .passCheck {
@@ -302,29 +354,6 @@ watch(isOpen, (val) => {
     font-size: 12px;
     color: #a0a8b8;
     margin-top: 12px;
-  }
-
-  .actions {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 20px;
-  }
-
-  .closeBtn {
-    height: 36px;
-    padding: 0 24px;
-    border: none;
-    border-radius: 8px;
-    background: #1372FD;
-    color: #fff;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.15s;
-
-    &:hover {
-      background: #0d5edb;
-    }
   }
 
   @keyframes spin {
