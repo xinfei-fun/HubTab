@@ -25,11 +25,15 @@
                     </DropdownMenuTrigger>
                     <DropdownMenuPortal>
                         <DropdownMenuContent class="tabsCard_menu" side="bottom" align="end" :side-offset="4">
-                            <DropdownMenuItem class="tabsCard_menuItem" @click="onExportGroup">
-                                <Download :size="14" />
-                                <span>导出标签</span>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem class="tabsCard_menuItem" @click="onShare">
+            <DropdownMenuItem class="tabsCard_menuItem" @click="onExportGroup">
+                <Download :size="14" />
+                <span>导出标签</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem class="tabsCard_menuItem" @click="onImportGroup">
+                <Upload :size="14" />
+                <span>导入标签</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem class="tabsCard_menuItem" @click="onShare">
                                 <Share2 :size="14" />
                                 <span>生成分享链接</span>
                             </DropdownMenuItem>
@@ -77,7 +81,7 @@
 
 <script setup lang="ts">
     import { computed, ref } from 'vue';
-    import { ChevronRight, Download, Ellipsis, ExternalLink, Share2, Star, Trash2, X } from '@lucide/vue';
+    import { ChevronRight, Download, Ellipsis, ExternalLink, Share2, Star, Trash2, Upload, X } from '@lucide/vue';
     import { useI18n } from 'vue-i18n';
     import SmartImage from '@/components/SmartImage.vue';
     import {
@@ -115,7 +119,7 @@ const { t } = useI18n()
 const { getTabsByGroup } = useTabs()
 const { toggleFavorite, removeGroup, removeTabFromGroup, selectGroup } = useTabGroups()
 const { list: categories } = useCategories()
-const { exportGroup } = useExportImport()
+const { exportGroup, openImportDialog } = useExportImport()
 const { open: openShareDialog } = useShare()
 
 const tabs = computed(() => getTabsByGroup(props.group.id))
@@ -140,6 +144,9 @@ const categoryIcon = computed(() => {
 
     function onExportGroup() {
       exportGroup(props.group.id)
+    }
+    function onImportGroup() {
+      openImportDialog(props.group.categoryId)
     }
     function onShare() {
       openShareDialog(props.group.id)

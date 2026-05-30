@@ -2,7 +2,7 @@
     <div class="categoryList">
     <header class="head">
       <span class="title">{{ t('category.myCategories') }}</span>
-      <SquarePlus class="addBtn" :size="16" stroke-width="2" />
+      <!-- <SquarePlus class="addBtn" :size="16" stroke-width="2" /> -->
     </header>
     <section class="list">
       <div class="item" :class="{ item_act: active === 'all' }" @click="$emit('navClick', 'all')">
@@ -27,7 +27,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Layers, SquarePlus } from '@lucide/vue';
+import { Layers } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import { useCategories, CATEGORY_ICONS } from '@/composables/useCategories';
 import { useTabs } from '@/composables/useTabs';

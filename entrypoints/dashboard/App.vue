@@ -16,6 +16,7 @@ import OverviewPanel from './main/content/OverviewPanel.vue';
 import EmptyListState from './main/content/EmptyListState.vue';
 import Footer from './main/footer/Footer.vue';
 import ShareDialog from '@/components/ShareDialog.vue';
+import ImportDialog from '@/components/ImportDialog.vue';
 
 import { seedMockData } from '@/composables/useSeed';
 
@@ -57,6 +58,7 @@ seedDefaults()
       <Footer />
     </main>
     <ShareDialog />
+    <ImportDialog />
   </div>
 </template>
 

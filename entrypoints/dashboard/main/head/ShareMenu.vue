@@ -11,7 +11,7 @@
         </DropdownMenuItem>
         <DropdownMenuItem class="menuItem" @click="onImport">
           <Upload :size="14" />
-          <span>导入书签</span>
+          <span>导入标签</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator class="separator" />
         <DropdownMenuItem class="menuItem" @click="onShare">
@@ -21,12 +21,9 @@
       </DropdownMenuContent>
     </DropdownMenuPortal>
   </DropdownMenuRoot>
-
-  <input ref="fileInput" type="file" accept=".html,.htm" style="display: none" @change="onFileChange" />
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
 import { Download, Share2, Upload } from '@lucide/vue';
 import {
   DropdownMenuContent,
@@ -41,9 +38,8 @@ import { useShare } from '@/composables/useShare';
 
 defineOptions({ name: 'ShareMenu' });
 
-const { exportAll, importBookmarks } = useExportImport();
+const { exportAll, openImportDialog } = useExportImport();
 const { open: openShareDialog } = useShare();
-const fileInput = ref<HTMLInputElement>();
 
 function onExportAll() {
   exportAll();
@@ -54,16 +50,7 @@ function onShare() {
 }
 
 function onImport() {
-  fileInput.value?.click();
-}
-
-function onFileChange(e: Event) {
-  const target = e.target as HTMLInputElement;
-  const file = target.files?.[0];
-  if (file) {
-    importBookmarks(file);
-    target.value = '';
-  }
+  openImportDialog();
 }
 </script>
 

@@ -49,3 +49,25 @@ export interface OgData {
   image: string
   siteName: string
 }
+
+export interface ParsedTab {
+  title: string
+  url: string
+  favicon: string
+  domain: string
+}
+
+export interface ParsedGroup {
+  tabs: ParsedTab[]
+}
+
+export interface ParseError {
+  line: number
+  text: string
+  reason: string
+}
+
+export interface ParseResult {
+  groups: ParsedGroup[]
+  errors: ParseError[]
+}
