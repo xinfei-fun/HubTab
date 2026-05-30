@@ -32,13 +32,47 @@
                 </span>
             </div>
 
-            <div class="preview-container">
-                <div class="web-preview generic-web">
-                    <div class="generic-globe">
+            <div class="preview-container" :class="{ clickable: !isLoading }" @click="onPreviewClick">
+                <div v-if="isLoading" class="web-preview preview-skeleton">
+                    <div class="skeleton-block skeleton-img" />
+                    <div class="skeleton-block skeleton-title" />
+                    <div class="skeleton-block skeleton-desc" />
+                </div>
+
+                <iframe
+                    v-else-if="currentPreview?.allowIframe"
+                    class="web-preview preview-iframe"
+                    :src="activeTab?.url"
+                    sandbox="allow-scripts"
+                />
+
+                <div v-else-if="currentPreview?.ogData" class="web-preview preview-og">
+                    <img
+                        v-if="currentPreview.ogData.image && !ogImageError"
+                        :src="currentPreview.ogData.image"
+                        class="og-image"
+                        @error="onOgImageError"
+                    />
+                    <div class="og-text">
+                        <div class="og-title">{{ currentPreview.ogData.title || activeTab?.title }}</div>
+                        <div class="og-desc">{{ currentPreview.ogData.description }}</div>
+                        <div class="og-meta">
+                            <Globe :size="12" />
+                            <span>{{ activeTab?.domain }}</span>
+                            <template v-if="currentPreview.ogData.siteName">
+                                <span class="og-sep">·</span>
+                                <span>{{ currentPreview.ogData.siteName }}</span>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-else class="web-preview preview-fallback">
+                    <div class="fallback-globe">
                         <Globe :size="32" stroke-width="1.2" />
                     </div>
-                    <h1 class="generic-title">{{ activeTab?.title || 'Web Page' }}</h1>
-                    <p class="generic-desc">{{ activeTab?.domain || 'webpage' }}</p>
+                    <div class="fallback-title">{{ activeTab?.title || 'Web Page' }}</div>
+                    <p class="fallback-desc">{{ activeTab?.domain || 'webpage' }}</p>
                 </div>
             </div>
 
@@ -76,6 +110,7 @@
     import { useTabGroups } from '@/composables/useTabGroups';
     import { useTabs } from '@/composables/useTabs';
     import { getCategoryDisplayName } from '@/composables/useI18n';
+    import { usePagePreview } from '@/composables/usePagePreview';
 
     defineOptions({ name: 'DetailPanel' });
 
@@ -117,6 +152,39 @@ watch([selectedGroup, tabs, selectedTabId], () => {
     })
 
     const activeTab = computed(() => tabs.value.find(t => t.id === activeTabId.value))
+
+    const { previewCache, loadingUrls, fetchPreview } = usePagePreview()
+
+    const activeUrl = computed(() => activeTab.value?.url ?? '')
+
+    const currentPreview = computed(() => {
+      if (!activeUrl.value) return null
+      return previewCache.value.get(activeUrl.value) ?? null
+    })
+
+    const isLoading = computed(() => loadingUrls.value.has(activeUrl.value))
+
+    watch(activeUrl, (url) => {
+      if (url && !previewCache.value.has(url)) {
+        fetchPreview(url)
+      }
+    }, { immediate: true })
+
+    const ogImageError = ref(false)
+
+    function onOgImageError() {
+      ogImageError.value = true
+    }
+
+    watch(activeUrl, () => {
+      ogImageError.value = false
+    })
+
+    function onPreviewClick() {
+      const url = activeTab.value?.url
+      if (!url || isLoading.value) return
+      window.open(url, '_blank', 'noopener,noreferrer')
+    }
 
     function handleClose() {
         clearSelection()
@@ -292,197 +360,103 @@ watch([selectedGroup, tabs, selectedTabId], () => {
         user-select: none;
     }
 
-    .react-web {
-        background: #23272f;
-        color: #149eca;
+    .preview-skeleton {
+        padding: 0;
+        gap: 8px;
 
-        .react-logo-wrapper {
-            position: relative;
-            width: 44px;
-            height: 44px;
-            margin-bottom: 4px;
-            animation: react-spin 20s linear infinite;
-
-            .react-logo-core {
-                position: absolute;
-                top: 50%;
-                left: 50%;
-                width: 8px;
-                height: 8px;
-                border-radius: 50%;
-                background: #149eca;
-                transform: translate(-50%, -50%);
-                box-shadow: 0 0 10px #149eca;
-            }
-
-            .react-logo-orbit {
-                position: absolute;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                border: 1.5px solid rgba(20, 158, 202, 0.4);
-                border-radius: 50%;
-
-                &.o1 { transform: scaleX(0.3); }
-                &.o2 { transform: scaleX(0.3) rotate(60deg); }
-                &.o3 { transform: scaleX(0.3) rotate(120deg); }
-            }
-        }
-
-        .react-title {
-            font-size: 16px;
-            font-weight: 700;
-            color: #fff;
-            margin: 0;
-        }
-
-        .react-desc {
-            font-size: 8px;
-            color: #ebedf0;
-            opacity: 0.8;
-            margin: 2px 0 6px 0;
-            max-width: 180px;
-        }
-
-        .react-buttons {
-            display: flex;
-            gap: 6px;
-
-            .btn {
-                font-size: 7px;
-                padding: 3px 8px;
-                border-radius: 99px;
-                font-weight: 600;
-
-                &.primary {
-                    background: #149eca;
-                    color: #fff;
-                }
-
-                &.secondary {
-                    background: rgba(255, 255, 255, 0.1);
-                    color: #fff;
-                }
-            }
-        }
-    }
-
-    .ts-web {
-        background: #3178c6;
-        color: #fff;
-
-        .ts-box {
-            font-size: 24px;
-            font-weight: 800;
-            border: 3px solid #fff;
-            padding: 2px 8px;
+        .skeleton-block {
+            background: #e2e8f0;
             border-radius: 6px;
-            margin-bottom: 6px;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            animation: shimmer 1.5s ease-in-out infinite;
         }
 
-        .ts-title {
-            font-size: 16px;
-            font-weight: 700;
-            margin: 0;
+        .skeleton-img {
+            width: 100%;
+            height: 55%;
+            border-radius: 8px 8px 0 0;
+            background: #edf2f7;
+            flex: none;
         }
 
-        .ts-desc {
-            font-size: 9px;
-            color: rgba(255, 255, 255, 0.9);
-            margin: 4px 0 0 0;
+        .skeleton-title {
+            width: 70%;
+            height: 14px;
+            flex: none;
+        }
+
+        .skeleton-desc {
+            width: 90%;
+            height: 10px;
+            flex: none;
         }
     }
 
-    .vite-web {
-        background: #111;
-        overflow: hidden;
+    .preview-iframe {
+        padding: 0;
+        border: none;
+        display: block;
+    }
 
-        .vite-glow {
-            position: absolute;
-            width: 120px;
-            height: 120px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(189, 52, 254, 0.2) 0%, rgba(255, 198, 0, 0.1) 60%, transparent 100%);
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            filter: blur(10px);
+    .preview-og {
+        padding: 0;
+        gap: 0;
+        display: block;
+        text-align: left;
+
+        .og-image {
+            width: 100%;
+            height: 55%;
+            object-fit: cover;
+            display: block;
+            border-radius: 8px 8px 0 0;
+            background: #e2e8f0;
         }
 
-        .vite-logo {
-            position: relative;
-            width: 44px;
-            height: 44px;
-            margin-bottom: 4px;
-
-            .vite-v {
-                font-size: 32px;
-                font-weight: 900;
-                background: linear-gradient(135deg, #bd34fe 30%, #41d1ff);
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-            }
-
-            .vite-bolt {
-                position: absolute;
-                font-size: 16px;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -40%);
-                text-shadow: 0 0 8px #ffc600;
-            }
+        .og-text {
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
         }
 
-        .vite-title {
-            font-size: 16px;
-            font-weight: 700;
-            color: #fff;
-            margin: 0;
-        }
-
-        .vite-desc {
-            font-size: 9px;
-            background: linear-gradient(135deg, #ffc600, #bd34fe);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin: 4px 0 0 0;
+        .og-title {
+            font-size: 13px;
             font-weight: 600;
+            color: #1a202c;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .og-desc {
+            font-size: 11px;
+            color: #718096;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .og-meta {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            color: #a0aec0;
+            margin-top: 2px;
+        }
+
+        .og-sep {
+            color: #cbd5e0;
         }
     }
 
-    .github-web {
-        background: #0d1117;
-        color: #f0f6fc;
-
-        .github-icon-wrapper {
-            background: #161b22;
-            padding: 8px;
-            border-radius: 50%;
-            border: 1px solid #30363d;
-            margin-bottom: 6px;
-        }
-
-        .github-title {
-            font-size: 15px;
-            font-weight: 600;
-            margin: 0;
-        }
-
-        .github-desc {
-            font-size: 9px;
-            color: #8b949e;
-            margin: 4px 0 0 0;
-        }
-    }
-
-    .generic-web {
+    .preview-fallback {
         background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
         color: #4a5568;
 
-        .generic-globe {
+        .fallback-globe {
             background: rgba(255, 255, 255, 0.75);
             padding: 8px;
             border-radius: 50%;
@@ -491,7 +465,7 @@ watch([selectedGroup, tabs, selectedTabId], () => {
             color: #718096;
         }
 
-        .generic-title {
+        .fallback-title {
             font-size: 13px;
             font-weight: 600;
             margin: 0;
@@ -501,7 +475,7 @@ watch([selectedGroup, tabs, selectedTabId], () => {
             white-space: nowrap;
         }
 
-        .generic-desc {
+        .fallback-desc {
             font-size: 9px;
             color: #718096;
             margin: 4px 0 0 0;
@@ -630,8 +604,8 @@ watch([selectedGroup, tabs, selectedTabId], () => {
         }
     }
 
-    @keyframes react-spin {
-        from { transform: rotate(0deg); }
-        to { transform: rotate(360deg); }
+    @keyframes shimmer {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
     }
 </style>

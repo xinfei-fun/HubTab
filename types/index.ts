@@ -42,3 +42,15 @@ export interface PendingChange {
   createdAt: number
   retryCount: number
 }
+
+export interface OgData {
+  title: string
+  description: string
+  image: string
+  siteName: string
+}
+
+export interface PagePreviewInfo {
+  allowIframe: boolean
+  ogData: OgData | null
+}

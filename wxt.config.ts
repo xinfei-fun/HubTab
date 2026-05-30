@@ -9,6 +9,9 @@ export default defineConfig({
     default_locale: 'zh_CN',
     action: {},
     permissions: ['tabs'],
+    content_security_policy: {
+      extension_pages: "script-src 'self'; object-src 'self'; frame-src https:"
+    },
     privacy_policy_url: 'https://hubtab.hubgpt.cc/privacy.html',
   },
 });
