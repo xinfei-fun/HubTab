@@ -27,7 +27,7 @@
   "detail.favorite": "收藏",
   "detail.close": "关闭",
   "detail.tabCount": "{count} 个标签",
-  "detail.savedFrom": "收纳于 {category} 窗口",
+  "detail.savedFrom": "收纳于",
   "detail.tabList": "标签列表",
   "detail.today": "今天",
   "tabsCard.tabCount": "{count} 个标签页",

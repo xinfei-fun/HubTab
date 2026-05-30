@@ -71,7 +71,7 @@ function clearSelection() {
 }
 
 async function addGroup(
-  groupData: { categoryId: string; sourceType?: 'chrome_window' | 'manual' },
+  groupData: { categoryId: string; sourceBrowser?: string | null },
   tabs: Omit<Tab, 'id' | 'groupId' | 'deletedAt'>[]
 ) {
   const now = Date.now()
@@ -81,7 +81,7 @@ async function addGroup(
     id: groupId,
     categoryId: groupData.categoryId,
     isFavorite: false,
-    sourceType: groupData.sourceType ?? 'manual',
+    sourceBrowser: groupData.sourceBrowser ?? null,
     tabOrder: [],
     createdAt: now,
     updatedAt: now,

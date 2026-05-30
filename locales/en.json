@@ -27,7 +27,7 @@
   "detail.favorite": "Favorite",
   "detail.close": "Close",
   "detail.tabCount": "{count} tabs",
-  "detail.savedFrom": "Saved from {category} window",
+  "detail.savedFrom": "Saved from",
   "detail.tabList": "Tab list",
   "detail.today": "Today",
   "tabsCard.tabCount": "{count} tabs",

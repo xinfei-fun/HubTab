@@ -2,7 +2,7 @@ export interface TabGroup {
   id: string
   categoryId: string
   isFavorite: boolean
-  sourceType: 'chrome_window' | 'manual'
+  sourceBrowser: string | null
   tabOrder: string[]
   createdAt: number
   updatedAt: number

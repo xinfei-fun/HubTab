@@ -2,6 +2,7 @@ import { useTabGroups } from './useTabGroups'
 import { useTabs } from './useTabs'
 import { useCategories } from './useCategories'
 import { useDb } from './useDb'
+import { detectBrowser } from './useBrowser'
 
 function escapeHtml(str: string) {
   return str
@@ -248,7 +249,7 @@ export function useExportImport() {
             id: g.id,
             categoryId: g.categoryId,
             isFavorite: false,
-            sourceType: 'manual' as const,
+            sourceBrowser: detectBrowser(),
             tabOrder,
             createdAt: now,
             updatedAt: now,

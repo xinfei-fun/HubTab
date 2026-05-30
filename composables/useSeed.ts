@@ -3,8 +3,9 @@ import type { Tab, TabGroup } from '@/types'
 
 const db = useDb()
 
-const MOCK_GROUPS: { categoryId: string; isFavorite: boolean; hoursAgo: number; tabs: { title: string; url: string; domain: string; favicon: string }[] }[] = [
+const MOCK_GROUPS: { sourceBrowser: string; categoryId: string; isFavorite: boolean; hoursAgo: number; tabs: { title: string; url: string; domain: string; favicon: string }[] }[] = [
   {
+    sourceBrowser: 'chrome',
     categoryId: 'work',
     isFavorite: false,
     hoursAgo: 2,
@@ -18,6 +19,7 @@ const MOCK_GROUPS: { categoryId: string; isFavorite: boolean; hoursAgo: number; 
     ],
   },
   {
+    sourceBrowser: 'edge',
     categoryId: 'personal',
     isFavorite: true,
     hoursAgo: 6,
@@ -29,6 +31,7 @@ const MOCK_GROUPS: { categoryId: string; isFavorite: boolean; hoursAgo: number; 
     ],
   },
   {
+    sourceBrowser: 'firefox',
     categoryId: 'study',
     isFavorite: false,
     hoursAgo: 12,
@@ -41,6 +44,7 @@ const MOCK_GROUPS: { categoryId: string; isFavorite: boolean; hoursAgo: number; 
     ],
   },
   {
+    sourceBrowser: 'chrome',
     categoryId: 'work',
     isFavorite: false,
     hoursAgo: 25,
@@ -53,6 +57,7 @@ const MOCK_GROUPS: { categoryId: string; isFavorite: boolean; hoursAgo: number; 
     ],
   },
   {
+    sourceBrowser: 'edge',
     categoryId: 'personal',
     isFavorite: false,
     hoursAgo: 30,
@@ -79,7 +84,7 @@ export async function seedMockData() {
       id: groupId,
       categoryId: mock.categoryId,
       isFavorite: mock.isFavorite,
-      sourceType: 'chrome_window',
+      sourceBrowser: mock.sourceBrowser,
       tabOrder: [],
       createdAt,
       updatedAt: createdAt,

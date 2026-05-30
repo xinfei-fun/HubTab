@@ -26,9 +26,9 @@
             <div class="subheader">
                 <span class="tab-count">{{ t('detail.tabCount', { count: tabs.length }) }}</span>
                 <span class="divider">|</span>
-                <span class="source">
-                    <AppWindow :size="13" class="chrome-icon" />
-                    {{ t('detail.savedFrom', { category: categoryName }) }}
+                <span v-if="selectedGroup" class="source">
+                    {{ t('detail.savedFrom') }}
+                    <BrowserIcon :browser="selectedGroup.sourceBrowser ?? 'other'" />
                 </span>
             </div>
 
@@ -104,13 +104,13 @@
 
 <script setup lang="ts">
     import { computed, ref, watch } from 'vue';
-    import { Monitor, Star, AppWindow, Folder, Globe, ExternalLink, X } from '@lucide/vue';
-    import { useI18n } from 'vue-i18n';
-    import SmartImage from '@/components/SmartImage.vue';
-    import { useTabGroups } from '@/composables/useTabGroups';
-    import { useTabs } from '@/composables/useTabs';
-    import { getCategoryDisplayName } from '@/composables/useI18n';
-    import { usePagePreview } from '@/composables/usePagePreview';
+import { Monitor, Star, Folder, Globe, ExternalLink, X } from '@lucide/vue';
+import { useI18n } from 'vue-i18n';
+import SmartImage from '@/components/SmartImage.vue';
+import BrowserIcon from '@/components/BrowserIcon.vue';
+import { useTabGroups } from '@/composables/useTabGroups';
+import { useTabs } from '@/composables/useTabs';
+import { usePagePreview } from '@/composables/usePagePreview';
 
     defineOptions({ name: 'DetailPanel' });
 
@@ -143,12 +143,6 @@ watch([selectedGroup, tabs, selectedTabId], () => {
         const prefix = isToday ? t('detail.today') : d.toISOString().slice(0, 10)
         const time = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
         return prefix + ' ' + time
-    })
-
-    const categoryName = computed(() => {
-        const g = selectedGroup.value
-        if (!g) return ''
-        return getCategoryDisplayName(g.categoryId, g.categoryId)
     })
 
     const activeTab = computed(() => tabs.value.find(t => t.id === activeTabId.value))
@@ -333,10 +327,6 @@ watch([selectedGroup, tabs, selectedTabId], () => {
             display: flex;
             align-items: center;
             gap: 4px;
-
-            .chrome-icon {
-                color: #4285F4;
-            }
         }
     }
 

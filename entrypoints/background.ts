@@ -1,4 +1,5 @@
 import { useDb } from '@/composables/useDb'
+import { detectBrowser } from '@/composables/useBrowser'
 
 const DASHBOARD_URL = browser.runtime.getURL('/dashboard.html')
 const db = useDb()
@@ -54,7 +55,7 @@ export default defineBackground(() => {
       await db.transaction('rw', [db.tabGroups, db.tabs], async () => {
         await db.tabGroups.add({
           id: groupId, categoryId: 'uncategorized', isFavorite: false,
-          sourceType: 'chrome_window', tabOrder,
+          sourceBrowser: detectBrowser(), tabOrder,
           createdAt: now, updatedAt: now, deletedAt: null,
         })
         await db.tabs.bulkAdd(tabs)
