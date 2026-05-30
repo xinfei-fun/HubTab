@@ -8,6 +8,7 @@
       <div class="item" :class="{ item_act: active === 'all' }" @click="$emit('navClick', 'all')">
         <Layers class="icon" :size="20" stroke-width="1.5" />
         <span class="txt">{{ t('category.all') }}</span>
+        <span class="num">{{ allTabs.length }}</span>
       </div>
       <div
         v-for="cat in categories"
@@ -18,15 +19,18 @@
       >
         <component :is="CATEGORY_ICONS[cat.icon] || CATEGORY_ICONS.all" class="icon" :size="20" stroke-width="1.5" />
         <span class="txt">{{ getCategoryDisplayName(cat.id, cat.name) }}</span>
+        <span class="num">{{ tabCounts[cat.id] || 0 }}</span>
       </div>
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { Layers, SquarePlus } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import { useCategories, CATEGORY_ICONS } from '@/composables/useCategories';
+import { useTabs } from '@/composables/useTabs';
 import { getCategoryDisplayName } from '@/composables/useI18n';
 
 defineOptions({ name: 'CategoryList' })
@@ -41,6 +45,15 @@ defineEmits<{
 
 const { t } = useI18n()
 const { list: categories } = useCategories()
+const { allTabs } = useTabs()
+
+const tabCounts = computed(() => {
+  const counts: Record<string, number> = {}
+  for (const t of allTabs.value) {
+    counts[t.categoryId] = (counts[t.categoryId] || 0) + 1
+  }
+  return counts
+})
 </script>
 
 <style lang="scss" scoped>
@@ -102,6 +115,11 @@ const { list: categories } = useCategories()
         flex: 1;
         min-width: 0;
         font-size: 14px;
+      }
+
+      .num {
+        flex: none;
+        margin-left: auto;
       }
     }
 

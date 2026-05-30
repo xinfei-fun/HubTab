@@ -27,6 +27,7 @@
                 <span class="tab-count">{{ t('detail.tabCount', { count: tabs.length }) }}</span>
                 <span class="divider">|</span>
                 <span v-if="selectedGroup" class="source">
+                    <AppWindow :size="13" class="window-icon" />
                     {{ t('detail.savedFrom') }}
                     <BrowserIcon :browser="selectedGroup.sourceBrowser ?? 'other'" />
                 </span>
@@ -104,7 +105,7 @@
 
 <script setup lang="ts">
     import { computed, ref, watch } from 'vue';
-import { Monitor, Star, Folder, Globe, ExternalLink, X } from '@lucide/vue';
+import { Monitor, Star, AppWindow, Folder, Globe, ExternalLink, X } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import SmartImage from '@/components/SmartImage.vue';
 import BrowserIcon from '@/components/BrowserIcon.vue';
@@ -327,6 +328,10 @@ watch([selectedGroup, tabs, selectedTabId], () => {
             display: flex;
             align-items: center;
             gap: 4px;
+
+            .window-icon {
+                color: #718096;
+            }
         }
     }
 

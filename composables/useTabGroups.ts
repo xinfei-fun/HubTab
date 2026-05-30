@@ -1,9 +1,11 @@
 import { computed, ref, watch } from 'vue'
 import { useLiveQuery } from './useLiveQuery'
 import { useDb } from './useDb'
+import { useTabs } from './useTabs'
 import type { TabGroup, Tab } from '@/types'
 
 const db = useDb()
+const { allTabs } = useTabs()
 
 const activeNav = ref('overview')
 
@@ -44,11 +46,16 @@ const displayedGroups = computed(() => {
   return list.sort((a, b) => b.createdAt - a.createdAt)
 })
 
-const counts = computed(() => ({
-  total: allGroups.value.length,
-  recent: allGroups.value.filter(g => g.createdAt > Date.now() - 24 * 60 * 60 * 1000).length,
-  favorites: allGroups.value.filter(g => g.isFavorite).length,
-}))
+const counts = computed(() => {
+  const tabsList = allTabs.value
+  const favoriteGroupIds = new Set(allGroups.value.filter(g => g.isFavorite).map(g => g.id))
+  const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000
+  return {
+    total: tabsList.length,
+    recent: tabsList.filter(t => t.createdAt > oneDayAgo).length,
+    favorites: tabsList.filter(t => favoriteGroupIds.has(t.groupId)).length,
+  }
+})
 
 watch(displayedGroups, (groups) => {
   if (selectedGroupId.value && !groups.find(g => g.id === selectedGroupId.value)) {
