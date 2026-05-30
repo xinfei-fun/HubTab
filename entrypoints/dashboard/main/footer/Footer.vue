@@ -10,6 +10,8 @@ const { t } = useI18n()
 
 <template>
   <footer class="footer">
+    <a href="https://hubtab.hubgpt.cc/help.html" target="_blank" rel="noopener">{{ t('footer.help') }}</a>
+    <span class="footer-divider">|</span>
     <a href="https://hubtab.hubgpt.cc/privacy.html" target="_blank" rel="noopener">{{ t('footer.privacy') }}</a>
   </footer>
 </template>
@@ -23,7 +25,7 @@ const { t } = useI18n()
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 24px;
   background: #f8f9fb;
 
   a {

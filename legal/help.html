@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HubTab Help Center</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Microsoft YaHei", "PingFang SC";
+      color: #1A202C;
+      line-height: 1.7;
+      background: #f8f9fb;
+      min-height: 100vh;
+    }
+
+    /* ---------- nav ---------- */
+    .nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(12px) saturate(1.5);
+      border-bottom: 1px solid #edf0f3;
+      padding: 0 24px;
+    }
+    .nav-inner {
+      max-width: 960px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 56px;
+    }
+    .nav-logo {
+      font-size: 18px; font-weight: 700; color: #1372FD;
+      text-decoration: none; letter-spacing: -0.3px;
+    }
+    .nav-links { display: flex; gap: 24px; align-items: center; }
+    .nav-links a {
+      font-size: 13px; color: #718096; text-decoration: none;
+      transition: color .15s;
+    }
+    .nav-links a:hover { color: #1372FD; }
+
+    .lang-toggle { display: flex; gap: 4px; align-items: center; }
+    .lang-toggle button {
+      font-size: 12px; font-family: inherit;
+      padding: 5px 10px; border: 1px solid #e2e8f0;
+      border-radius: 6px; cursor: pointer; background: none;
+      color: #718096; transition: all .15s;
+    }
+    .lang-toggle button:hover { border-color: #1372FD; color: #1372FD; }
+    .lang-toggle button.active {
+      background: #1372FD; color: #fff; border-color: #1372FD;
+      cursor: default;
+    }
+
+    .lang-content { display: none; }
+    .lang-content.visible { display: block; }
+
+    /* ---------- hero ---------- */
+    .hero {
+      padding: 72px 24px 56px; text-align: center;
+      background: linear-gradient(180deg, #fff 0%, #f8f9fb 100%);
+    }
+    .hero-badge {
+      display: inline-block; font-size: 12px; font-weight: 600;
+      color: #1372FD; background: #E8EFFD;
+      padding: 4px 14px; border-radius: 20px; margin-bottom: 20px;
+      letter-spacing: 0.4px; text-transform: uppercase;
+    }
+    .hero h1 { font-size: 38px; font-weight: 800; letter-spacing: -1px; margin-bottom: 12px; color: #0f172a; }
+    .hero p { font-size: 16px; color: #64748b; max-width: 520px; margin: 0 auto; }
+
+    /* ---------- layout ---------- */
+    .page { max-width: 960px; margin: 0 auto; padding: 0 24px 80px; }
+
+    /* ---------- section ---------- */
+    .section { margin-top: 48px; }
+    .section-title {
+      font-size: 22px; font-weight: 700; color: #0f172a;
+      margin-bottom: 8px; letter-spacing: -0.4px;
+    }
+    .section-desc {
+      font-size: 14px; color: #94a3b8; margin-bottom: 24px;
+    }
+
+    /* ---------- quick-start steps ---------- */
+    .steps {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+    }
+    @media (max-width: 700px) { .steps { grid-template-columns: repeat(2, 1fr); } }
+
+    .step {
+      background: #fff; border-radius: 14px; padding: 28px 20px;
+      text-align: center; border: 1px solid #edf0f3;
+      transition: box-shadow .2s, transform .2s;
+      position: relative; overflow: hidden;
+    }
+    .step:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.06); transform: translateY(-2px); }
+    .step::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0;
+      height: 3px; background: linear-gradient(90deg, #1372FD, #6366f1);
+      opacity: 0; transition: opacity .2s;
+    }
+    .step:hover::before { opacity: 1; }
+    .step-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 36px; height: 36px; border-radius: 10px;
+      background: #E8EFFD; color: #1372FD;
+      font-size: 16px; font-weight: 700; margin-bottom: 14px;
+    }
+    .step h4 { font-size: 14px; font-weight: 700; margin-bottom: 6px; color: #1A202C; }
+    .step p  { font-size: 12px; color: #718096; line-height: 1.6; }
+
+    /* ---------- feature cards ---------- */
+    .cards {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;
+    }
+    .card {
+      background: #fff; border-radius: 12px; padding: 24px;
+      border: 1px solid #edf0f3; transition: box-shadow .2s;
+    }
+    .card:hover { box-shadow: 0 2px 16px rgba(0,0,0,0.05); }
+    .card-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 14px; font-size: 20px;
+      background: #E8EFFD; color: #1372FD;
+    }
+    .card h4 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .card p  { font-size: 13px; color: #64748b; line-height: 1.65; }
+
+    /* ---------- shortcut table ---------- */
+    .table-wrap {
+      background: #fff; border-radius: 14px; border: 1px solid #edf0f3;
+      overflow: hidden;
+    }
+    .table-wrap table { width: 100%; border-collapse: collapse; }
+    .table-wrap th {
+      text-align: left; font-size: 12px; color: #94a3b8; font-weight: 600;
+      padding: 14px 20px; background: #fafbfc; border-bottom: 1px solid #edf0f3;
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .table-wrap td { padding: 14px 20px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+    .table-wrap tr:last-child td { border-bottom: none; }
+    kbd {
+      display: inline-block; font-family: inherit; font-size: 12px; font-weight: 600;
+      padding: 3px 8px; border-radius: 5px; border: 1px solid #e2e8f0;
+      background: #f8fafc; color: #475569; margin: 0 2px;
+    }
+
+    /* ---------- FAQ accordion ---------- */
+    .faq-list { display: flex; flex-direction: column; gap: 8px; }
+    .faq-item {
+      background: #fff; border-radius: 12px; border: 1px solid #edf0f3;
+      overflow: hidden; transition: box-shadow .2s;
+    }
+    .faq-item:hover { box-shadow: 0 1px 8px rgba(0,0,0,0.04); }
+    .faq-q {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 20px; cursor: pointer; user-select: none;
+      font-size: 14px; font-weight: 600; color: #1A202C;
+      transition: background .15s;
+      gap: 12px;
+    }
+    .faq-q:hover { background: #fafbfc; }
+    .faq-q::after {
+      content: "+"; flex: none; font-size: 18px; color: #94a3b8;
+      width: 24px; height: 24px; display: flex; align-items: center;
+      justify-content: center; border-radius: 6px;
+      transition: transform .25s, background .15s;
+    }
+    .faq-item.open .faq-q::after { transform: rotate(45deg); background: #E8EFFD; color: #1372FD; }
+    .faq-a {
+      max-height: 0; overflow: hidden; transition: max-height .35s ease;
+      font-size: 13px; color: #64748b; line-height: 1.75;
+    }
+    .faq-a-inner { padding: 0 20px 18px; }
+    .faq-item.open .faq-a { max-height: 300px; }
+
+    /* ---------- sticky toc ---------- */
+    .toc {
+      background: #fff; border: 1px solid #edf0f3; border-radius: 12px;
+      padding: 16px 20px; margin-bottom: 48px;
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    .toc a {
+      font-size: 13px; color: #64748b; text-decoration: none;
+      padding: 6px 14px; border-radius: 20px; transition: all .15s;
+      white-space: nowrap;
+    }
+    .toc a:hover { background: #E8EFFD; color: #1372FD; }
+
+    /* ---------- footer ---------- */
+    .page-footer {
+      text-align: center; padding: 32px 0 0;
+      border-top: 1px solid #edf0f3; margin-top: 64px;
+    }
+    .page-footer p { font-size: 12px; color: #94a3b8; }
+    .page-footer a { color: #1372FD; text-decoration: none; }
+    .page-footer a:hover { text-decoration: underline; }
+  </style>
+  <script>
+    (function() {
+      var saved = localStorage.getItem('hubtab-lang');
+      var lang;
+      if (saved === 'zh' || saved === 'en') {
+        lang = saved;
+      } else if (navigator.language.toLowerCase().startsWith('zh')) {
+        lang = 'zh';
+      } else {
+        lang = 'en';
+      }
+      window.__hubtabLang = lang;
+      document.documentElement.lang = lang;
+    })();
+  </script>
+</head>
+<body>
+
+<div class="nav">
+  <div class="nav-inner">
+    <a class="nav-logo" href="https://hubtab.hubgpt.cc">HubTab</a>
+    <div class="nav-links">
+      <div class="lang-toggle">
+        <button id="btn-zh">中文</button>
+        <button id="btn-en">EN</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="lang-content" id="content-zh">
+
+  <!-- hero -->
+  <div class="hero">
+    <div class="hero-badge">帮助中心</div>
+    <h1>你的标签管理助手</h1>
+    <p>快速了解 HubTab，学会高效收纳、组织、查找你的标签页。</p>
+  </div>
+
+  <div class="page">
+
+    <!-- toc -->
+    <div class="toc">
+      <a href="#quickstart-zh">快速入门</a>
+      <a href="#features-zh">功能介绍</a>
+      <a href="#shortcuts-zh">快捷键</a>
+      <a href="#faq-zh">常见问题</a>
+    </div>
+
+    <!-- quick start -->
+    <div class="section" id="quickstart-zh">
+      <h2 class="section-title">快速入门</h2>
+      <p class="section-desc">只需 4 步，立刻上手 HubTab。</p>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h4>安装扩展</h4>
+          <p>从 Chrome Web Store 添加 HubTab 到浏览器。</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h4>收纳标签</h4>
+          <p>点击工具栏图标，当前窗口所有标签页自动收纳。</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h4>分类管理</h4>
+          <p>为标签组选择或创建分类，方便整理查找。</p>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <h4>随时取用</h4>
+          <p>在控制台中搜索、预览、一键打开已收纳的标签。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- features -->
+    <div class="section" id="features-zh">
+      <h2 class="section-title">功能介绍</h2>
+      <p class="section-desc">HubTab 提供完整的标签生命周期管理。</p>
+      <div class="cards">
+        <div class="card">
+          <div class="card-icon">&#x1F4E5;</div>
+          <h4>一键收纳</h4>
+          <p>点击扩展图标，当前窗口的所有标签页自动存入 HubTab 并关闭，释放浏览器内存。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">&#x1F50D;</div>
+          <h4>全局搜索</h4>
+          <p>按 <kbd>Ctrl+K</kbd>（Mac: <kbd>&#x2318;K</kbd>）打开搜索栏，快速查找任意已收纳的标签。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">&#x1F4C1;</div>
+          <h4>分组整理</h4>
+          <p>支持「工作」「个人」「学习」等分类，每个分类下可收藏重要分组。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">&#x1F4CA;</div>
+          <h4>数据总揽</h4>
+          <p>直观查看收纳总数、本周新增、热门站点、分类分布和近 7 天趋势。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">&#x1F4E4;</div>
+          <h4>导出备份</h4>
+          <p>将全部或单个标签组导出为书签 HTML 文件，可在其他浏览器中导入。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">&#x1F517;</div>
+          <h4>分享链接</h4>
+          <p>生成分享链接发给他人，可设置 4 位密码保护。链接 30 天有效。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- shortcuts -->
+    <div class="section" id="shortcuts-zh">
+      <h2 class="section-title">快捷键</h2>
+      <p class="section-desc">以下快捷键在 HubTab 控制台页面中可用。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>操作</th><th>Windows / Linux</th><th>macOS</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>打开搜索</td><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td><td><kbd>&#x2318;</kbd> + <kbd>K</kbd></td></tr>
+            <tr><td>关闭搜索 / 弹窗</td><td colspan="2"><kbd>Esc</kbd></td></tr>
+            <tr><td>打开 HubTab 控制台</td><td colspan="2">点击浏览器工具栏图标（或固定标签页中打开）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- faq -->
+    <div class="section" id="faq-zh">
+      <h2 class="section-title">常见问题</h2>
+      <p class="section-desc">关于 HubTab 的常见疑问与解答。</p>
+      <div class="faq-list">
+        <div class="faq-item">
+          <div class="faq-q">收纳的标签数据存在哪里？安全吗？</div>
+          <div class="faq-a"><div class="faq-a-inner">所有数据仅存储在您浏览器本地的 IndexedDB 数据库中，不会上传到任何远程服务器。HubTab 不包含任何广告、追踪脚本或统计分析代码。</div></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">卸载扩展后数据会丢失吗？</div>
+          <div class="faq-a"><div class="faq-a-inner">会。卸载扩展时浏览器会自动清除所有关联的本地数据。建议在卸载前使用「导出」功能备份数据为书签 HTML 文件。</div></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">如何备份或迁移数据？</div>
+          <div class="faq-a"><div class="faq-a-inner">使用控制台右上角的分享菜单 →「导出全部」，将标签数据导出为标准的 Netscape 书签 HTML 格式。该文件可在 Chrome、Firefox、Edge 等浏览器中直接导入。</div></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">支持多设备同步吗？</div>
+          <div class="faq-a"><div class="faq-a-inner">目前暂不支持云同步。可以通过导出/导入功能在不同设备间手动迁移数据。云同步功能正在规划中。</div></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">收纳后浏览器标签为什么关闭了？</div>
+          <div class="faq-a"><div class="faq-a-inner">这是 HubTab 的核心设计——「收纳即关闭」。点击扩展图标时，当前窗口的所有标签页会被存入 HubTab 并自动关闭，释放浏览器内存。你可以在控制台中随时重新打开它们。</div></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">分享链接有效期多久？</div>
+          <div class="faq-a"><div class="faq-a-inner">分享链接有效期为 30 天，过期后链接自动失效。你可以为链接设置 4 位数字密码，保护分享内容的隐私。</div></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">可以批量管理标签吗？</div>
+          <div class="faq-a"><div class="faq-a-inner">可以。在标签组详情面板中可逐个删除标签，或使用「全部打开」一次性恢复所有标签。导出/导入功能支持批量级别的管理操作。</div></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">标签组能改名吗？</div>
+          <div class="faq-a"><div class="faq-a-inner">目前标签组以收纳时间自动命名，重命名和编辑功能正在开发中，将在后续版本上线。</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <p>还有疑问？发送邮件至 <a href="mailto:vliumang@gmail.com">vliumang@gmail.com</a></p>
+    </div>
+
+  </div>
+</div>
+
+<div class="lang-content" id="content-en">
+
+  <!-- hero -->
+  <div class="hero">
+    <div class="hero-badge">Help Center</div>
+    <h1>Your Tab Management Assistant</h1>
+    <p>Learn how to save, organize, and find your tabs efficiently with HubTab.</p>
+  </div>
+
+  <div class="page">
+
+    <!-- toc -->
+    <div class="toc">
+      <a href="#quickstart-en">Quick Start</a>
+      <a href="#features-en">Features</a>
+      <a href="#shortcuts-en">Shortcuts</a>
+      <a href="#faq-en">FAQ</a>
+    </div>
+
+    <!-- quick start -->
+    <div class="section" id="quickstart-en">
+      <h2 class="section-title">Quick Start</h2>
+      <p class="section-desc">Get started with HubTab in 4 steps.</p>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h4>Install</h4>
+          <p>Add HubTab to your browser from the Chrome Web Store.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h4>Save Tabs</h4>
+          <p>Click the toolbar icon to save and close all tabs in the current window.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h4>Categorize</h4>
+          <p>Assign or create categories to keep your tab groups organized.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <h4>Access Anytime</h4>
+          <p>Search, preview, and reopen saved tabs from the dashboard.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- features -->
+    <div class="section" id="features-en">
+      <h2 class="section-title">Features</h2>
+      <p class="section-desc">HubTab provides complete tab lifecycle management.</p>
+      <div class="cards">
+        <div class="card">
+          <div class="card-icon">&#x1F4E5;</div>
+          <h4>One-Click Save</h4>
+          <p>Click the extension icon to save all open tabs and free up browser memory instantly.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">&#x1F50D;</div>
+          <h4>Global Search</h4>
+          <p>Press <kbd>Ctrl+K</kbd> (Mac: <kbd>&#x2318;K</kbd>) to search across all your saved tabs.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">&#x1F4C1;</div>
+          <h4>Smart Categories</h4>
+          <p>Organize with preset or custom categories: Work, Personal, Study, and more.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">&#x1F4CA;</div>
+          <h4>Dashboard Overview</h4>
+          <p>View total saved tabs, weekly trends, top sites, and category distribution at a glance.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">&#x1F4E4;</div>
+          <h4>Export &amp; Backup</h4>
+          <p>Export all or selected tab groups as a bookmark HTML file for backup or browser import.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">&#x1F517;</div>
+          <h4>Share Links</h4>
+          <p>Generate a share link for others, with optional 4-digit passcode. Links expire in 30 days.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- shortcuts -->
+    <div class="section" id="shortcuts-en">
+      <h2 class="section-title">Keyboard Shortcuts</h2>
+      <p class="section-desc">Available inside the HubTab dashboard.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Action</th><th>Windows / Linux</th><th>macOS</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Open search</td><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td><td><kbd>&#x2318;</kbd> + <kbd>K</kbd></td></tr>
+            <tr><td>Close search / dialog</td><td colspan="2"><kbd>Esc</kbd></td></tr>
+            <tr><td>Open dashboard</td><td colspan="2">Click the browser toolbar icon (opens in a pinned tab)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- faq -->
+    <div class="section" id="faq-en">
+      <h2 class="section-title">FAQ</h2>
+      <p class="section-desc">Common questions about HubTab.</p>
+      <div class="faq-list">
+        <div class="faq-item">
+          <div class="faq-q">Where is my saved tab data stored? Is it secure?</div>
+          <div class="faq-a"><div class="faq-a-inner">All data is stored exclusively in your browser's local IndexedDB database and is never uploaded to any remote server. HubTab contains no ads, tracking scripts, or analytics code.</div></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Will I lose data if I uninstall the extension?</div>
+          <div class="faq-a"><div class="faq-a-inner">Yes. Uninstalling the extension will cause your browser to delete all associated local data. We recommend using the Export feature to back up your data as a bookmark HTML file before uninstalling.</div></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">How do I back up or migrate my data?</div>
+          <div class="faq-a"><div class="faq-a-inner">Use the Share menu in the top-right corner of the dashboard and select "Export All". This generates a standard Netscape bookmark HTML file that can be imported into Chrome, Firefox, Edge, and other browsers.</div></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Does it support cross-device sync?</div>
+          <div class="faq-a"><div class="faq-a-inner">Cloud sync is not yet available. You can manually migrate data between devices using the Export/Import feature. Cloud sync is on the roadmap.</div></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Why do my browser tabs close after saving?</div>
+          <div class="faq-a"><div class="faq-a-inner">This is by design — HubTab saves and closes your tabs to free up browser memory. All saved tabs can be reopened at any time from the dashboard.</div></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">How long do share links last?</div>
+          <div class="faq-a"><div class="faq-a-inner">Share links are valid for 30 days and will expire automatically. You can optionally set a 4-digit passcode to protect the shared content.</div></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Can I manage tabs in bulk?</div>
+          <div class="faq-a"><div class="faq-a-inner">Yes. You can delete individual tabs from the detail panel, or use "Open All" to restore all tabs in a group at once. Export and import also operate at the group level.</div></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Can I rename a tab group?</div>
+          <div class="faq-a"><div class="faq-a-inner">Tab groups are currently named by their save date. Renaming and editing are planned for a future release.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <p>Have more questions? Email us at <a href="mailto:vliumang@gmail.com">vliumang@gmail.com</a></p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function() {
+  var lang = window.__hubtabLang;
+
+  function setLang(l) {
+    lang = l;
+    localStorage.setItem('hubtab-lang', l);
+    document.documentElement.lang = l;
+    document.getElementById('content-zh').classList.toggle('visible', l === 'zh');
+    document.getElementById('content-en').classList.toggle('visible', l === 'en');
+    document.getElementById('btn-zh').classList.toggle('active', l === 'zh');
+    document.getElementById('btn-en').classList.toggle('active', l === 'en');
+    if (window.location.hash) {
+      var target = document.querySelector(window.location.hash + (l === 'zh' ? '-zh' : '-en'));
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    }
+  }
+
+  document.getElementById('btn-zh').addEventListener('click', function() { setLang('zh'); });
+  document.getElementById('btn-en').addEventListener('click', function() { setLang('en'); });
+
+  // FAQ accordion
+  document.querySelectorAll('.faq-q').forEach(function(q) {
+    q.addEventListener('click', function() {
+      var item = q.parentElement;
+      item.classList.toggle('open');
+    });
+  });
+
+  setLang(lang);
+})();
+</script>
+
+</body>
+</html>
