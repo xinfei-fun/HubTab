@@ -40,28 +40,28 @@
                 </div>
 
                 <img
-                    v-else-if="currentPreview?.screenshot || currentScreenshot"
+                    v-else-if="currentScreenshot"
                     class="web-preview preview-img"
-                    :src="currentPreview?.screenshot || currentScreenshot!"
+                    :src="currentScreenshot"
                     :alt="activeTab?.title"
                 />
 
-                <div v-else-if="currentPreview?.ogData" class="web-preview preview-og">
+                <div v-else-if="currentOg" class="web-preview preview-og">
                     <img
-                        v-if="currentPreview.ogData.image && !ogImageError"
-                        :src="currentPreview.ogData.image"
+                        v-if="currentOg.image && !ogImageError"
+                        :src="currentOg.image"
                         class="og-image"
                         @error="onOgImageError"
                     />
                     <div class="og-text">
-                        <div class="og-title">{{ currentPreview.ogData.title || activeTab?.title }}</div>
-                        <div class="og-desc">{{ currentPreview.ogData.description }}</div>
+                        <div class="og-title">{{ currentOg.title || activeTab?.title }}</div>
+                        <div class="og-desc">{{ currentOg.description }}</div>
                         <div class="og-meta">
                             <Globe :size="12" />
                             <span>{{ activeTab?.domain }}</span>
-                            <template v-if="currentPreview.ogData.siteName">
+                            <template v-if="currentOg.siteName">
                                 <span class="og-sep">·</span>
-                                <span>{{ currentPreview.ogData.siteName }}</span>
+                                <span>{{ currentOg.siteName }}</span>
                             </template>
                         </div>
                     </div>
@@ -153,13 +153,13 @@ watch([selectedGroup, tabs, selectedTabId], () => {
 
     const activeTab = computed(() => tabs.value.find(t => t.id === activeTabId.value))
 
-    const { previewCache, screenshotCache, loadingUrls, fetchPreview } = usePagePreview()
+    const { ogCache, screenshotCache, loadingUrls, fetchPreview } = usePagePreview()
 
     const activeUrl = computed(() => activeTab.value?.url ?? '')
 
-    const currentPreview = computed(() => {
+    const currentOg = computed(() => {
       if (!activeUrl.value) return null
-      return previewCache.value.get(activeUrl.value) ?? null
+      return ogCache.value.get(activeUrl.value) ?? null
     })
 
     const currentScreenshot = computed(() => {
@@ -170,7 +170,7 @@ watch([selectedGroup, tabs, selectedTabId], () => {
     const isLoading = computed(() => loadingUrls.value.has(activeUrl.value))
 
     watch(activeUrl, (url) => {
-      if (url && !previewCache.value.has(url)) {
+      if (url && ogCache.value.get(url) === undefined) {
         fetchPreview(url)
       }
     }, { immediate: true })

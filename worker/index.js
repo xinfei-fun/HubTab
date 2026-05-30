@@ -24,7 +24,7 @@ async function takeScreenshot(url, browserBinding) {
   const browser = await puppeteer.launch(browserBinding)
   try {
     const page = await browser.newPage()
-    await page.setViewport({ width: 1280, height: 720 })
+    await page.setViewport({ width: 1024, height: 576 })
     await page.goto(url, { waitUntil: 'networkidle2', timeout: 15000 })
     const buf = await page.screenshot({ type: 'png', fullPage: false })
     const base64 = Buffer.from(buf).toString('base64')

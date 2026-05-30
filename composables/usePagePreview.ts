@@ -1,12 +1,12 @@
 import { shallowRef } from 'vue'
-import type { PagePreviewInfo, OgData } from '@/types'
+import type { OgData } from '@/types'
 
 const WORKER_URL = 'https://worker.hubtab.hubgpt.cc'
 
-const MAX_CACHE_SIZE = 200
+const MAX_OG_CACHE = 200
 const MAX_SCREENSHOT_CACHE = 50
 
-const previewCache = shallowRef<Map<string, PagePreviewInfo>>(new Map())
+const ogCache = shallowRef<Map<string, OgData | null>>(new Map())
 const screenshotCache = shallowRef<Map<string, string>>(new Map())
 const loadingUrls = shallowRef<Set<string>>(new Set())
 let abortController: AbortController | null = null
@@ -48,14 +48,14 @@ function parseOgData(html: string): OgData | null {
   return { title, description, image, siteName }
 }
 
-function safeSetCache(url: string, info: PagePreviewInfo) {
-  const map = new Map(previewCache.value)
-  if (map.size >= MAX_CACHE_SIZE) {
+function safeSetOg(url: string, data: OgData | null) {
+  const map = new Map(ogCache.value)
+  if (map.size >= MAX_OG_CACHE) {
     const firstKey = map.keys().next().value
     if (firstKey !== undefined) map.delete(firstKey)
   }
-  map.set(url, info)
-  previewCache.value = map
+  map.set(url, data)
+  ogCache.value = map
 }
 
 function safeSetScreenshot(url: string, screenshot: string) {
@@ -75,9 +75,6 @@ async function fetchFromWorker(url: string, mode: string, signal?: AbortSignal) 
 }
 
 async function fetchPreview(url: string) {
-  if (previewCache.value.has(url) && screenshotCache.value.has(url)) return
-  if (previewCache.value.has(url) && previewCache.value.get(url)?.screenshot) return
-
   if (abortController) {
     abortController.abort()
   }
@@ -89,34 +86,56 @@ async function fetchPreview(url: string) {
   loadingUrls.value = set
 
   try {
-    let hasScreenshot = screenshotCache.value.has(url)
+    // Phase 1: fetch headers, parse OG
+    let ogData: OgData | null = null
+    const cachedOg = ogCache.value.get(url)
 
-    // Phase 1: fetch headers for OG data (fast)
-    if (!previewCache.value.has(url)) {
+    if (cachedOg !== undefined) {
+      ogData = cachedOg
+    } else {
       try {
         const data = await fetchFromWorker(url, 'headers', signal)
-        const ogData = parseOgData(data.html)
-        safeSetCache(url, { screenshot: null, ogData })
+        if (signal.aborted) return
+        ogData = parseOgData(data.html)
+        safeSetOg(url, ogData)
       } catch {
         if (signal.aborted) return
-        safeSetCache(url, { screenshot: null, ogData: null })
+        safeSetOg(url, null)
       }
     }
 
-    // Phase 2: fetch screenshot (slow, may come from Worker cache)
-    if (!hasScreenshot) {
-      try {
-        const data = await fetchFromWorker(url, 'screenshot', signal)
-        if (data.screenshot) {
-          safeSetScreenshot(url, data.screenshot)
-          const existing = previewCache.value.get(url)
-          safeSetCache(url, { screenshot: data.screenshot, ogData: existing?.ogData ?? null })
-        }
-      } catch {
-        // screenshot failed, keep OG/fallback from Phase 1
-      }
+    // Phase 1 done: if we have OG, stop loading and return
+    if (ogData) {
+      const next = new Set(loadingUrls.value)
+      next.delete(url)
+      loadingUrls.value = next
+      return
     }
-  } finally {
+
+    // No OG: keep loading, proceed to Phase 2
+    // Phase 2: fetch screenshot
+    const cachedShot = screenshotCache.value.get(url)
+    if (cachedShot) {
+      const next = new Set(loadingUrls.value)
+      next.delete(url)
+      loadingUrls.value = next
+      return
+    }
+
+    try {
+      const data = await fetchFromWorker(url, 'screenshot', signal)
+      if (signal.aborted) return
+      if (data.screenshot) {
+        safeSetScreenshot(url, data.screenshot)
+      }
+    } catch {
+      // screenshot failed, stop loading — fallback to Globe
+    }
+
+    const next = new Set(loadingUrls.value)
+    next.delete(url)
+    loadingUrls.value = next
+  } catch {
     const next = new Set(loadingUrls.value)
     next.delete(url)
     loadingUrls.value = next
@@ -124,5 +143,5 @@ async function fetchPreview(url: string) {
 }
 
 export function usePagePreview() {
-  return { previewCache, screenshotCache, loadingUrls, fetchPreview }
+  return { ogCache, screenshotCache, loadingUrls, fetchPreview }
 }

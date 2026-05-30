@@ -49,8 +49,3 @@ export interface OgData {
   image: string
   siteName: string
 }
-
-export interface PagePreviewInfo {
-  screenshot: string | null
-  ogData: OgData | null
-}
