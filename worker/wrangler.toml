@@ -2,5 +2,5 @@ name = "hubtab-wk"
 main = "index.js"
 compatibility_date = "2026-05-30"
 
-[[browser]]
+[browser]
 binding = "BROWSER"
