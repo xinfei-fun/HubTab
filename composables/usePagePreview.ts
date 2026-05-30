@@ -4,32 +4,12 @@ import type { PagePreviewInfo, OgData } from '@/types'
 const WORKER_URL = 'https://worker.hubtab.hubgpt.cc'
 
 const MAX_CACHE_SIZE = 200
+const MAX_SCREENSHOT_CACHE = 50
 
 const previewCache = shallowRef<Map<string, PagePreviewInfo>>(new Map())
+const screenshotCache = shallowRef<Map<string, string>>(new Map())
 const loadingUrls = shallowRef<Set<string>>(new Set())
 let abortController: AbortController | null = null
-
-function checkCspHeaders(headers: Record<string, string>): boolean {
-  const xfo = (headers['x-frame-options'] || headers['X-Frame-Options'] || '').toLowerCase()
-  if (xfo === 'deny' || xfo === 'sameorigin') return false
-
-  const csp = (headers['content-security-policy'] || headers['Content-Security-Policy'] || '').toLowerCase()
-  const faMatch = csp.match(/frame-ancestors\s+([^;]+)/)
-  if (faMatch) {
-    const sources = faMatch[1].trim().split(/\s+/)
-    for (const src of sources) {
-      if (src === "'none'" || src === "'self'") return false
-      if (src.startsWith('http')) {
-        const origin = self.location.origin
-        if (origin.startsWith('chrome-extension:') || origin.startsWith('moz-extension:')) {
-          return !src.startsWith('http')
-        }
-      }
-    }
-  }
-
-  return true
-}
 
 function extractMetaContent(html: string, propName: string): string {
   const escaped = propName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -78,30 +58,64 @@ function safeSetCache(url: string, info: PagePreviewInfo) {
   previewCache.value = map
 }
 
+function safeSetScreenshot(url: string, screenshot: string) {
+  const map = new Map(screenshotCache.value)
+  if (map.size >= MAX_SCREENSHOT_CACHE) {
+    const firstKey = map.keys().next().value
+    if (firstKey !== undefined) map.delete(firstKey)
+  }
+  map.set(url, screenshot)
+  screenshotCache.value = map
+}
+
+async function fetchFromWorker(url: string, mode: string, signal?: AbortSignal) {
+  const reqUrl = `${WORKER_URL}?mode=${mode}&url=${encodeURIComponent(url)}`
+  const res = await fetch(reqUrl, { signal })
+  return res.json()
+}
+
 async function fetchPreview(url: string) {
-  if (previewCache.value.has(url)) return
+  if (previewCache.value.has(url) && screenshotCache.value.has(url)) return
+  if (previewCache.value.has(url) && previewCache.value.get(url)?.screenshot) return
 
   if (abortController) {
     abortController.abort()
   }
   abortController = new AbortController()
+  const signal = abortController.signal
 
   const set = new Set(loadingUrls.value)
   set.add(url)
   loadingUrls.value = set
 
   try {
-    const reqUrl = `${WORKER_URL}?url=${encodeURIComponent(url)}`
-    const res = await fetch(reqUrl, { signal: abortController.signal })
+    let hasScreenshot = screenshotCache.value.has(url)
 
-    if (abortController.signal.aborted) return
+    // Phase 1: fetch headers for OG data (fast)
+    if (!previewCache.value.has(url)) {
+      try {
+        const data = await fetchFromWorker(url, 'headers', signal)
+        const ogData = parseOgData(data.html)
+        safeSetCache(url, { screenshot: null, ogData })
+      } catch {
+        if (signal.aborted) return
+        safeSetCache(url, { screenshot: null, ogData: null })
+      }
+    }
 
-    const { headers, html, ok } = await res.json()
-    const allowIframe = ok ? checkCspHeaders(headers) : true
-    const ogData = parseOgData(html)
-    safeSetCache(url, { allowIframe, ogData })
-  } catch {
-    safeSetCache(url, { allowIframe: true, ogData: null })
+    // Phase 2: fetch screenshot (slow, may come from Worker cache)
+    if (!hasScreenshot) {
+      try {
+        const data = await fetchFromWorker(url, 'screenshot', signal)
+        if (data.screenshot) {
+          safeSetScreenshot(url, data.screenshot)
+          const existing = previewCache.value.get(url)
+          safeSetCache(url, { screenshot: data.screenshot, ogData: existing?.ogData ?? null })
+        }
+      } catch {
+        // screenshot failed, keep OG/fallback from Phase 1
+      }
+    }
   } finally {
     const next = new Set(loadingUrls.value)
     next.delete(url)
@@ -110,5 +124,5 @@ async function fetchPreview(url: string) {
 }
 
 export function usePagePreview() {
-  return { previewCache, loadingUrls, fetchPreview }
+  return { previewCache, screenshotCache, loadingUrls, fetchPreview }
 }

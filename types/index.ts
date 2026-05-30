@@ -51,6 +51,6 @@ export interface OgData {
 }
 
 export interface PagePreviewInfo {
-  allowIframe: boolean
+  screenshot: string | null
   ogData: OgData | null
 }

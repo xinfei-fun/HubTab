@@ -39,11 +39,11 @@
                     <div class="skeleton-block skeleton-desc" />
                 </div>
 
-                <iframe
-                    v-else-if="currentPreview?.allowIframe"
-                    class="web-preview preview-iframe"
-                    :src="activeTab?.url"
-                    sandbox="allow-scripts"
+                <img
+                    v-else-if="currentPreview?.screenshot || currentScreenshot"
+                    class="web-preview preview-img"
+                    :src="currentPreview?.screenshot || currentScreenshot!"
+                    :alt="activeTab?.title"
                 />
 
                 <div v-else-if="currentPreview?.ogData" class="web-preview preview-og">
@@ -153,13 +153,18 @@ watch([selectedGroup, tabs, selectedTabId], () => {
 
     const activeTab = computed(() => tabs.value.find(t => t.id === activeTabId.value))
 
-    const { previewCache, loadingUrls, fetchPreview } = usePagePreview()
+    const { previewCache, screenshotCache, loadingUrls, fetchPreview } = usePagePreview()
 
     const activeUrl = computed(() => activeTab.value?.url ?? '')
 
     const currentPreview = computed(() => {
       if (!activeUrl.value) return null
       return previewCache.value.get(activeUrl.value) ?? null
+    })
+
+    const currentScreenshot = computed(() => {
+      if (!activeUrl.value) return null
+      return screenshotCache.value.get(activeUrl.value) ?? null
     })
 
     const isLoading = computed(() => loadingUrls.value.has(activeUrl.value))
@@ -391,10 +396,14 @@ watch([selectedGroup, tabs, selectedTabId], () => {
         }
     }
 
-    .preview-iframe {
+    .preview-img {
         padding: 0;
         border: none;
         display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        background: #e2e8f0;
     }
 
     .preview-og {
