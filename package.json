@@ -24,6 +24,7 @@
     "vue-i18n": "^11.4.4"
   },
   "devDependencies": {
+    "@cloudflare/puppeteer": "^1.1.0",
     "@wxt-dev/module-vue": "^1.0.3",
     "sass": "^1.99.0",
     "typescript": "^5.9.3",
