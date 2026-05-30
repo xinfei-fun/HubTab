@@ -14,10 +14,9 @@
           <span>导入书签</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator class="separator" />
-        <DropdownMenuItem class="menuItem disabledItem" disabled>
+        <DropdownMenuItem class="menuItem" @click="onShare">
           <Share2 :size="14" />
           <span>生成分享链接</span>
-          <span class="badge">即将上线</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenuPortal>
@@ -38,14 +37,20 @@ import {
   DropdownMenuTrigger,
 } from 'reka-ui';
 import { useExportImport } from '@/composables/useExportImport';
+import { useShare } from '@/composables/useShare';
 
 defineOptions({ name: 'ShareMenu' });
 
 const { exportAll, importBookmarks } = useExportImport();
+const { open: openShareDialog } = useShare();
 const fileInput = ref<HTMLInputElement>();
 
 function onExportAll() {
   exportAll();
+}
+
+function onShare() {
+  openShareDialog(null);
 }
 
 function onImport() {
@@ -118,16 +123,6 @@ function onFileChange(e: Event) {
     &[data-disabled] {
       opacity: 0.5;
       cursor: not-allowed;
-    }
-  }
-
-  .disabledItem {
-    color: #A0A8B8;
-
-    .badge {
-      margin-left: auto;
-      font-size: 11px;
-      color: #A0A8B8;
     }
   }
 

@@ -29,10 +29,9 @@
                                 <Download :size="14" />
                                 <span>导出标签</span>
                             </DropdownMenuItem>
-                            <DropdownMenuItem class="tabsCard_menuItem tabsCard_disabled" disabled>
+                            <DropdownMenuItem class="tabsCard_menuItem" @click="onShare">
                                 <Share2 :size="14" />
                                 <span>生成分享链接</span>
-                                <span class="tabsCard_badge">即将上线</span>
                             </DropdownMenuItem>
                             <DropdownMenuSeparator class="tabsCard_separator" />
                             <DropdownMenuItem class="tabsCard_menuItem tabsCard_danger" @click="onDelete">
@@ -103,6 +102,7 @@ import { useTabs } from '@/composables/useTabs';
 import { useTabGroups } from '@/composables/useTabGroups';
 import { useCategories, CATEGORY_ICONS } from '@/composables/useCategories';
 import { useExportImport } from '@/composables/useExportImport';
+import { useShare } from '@/composables/useShare';
 
     defineOptions({ name: 'TabsCard' });
 
@@ -115,6 +115,7 @@ const { getTabsByGroup } = useTabs()
 const { toggleFavorite, removeGroup, removeTabFromGroup, selectGroup } = useTabGroups()
 const { list: categories } = useCategories()
 const { exportGroup } = useExportImport()
+const { open: openShareDialog } = useShare()
 
 const tabs = computed(() => getTabsByGroup(props.group.id))
 
@@ -138,6 +139,9 @@ const categoryIcon = computed(() => {
 
     function onExportGroup() {
       exportGroup(props.group.id)
+    }
+    function onShare() {
+      openShareDialog(props.group.id)
     }
 function onSelectGroup(tabId?: string) {
   selectGroup(props.group.id, tabId)
@@ -402,21 +406,6 @@ function onSelectGroup(tabId?: string) {
         &[data-highlighted] {
             background: #FEF2F2;
         }
-    }
-
-    .tabsCard_disabled {
-        color: #A0A8B8;
-        cursor: not-allowed;
-
-        &[data-highlighted] {
-            background: transparent;
-        }
-    }
-
-    .tabsCard_badge {
-        margin-left: auto;
-        font-size: 11px;
-        color: #A0A8B8;
     }
 
     .tabsCard_separator {
