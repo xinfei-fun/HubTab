@@ -39,6 +39,7 @@
   "tabsCard.delete": "Delete",
   "tabsCard.confirmDelete": "Confirm deletion",
   "tabsCard.deleteWarning": "This action cannot be undone. Are you sure you want to delete this group?",
+  "tabsCard.emptyTabs": "No tabs in this group",
   "tabsCard.cancel": "Cancel",
   "emptyList.title": "No tab groups",
   "emptyList.desc": "Click the extension icon to save tabs",

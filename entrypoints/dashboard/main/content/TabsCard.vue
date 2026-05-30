@@ -45,6 +45,7 @@
         </CollapsibleTrigger>
 
         <CollapsibleContent class="card-content">
+            <div v-if="tabs.length === 0" class="emptyTabs">{{ t('tabsCard.emptyTabs') }}</div>
             <div v-for="tab in tabs" :key="tab.id" class="tabItem" @click="onSelectGroup(tab.id)">
                 <SmartImage :src="tab.favicon" :width="18" :height="18" />
                 <a class="tabTitle" :href="tab.url" :title="tab.url" target="_blank" @click.stop>{{ tab.title }}</a>
@@ -253,6 +254,15 @@ function onSelectGroup(tabId?: string) {
 
         .card-content {
             border-top: 1px solid #f0f2f6;
+
+            .emptyTabs {
+                padding: 32px 16px;
+                text-align: center;
+                font-size: 13px;
+                font-weight: 500;
+                color: #a0aec0;
+                opacity: 0.35;
+            }
 
             .tabItem {
                 padding-inline: 16px;
