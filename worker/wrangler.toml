@@ -1,6 +1,7 @@
 name = "hubtab-wk"
 main = "index.js"
 compatibility_date = "2026-05-30"
+compatibility_flags = ["nodejs_compat"]
 
 [browser]
 binding = "BROWSER"
