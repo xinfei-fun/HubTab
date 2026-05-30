@@ -1,7 +1,7 @@
 <template>
   <DropdownMenuRoot>
     <DropdownMenuTrigger class="trigger" title="更多操作">
-      <Download :size="18" />
+      <Share2 :size="18" />
     </DropdownMenuTrigger>
     <DropdownMenuPortal>
       <DropdownMenuContent class="menu" side="bottom" align="end" :side-offset="4">

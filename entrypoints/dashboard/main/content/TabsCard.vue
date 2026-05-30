@@ -16,7 +16,7 @@
                     <ExternalLink :size="15" />
                 </button>
                 <button class="actionBtn" :title="t('tabsCard.favoriteGroup')" @click="onToggleFavorite" :class="{ active: group.isFavorite }">
-                    <Star :size="15" />
+                    <Star :size="15" :fill="group.isFavorite ? 'currentColor' : 'none'" />
                 </button>
 
                 <DropdownMenuRoot>
@@ -241,6 +241,10 @@ function onSelectGroup(tabId?: string) {
                 }
 
                 &.active {
+                    color: #F59E0B;
+                }
+
+                &.active:hover {
                     background: #FEF3C7;
                     color: #F59E0B;
                 }

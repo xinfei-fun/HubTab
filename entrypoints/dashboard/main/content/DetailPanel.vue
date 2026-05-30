@@ -15,7 +15,7 @@
                 </div>
                 <div class="header-right">
                     <button class="icon-btn" :class="{ active: selectedGroup?.isFavorite }" @click="toggleFavorite(selectedGroup.id)" :title="t('detail.favorite')">
-                        <Star :size="14" />
+                        <Star :size="14" :fill="selectedGroup?.isFavorite ? 'currentColor' : 'none'" />
                     </button>
                     <button class="icon-btn" @click="handleClose" :title="t('detail.close')">
                         <X :size="14" />
@@ -233,6 +233,10 @@ watch([selectedGroup, tabs, selectedTabId], () => {
                 }
 
                 &.active {
+                    color: #f59e0b;
+                }
+
+                &.active:hover {
                     color: #f59e0b;
                     background: #fef3c7;
                 }
