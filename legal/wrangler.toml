@@ -1,2 +1,6 @@
 name = "hubtab-pages"
 pages_build_output_dir = "."
+
+[[kv_namespaces]]
+binding = "HUBTAB_SHARES"
+id = "559a754511004117b8ad62a204594b4f"
