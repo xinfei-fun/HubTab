@@ -10,6 +10,7 @@ function renderPasswordPage(code, error) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HubTab 分享</title>
+	<link rel="icon" href="/icon/32.png">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Microsoft YaHei",sans-serif;background:#f8f9fb;display:flex;align-items:center;justify-content:center;min-height:100vh}
@@ -54,6 +55,7 @@ function renderGroupPreview(data) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escapeHtml(data.title)} - HubTab 分享</title>
+	<link rel="icon" href="/icon/32.png">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Microsoft YaHei",sans-serif;background:#f8f9fb;min-height:100vh}
@@ -107,6 +109,7 @@ function renderAllPreview(data) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HubTab 分享</title>
+	<link rel="icon" href="/icon/32.png">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Microsoft YaHei",sans-serif;background:#f8f9fb;min-height:100vh}
