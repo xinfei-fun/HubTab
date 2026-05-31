@@ -59,14 +59,14 @@ function buildExportHtml(
 ): string {
   let linkHtml = ''
   for (const section of linkSections) {
-    linkHtml += `<div class="section"><div class="section-title">${escapeHtml(section.categoryName)}</div>`
+    linkHtml += `<section class="section"><div class="section-title"><span>${escapeHtml(section.categoryName)}</span><strong>${section.tabs.length} 个标签</strong></div>`
     for (const tab of section.tabs) {
       const faviconHtml = tab.favicon
         ? `<img class="favicon" src="${escapeHtml(tab.favicon)}" width="16" height="16" onerror="this.style.display='none'" />`
-        : ''
-      linkHtml += `<div class="link-row">${faviconHtml}<a class="link" href="${escapeHtml(tab.url)}" target="_blank">${escapeHtml(tab.title)}</a></div>`
+        : '<span class="favicon fallback"></span>'
+      linkHtml += `<a class="link-row" href="${escapeHtml(tab.url)}" target="_blank" rel="noopener">${faviconHtml}<span class="link-main"><span class="link-title">${escapeHtml(tab.title)}</span><span class="link-url">${escapeHtml(tab.url)}</span></span></a>`
     }
-    linkHtml += '</div>'
+    linkHtml += '</section>'
   }
 
   const escapedText = textExport
@@ -79,97 +79,118 @@ function buildExportHtml(
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${escapeHtml(title)}</title>
-<style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Microsoft YaHei",sans-serif;background:#f7f9fe;color:#1a202c;line-height:1.6}
-  .container{max-width:960px;margin:0 auto;padding:32px 24px}
-  .header{margin-bottom:24px}
-  .header h1{font-size:24px;font-weight:700;color:#1372FD}
-  .header .meta{font-size:14px;color:#718096;margin-top:8px;display:flex;justify-content:space-between;align-items:center}
-  .header .export-time{color:#a0aec0;font-size:13px}
-  .tabs{display:flex;align-items:center;gap:0;border-bottom:2px solid #e2e8f0;margin-bottom:24px}
-  .tab{padding:10px 20px;font-size:14px;font-weight:500;color:#718096;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s;user-select:none}
-  .tab:hover{color:#4a5568}
-  .tab.active{color:#1372FD;border-bottom-color:#1372FD;font-weight:600}
-  .copy-btn{position:absolute;top:8px;right:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:6px;color:#94a3b8;cursor:pointer;transition:all .15s;z-index:1}
-  .copy-btn:hover{color:#475569;background:#e2e8f0}
-  .copy-btn.copied{color:#22c55e}
-  .view{display:none}
-  .view.active{display:block}
-  .section{margin-bottom:20px}
-  .section-title{font-size:15px;font-weight:600;color:#4a5568;margin-bottom:8px;padding:8px 12px;background:#fff;border-radius:8px;border:1px solid #e2e8f0}
-  .link-row{display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:13px}
-  .link-row .favicon{flex:none;width:16px;height:16px;border-radius:2px}
-  .link-row .link{color:#1372FD;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .link-row .link:hover{text-decoration:underline}
-  .text-panel{background:#f1f3f5;border:1px solid #e2e8f0;border-radius:10px;position:relative}
-  .text-panel pre{font-size:12px;font-family:"SF Mono","Cascadia Code","Fira Code","Consolas",monospace;color:#374151;white-space:pre;padding:16px 44px 16px 16px;margin:0;background:transparent;line-height:1.7}
-</style>
-</head>
-<body>
-<div class="container">
-  <div class="header">
-    <h1>HubTab</h1>
-    <div class="meta">
-      <span>${escapeHtml(stats)}</span>
-      <span class="export-time">导出时间：${exportTime}</span>
-    </div>
-  </div>
-  <div class="tabs">
-    <div class="tab active" onclick="switchTab('links')">链接视图</div>
-    <div class="tab" onclick="switchTab('text')">文本视图</div>
-  </div>
-  <div class="view active" id="view-links">${linkHtml}</div>
-  <div class="view" id="view-text">
-    <div class="text-panel">
-      <button class="copy-btn" id="copy-btn" onclick="copyText()" title="复制全部文本" style="display:none">
-        <svg id="copy-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5a1 1 0 0 0-1-1H3.5a1 1 0 0 0-1 1V10a1 1 0 0 0 1 1H5"/></svg>
-        <svg id="check-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polyline points="2.5 8 6 11.5 13.5 4"/></svg>
-      </button>
-      <pre>${escapedText}</pre>
-    </div>
-  </div>
-</div>
+	<title>${escapeHtml(title)}</title>
+	<style>
+	  *{margin:0;padding:0;box-sizing:border-box}
+	  html{overflow-y:scroll}
+	  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Microsoft YaHei",sans-serif;background:#f5f7fb;color:#1a202c;line-height:1.6}
+	  .container{max-width:1040px;margin:0 auto;padding:32px 24px 40px}
+	  .shell{background:#fff;border:1px solid #edf0f3;border-radius:16px;box-shadow:0 16px 48px rgba(15,23,42,.08);overflow:hidden}
+	  .header{padding:24px 28px;border-bottom:1px solid #edf0f3;background:linear-gradient(180deg,#fff,#fbfcff)}
+	  .brand{display:flex;align-items:center;gap:10px}
+	  .logo{width:30px;height:30px;border-radius:8px;background:#1372FD;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+	  h1{font-size:22px;font-weight:750;color:#1a202c}
+	  .meta{font-size:13px;color:#718096;margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+	  .export-time{color:#a0a8b8}
+	  .tabs{height:54px;display:flex;align-items:flex-end;gap:4px;padding:0 24px;border-bottom:1px solid #e2e8f0;background:#fff}
+	  .tab{height:42px;padding:0 18px;border:0;border-bottom:2px solid transparent;background:transparent;color:#718096;font-size:14px;font-weight:650;cursor:pointer;transition:color .15s,border-color .15s,background-color .15s;user-select:none}
+	  .tab:hover{color:#4a5568;background:#f8fafc}
+	  .tab.active{color:#1372FD;border-bottom-color:#1372FD;background:#fff}
+	  .view{display:none;min-height:360px;padding:24px}
+	  .view.active{display:block}
+	  .section{margin-bottom:18px;border:1px solid #edf0f3;border-radius:12px;background:#fff;overflow:hidden}
+	  .section-title{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 14px;background:#fbfcfe;border-bottom:1px solid #edf0f3}
+	  .section-title span{font-size:14px;font-weight:700;color:#4a5568}
+	  .section-title strong{font-size:12px;font-weight:650;color:#a0a8b8}
+	  .link-row{display:flex;align-items:center;gap:10px;min-height:46px;padding:9px 14px;text-decoration:none;border-bottom:1px solid #f1f5f9}
+	  .link-row:last-child{border-bottom:0}
+	  .link-row:hover{background:#f8fbff}
+	  .favicon{flex:none;width:16px;height:16px;border-radius:3px}
+	  .favicon.fallback{background:#e2e8f0}
+	  .link-main{min-width:0;display:flex;flex-direction:column;gap:1px}
+	  .link-title{font-size:13px;font-weight:600;color:#1372FD;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+	  .link-url{font-size:12px;color:#a0a8b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+	  .text-intro{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;color:#718096;font-size:13px}
+	  .copy-btn{flex:none;height:34px;padding:0 12px;display:inline-flex;align-items:center;gap:7px;justify-content:center;background:#1372FD;border:none;border-radius:8px;color:#fff;cursor:pointer;font-size:13px;font-weight:650;transition:background .15s,color .15s;z-index:1}
+	  .copy-btn:hover{background:#0d5edb}
+	  .copy-btn.copied{background:#16a34a}
+	  .text-panel{background:#0f172a;border:1px solid #1e293b;border-radius:12px;position:relative;overflow:hidden}
+	  .text-panel pre{font-size:12px;font-family:"SF Mono","Cascadia Code","Fira Code","Consolas",monospace;color:#dbeafe;white-space:pre;padding:18px;margin:0;background:transparent;line-height:1.7}
+	  @media (max-width:720px){.container{padding:18px 12px}.header{padding:20px}.view{padding:16px}.tabs{padding:0 16px}.meta{align-items:flex-start}.link-url{display:none}}
+	</style>
+	</head>
+	<body>
+	<div class="container">
+	  <div class="shell">
+	    <div class="header">
+	      <div class="brand">
+	        <div class="logo">H</div>
+	        <h1>HubTab 导出</h1>
+	      </div>
+	      <div class="meta">
+	        <span>${escapeHtml(stats)}</span>
+	        <span class="export-time">导出时间：${exportTime}</span>
+	      </div>
+	    </div>
+	    <div class="tabs">
+	      <button class="tab active" type="button" onclick="switchTab('links')">浏览视图</button>
+	      <button class="tab" type="button" onclick="switchTab('text')">文本视图</button>
+	    </div>
+	    <div class="view active" id="view-links">${linkHtml}</div>
+	    <div class="view" id="view-text">
+	      <div class="text-intro">
+	        <span>复制下面文本，可粘贴到 HubTab 导入操作台。空行会拆分为多个标签组。</span>
+	        <button class="copy-btn" id="copy-btn" onclick="copyText()" title="复制全部文本">
+	          <svg id="copy-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5a1 1 0 0 0-1-1H3.5a1 1 0 0 0-1 1V10a1 1 0 0 0 1 1H5"/></svg>
+	          <svg id="check-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polyline points="2.5 8 6 11.5 13.5 4"/></svg>
+	          <span id="copy-label">复制文本</span>
+	        </button>
+	      </div>
+	      <div class="text-panel">
+	        <pre>${escapedText}</pre>
+	      </div>
+	    </div>
+	  </div>
+	</div>
 <script>
   function switchTab(name) {
-    var tabs = document.querySelectorAll('.tab');
-    var views = document.querySelectorAll('.view');
-    var copyBtn = document.getElementById('copy-btn');
-    tabs.forEach(function(t) { t.classList.remove('active'); });
-    views.forEach(function(v) { v.classList.remove('active'); });
-    if (name === 'links') {
-      tabs[0].classList.add('active');
-      document.getElementById('view-links').classList.add('active');
-      copyBtn.style.display = 'none';
-    } else {
-      tabs[1].classList.add('active');
-      document.getElementById('view-text').classList.add('active');
-      copyBtn.style.display = 'flex';
-    }
-  }
+	    var tabs = document.querySelectorAll('.tab');
+	    var views = document.querySelectorAll('.view');
+	    tabs.forEach(function(t) { t.classList.remove('active'); });
+	    views.forEach(function(v) { v.classList.remove('active'); });
+	    if (name === 'links') {
+	      tabs[0].classList.add('active');
+	      document.getElementById('view-links').classList.add('active');
+	    } else {
+	      tabs[1].classList.add('active');
+	      document.getElementById('view-text').classList.add('active');
+	    }
+	  }
   function copyText() {
     var pre = document.querySelector('pre');
-    var btn = document.getElementById('copy-btn');
-    var copyIcon = document.getElementById('copy-icon');
-    var checkIcon = document.getElementById('check-icon');
-    navigator.clipboard.writeText(pre.textContent || '').then(function() {
-      copyIcon.style.display = 'none';
-      checkIcon.style.display = 'block';
-      btn.classList.add('copied');
-      setTimeout(function() { copyIcon.style.display = 'block'; checkIcon.style.display = 'none'; btn.classList.remove('copied'); }, 2000);
-    }, function() {
+	    var btn = document.getElementById('copy-btn');
+	    var copyIcon = document.getElementById('copy-icon');
+	    var checkIcon = document.getElementById('check-icon');
+	    var copyLabel = document.getElementById('copy-label');
+	    navigator.clipboard.writeText(pre.textContent || '').then(function() {
+	      copyIcon.style.display = 'none';
+	      checkIcon.style.display = 'block';
+	      copyLabel.textContent = '已复制';
+	      btn.classList.add('copied');
+	      setTimeout(function() { copyIcon.style.display = 'block'; checkIcon.style.display = 'none'; copyLabel.textContent = '复制文本'; btn.classList.remove('copied'); }, 2000);
+	    }, function() {
       var range = document.createRange();
       range.selectNodeContents(pre);
       var sel = window.getSelection();
       sel.removeAllRanges();
       sel.addRange(range);
       document.execCommand('copy');
-      copyIcon.style.display = 'none';
-      checkIcon.style.display = 'block';
-      btn.classList.add('copied');
-      setTimeout(function() { copyIcon.style.display = 'block'; checkIcon.style.display = 'none'; btn.classList.remove('copied'); }, 2000);
-    });
+	      copyIcon.style.display = 'none';
+	      checkIcon.style.display = 'block';
+	      copyLabel.textContent = '已复制';
+	      btn.classList.add('copied');
+	      setTimeout(function() { copyIcon.style.display = 'block'; checkIcon.style.display = 'none'; copyLabel.textContent = '复制文本'; btn.classList.remove('copied'); }, 2000);
+	    });
   }
 </` + `script>
 </body>
