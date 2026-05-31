@@ -5,62 +5,51 @@
       <DialogContent class="content">
         <!-- Header -->
         <div class="header">
-          <div class="headerLeft">
-            <component :is="modeIcon" :size="20" class="headerIcon" />
-            <span class="badge">{{ badgeText }}</span>
-            <DialogTitle class="title">{{ titleText }}</DialogTitle>
-          </div>
+          <DialogTitle class="title">{{ titleText }}</DialogTitle>
           <DialogClose class="closeBtn">
             <X :size="18" />
           </DialogClose>
         </div>
+        <div class="divider"></div>
 
         <!-- Body -->
         <div class="body">
-          <DialogDescription class="desc">
-            {{ descText }}
-          </DialogDescription>
+          <p class="metadata">{{ metadataText }}</p>
 
-          <div class="urlRow">
-            <div class="urlBox">
-              <span class="urlText">{{ cachedUrl || '' }}</span>
+          <div class="formArea">
+            <div class="combox">
+              <input
+                class="urlInput"
+                type="text"
+                v-model="cachedUrl"
+                placeholder="点击重新生成获取链接"
+              />
+              <div class="comboxActions">
+                <button class="iconBtn" :class="{ copied: copyDone }" title="复制链接" @click="onCopy">
+                  <Check v-if="copyDone" :size="16" class="copyCheck" />
+                  <Clipboard v-else :size="16" />
+                </button>
+                <button class="iconBtn" title="重新生成" @click="onRegenerate">
+                  <RefreshCw :size="16" :class="{ spinning: loading }" />
+                </button>
+              </div>
             </div>
-            <div class="urlActions">
-              <button
-                class="urlBtn"
-                :class="{ copied: copyDone }"
-                :disabled="!cachedUrl"
-                title="复制链接"
-                @click="onCopy"
-              >
-                <Check v-if="copyDone" :size="16" class="copyCheck" />
-                <Clipboard v-else :size="16" />
-              </button>
-              <button class="urlBtn" title="重新生成" @click="onRegenerate">
-                <RefreshCw :size="16" :class="{ spinning: loading }" />
-              </button>
+
+            <div class="combox">
+              <input id="passcode" class="passInput" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]*"
+                autocomplete="off" v-model="passcode" placeholder="输入四位数字启用访问密码" />
+              <SwitchRoot v-model:checked="usePasscode" class="switch">
+                <SwitchThumb class="switchThumb" />
+              </SwitchRoot>
             </div>
           </div>
 
-          <div class="passRow">
-            <input
-              id="passcode"
-              class="passInput"
-              type="text"
-              inputmode="numeric"
-              maxlength="4"
-              pattern="[0-9]*"
-              autocomplete="off"
-              v-model="passcode"
-              placeholder="4位数字"
-            />
-            <label class="passCheck">
-              <input type="checkbox" v-model="usePasscode" />
-              <span class="passCheckLabel">启用访问密码</span>
-            </label>
-          </div>
 
-          <p class="expire">链接 30 天后自动失效</p>
+
+          <div class="footer">
+            <span class="expire">链接 30 天后自动失效</span>
+            <button class="copyBtn" @click="onCopy">复制链接</button>
+          </div>
         </div>
       </DialogContent>
     </DialogPortal>
@@ -68,79 +57,82 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
-import { Check, Clipboard, Layers, Link, RefreshCw, X } from '@lucide/vue';
-import {
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogOverlay,
-  DialogPortal,
-  DialogRoot,
-  DialogTitle,
-} from 'reka-ui';
-import { useTabGroups } from '@/composables/useTabGroups';
-import { useCategories } from '@/composables/useCategories';
-import { useShare } from '@/composables/useShare';
+  import { computed, ref, watch } from 'vue';
+  import { Check, Clipboard, RefreshCw, X } from '@lucide/vue';
+  import {
+    DialogClose,
+    DialogContent,
+    DialogOverlay,
+    DialogPortal,
+    DialogRoot,
+    DialogTitle,
+    SwitchRoot,
+    SwitchThumb,
+  } from 'reka-ui';
+  import { useTabGroups } from '@/composables/useTabGroups';
+  import { useTabs } from '@/composables/useTabs';
+  import { useCategories } from '@/composables/useCategories';
+  import { useShare } from '@/composables/useShare';
 
-defineOptions({ name: 'ShareDialog' });
+  defineOptions({ name: 'ShareDialog' });
 
-const {
-  isOpen,
-  shareGroupId,
-  loading,
-  cachedUrl,
-  passcode,
-  usePasscode,
-  createLink,
-  copyLink,
-} = useShare();
+  const {
+    isOpen,
+    shareGroupId,
+    loading,
+    cachedUrl,
+    passcode,
+    usePasscode,
+    createLink,
+    copyLink,
+  } = useShare();
 
-const { allGroups } = useTabGroups();
-const { list: categories } = useCategories();
+  const { allGroups } = useTabGroups();
+  const { getTabsByGroup } = useTabs();
+  const { list: categories } = useCategories();
 
-const copyDone = ref(false);
-let copyTimer: ReturnType<typeof setTimeout> | null = null;
+  const copyDone = ref(false);
+  let copyTimer: ReturnType<typeof setTimeout> | null = null;
 
-const isAllMode = computed(() => shareGroupId.value === null);
+  const isAllMode = computed(() => shareGroupId.value === null);
 
-const modeIcon = computed(() => (isAllMode.value ? Layers : Link));
+  const titleText = computed(() => (isAllMode.value ? '分享全部链接' : '分享标签组'));
 
-const badgeText = computed(() => {
-  if (isAllMode.value) return '全部';
-  const group = allGroups.value.find(g => g.id === shareGroupId.value);
-  if (!group) return '';
-  const cat = categories.value.find(c => c.id === group.categoryId);
-  return cat?.name || '';
-});
-
-const titleText = computed(() => (isAllMode.value ? '分享全部链接' : '分享标签组'));
-
-const descText = computed(() =>
-  isAllMode.value
-    ? '将所有标签组打包分享，接收方可按分类浏览。'
-    : '复制以下链接发送给好友，即可查看该分组下的标签页。'
-);
-
-async function onCopy() {
-  await copyLink();
-  copyDone.value = true;
-  if (copyTimer) clearTimeout(copyTimer);
-  copyTimer = setTimeout(() => { copyDone.value = false }, 1500);
-}
-
-function onRegenerate() {
-  createLink();
-}
-
-watch(isOpen, (val) => {
-  if (val) {
-    copyDone.value = false;
-    if (!cachedUrl.value) {
-      createLink();
+  const metadataText = computed(() => {
+    if (isAllMode.value) {
+      const groupCount = allGroups.value.length;
+      let totalTabs = 0;
+      for (const g of allGroups.value) {
+        totalTabs += getTabsByGroup(g.id).length;
+      }
+      return `${groupCount} 个标签组 · ${totalTabs} 个标签页`;
     }
+    const group = allGroups.value.find(g => g.id === shareGroupId.value);
+    if (!group) return '';
+    const tabs = getTabsByGroup(group.id);
+    const cat = categories.value.find(c => c.id === group.categoryId);
+    const d = new Date(group.createdAt);
+    const date = d.toISOString().slice(0, 10);
+    const time = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    return `${date} ${time} · ${cat?.name || ''} · ${tabs.length} 个标签页`;
+  });
+
+  async function onCopy() {
+    await copyLink();
+    copyDone.value = true;
+    if (copyTimer) clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => { copyDone.value = false }, 1500);
   }
-});
+
+  function onRegenerate() {
+    createLink();
+  }
+
+  watch(isOpen, (val) => {
+    if (val) {
+      copyDone.value = false;
+    }
+  });
 </script>
 
 <style lang="scss" scoped>
@@ -165,38 +157,20 @@ watch(isOpen, (val) => {
     outline: none;
   }
 
+  // ---- header ----
+
   .header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 24px 28px 16px;
-  }
-
-  .headerLeft {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .headerIcon {
-    color: #1372FD;
-    flex: none;
-  }
-
-  .badge {
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-size: 11px;
-    font-weight: 600;
-    background: #e8effd;
-    color: #1372fd;
-    flex: none;
+    padding: 12px 28px;
   }
 
   .title {
     font-size: 16px;
     font-weight: 700;
     color: #1a202c;
+    margin: 0;
   }
 
   .closeBtn {
@@ -218,59 +192,77 @@ watch(isOpen, (val) => {
     }
   }
 
+  .divider {
+    height: 1px;
+    background: #edf0f3;
+  }
+
+  // ---- body ----
+
   .body {
-    padding: 0 28px 24px;
+    padding: 20px 28px 24px;
   }
 
-  .desc {
-    font-size: 13px;
-    color: #718096;
-    line-height: 1.5;
-    margin-bottom: 20px;
+  .metadata {
+    font-size: 12px;
+    color: #a0a8b8;
+    margin: 0 0 16px;
   }
 
-  .urlRow {
+  // ---- form area ----
+
+  .formArea {
+    background: #f8f9fb;
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .combox {
     display: flex;
     align-items: center;
-    gap: 10px;
+    background: #fff;
+    border: 1px solid #edf0f3;
+    border-radius: 8px;
+    padding: 0 12px;
+    height: 40px;
   }
 
-  .urlBox {
+  // ---- url combox ----
+
+  .urlInput {
     flex: 1;
     min-width: 0;
-    display: flex;
-    align-items: center;
-    background: #f7f9fe;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    padding: 0 14px;
-    height: 34px;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 13px;
+    font-family: "SF Mono", "Cascadia Code", "Fira Code", monospace;
+    color: #1372FD;
+    padding: 0;
 
-    .urlText {
-      flex: 1;
-      min-width: 0;
-      font-size: 13px;
-      font-family: "SF Mono", "Cascadia Code", "Fira Code", monospace;
-      color: #1372FD;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      user-select: all;
+    &::placeholder {
+      color: #a0a8b8;
+      font-family: inherit;
     }
   }
 
-  .urlActions {
+  .comboxActions {
     display: flex;
     gap: 2px;
     flex: none;
+    margin-left: 8px;
   }
 
-  .urlBtn {
+  .iconBtn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
     border: 0;
     border-radius: 6px;
     background: transparent;
@@ -278,86 +270,115 @@ watch(isOpen, (val) => {
     color: #a0a8b8;
     transition: background-color 0.15s, color 0.15s;
 
-    &:hover:not(:disabled) {
+    &:hover {
       background: #E8EFFD;
       color: #1372FD;
-    }
-
-    &:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
     }
 
     &.copied {
       color: #22c55e;
       background: #f0fdf4;
     }
+  }
 
-    .copyCheck {
-      color: #22c55e;
-    }
+  .copyCheck {
+    color: #22c55e;
   }
 
   .spinning {
     animation: spin 0.8s linear infinite;
   }
 
-  .passRow {
+  // ---- passcode combox ----
+
+  .passInput {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 13px;
+    color: #1a202c;
+    font-family: inherit;
+
+    &::placeholder {
+      color: #a0a8b8;
+    }
+  }
+
+  .switch {
+    all: unset;
+    width: 36px;
+    height: 20px;
+    background: #d1d5db;
+    border-radius: 10px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.15s;
+    flex: none;
+
+    &[data-state="checked"] {
+      background: #1372FD;
+    }
+  }
+
+  .switchThumb {
+    display: block;
+    width: 16px;
+    height: 16px;
+    background: #fff;
+    border-radius: 50%;
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    transition: transform 0.15s;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+
+    [data-state="checked"] & {
+      transform: translateX(16px);
+    }
+  }
+
+  // ---- footer ----
+
+  .footer {
+    margin-top: 24px;
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-top: 16px;
-
-    .passInput {
-      flex: 1;
-      min-width: 0;
-      height: 34px;
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
-      padding: 0 10px;
-      font-size: 13px;
-      color: #1a202c;
-      outline: none;
-      text-align: center;
-      letter-spacing: 4px;
-      font-family: inherit;
-
-      &:focus {
-        border-color: #1372FD;
-        box-shadow: 0 0 0 2px rgba(19, 114, 253, 0.1);
-      }
-    }
-
-    .passCheck {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
-      flex: none;
-      user-select: none;
-
-      input {
-        width: 15px;
-        height: 15px;
-        accent-color: #1372FD;
-        cursor: pointer;
-      }
-
-      .passCheckLabel {
-        font-size: 13px;
-        color: #6B7689;
-      }
-    }
+    justify-content: space-between;
   }
 
   .expire {
-    font-size: 12px;
-    color: #a0a8b8;
-    margin-top: 12px;
+    font-size: 11px;
+    color: #bcc3cd;
+  }
+
+  .copyBtn {
+    height: 32px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 6px;
+    background: #1372FD;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+    flex: none;
+
+    &:hover {
+      background: #0d5edb;
+    }
   }
 
   @keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
+    from {
+      transform: rotate(0deg);
+    }
+
+    to {
+      transform: rotate(360deg);
+    }
   }
 </style>
