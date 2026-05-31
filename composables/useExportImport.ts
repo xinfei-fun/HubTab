@@ -28,6 +28,22 @@ function escapeHtml(str: string) {
     .replace(/>/g, '&gt;')
 }
 
+interface ExportTab {
+  title: string
+  url: string
+  favicon: string
+}
+
+interface ExportGroup {
+  createdAt: number
+  tabs: ExportTab[]
+}
+
+interface ExportSection {
+  categoryName: string
+  groups: ExportGroup[]
+}
+
 function getTimeStr(): string {
   const d = new Date()
   const pad = (n: number) => String(n).padStart(2, '0')
@@ -40,12 +56,21 @@ function getDisplayTime(): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
 }
 
-function buildTextExport(groups: Array<{ tabs: Array<{ title: string; url: string; favicon: string }> }>): string {
+function formatGroupDate(ts: number): string {
+  const d = new Date(ts)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+function buildTextExport(sections: ExportSection[]): string {
   const blocks: string[] = []
-  for (const g of groups) {
-    if (g.tabs.length === 0) continue
-    const lines = g.tabs.map(t => `${t.url} | ${t.title}`)
-    blocks.push(lines.join('\n'))
+  for (const sec of sections) {
+    for (const g of sec.groups) {
+      if (g.tabs.length === 0) continue
+      const header = `# ${sec.categoryName} · ${formatGroupDate(g.createdAt)}`
+      const lines = g.tabs.map(t => `${t.url} | ${t.title}`)
+      blocks.push(header + '\n' + lines.join('\n'))
+    }
   }
   return blocks.join('\n\n')
 }
@@ -53,18 +78,24 @@ function buildTextExport(groups: Array<{ tabs: Array<{ title: string; url: strin
 function buildExportHtml(
   title: string,
   stats: string,
-  linkSections: Array<{ categoryName: string; tabs: Array<{ title: string; url: string; favicon: string }> }>,
+  sections: ExportSection[],
   textExport: string,
   exportTime: string
 ): string {
+  function renderTabRow(tab: ExportTab): string {
+    const faviconHtml = tab.favicon
+      ? `<img class="favicon" src="${escapeHtml(tab.favicon)}" width="16" height="16" onerror="this.style.display='none'" />`
+      : '<span class="favicon fallback"></span>'
+    return `<a class="link-row" href="${escapeHtml(tab.url)}" target="_blank" rel="noopener">${faviconHtml}<span class="link-main"><span class="link-title">${escapeHtml(tab.title)}</span><span class="link-url">${escapeHtml(tab.url)}</span></span></a>`
+  }
+
   let linkHtml = ''
-  for (const section of linkSections) {
-    linkHtml += `<section class="section"><div class="section-title"><span>${escapeHtml(section.categoryName)}</span><strong>${section.tabs.length} 个标签</strong></div>`
-    for (const tab of section.tabs) {
-      const faviconHtml = tab.favicon
-        ? `<img class="favicon" src="${escapeHtml(tab.favicon)}" width="16" height="16" onerror="this.style.display='none'" />`
-        : '<span class="favicon fallback"></span>'
-      linkHtml += `<a class="link-row" href="${escapeHtml(tab.url)}" target="_blank" rel="noopener">${faviconHtml}<span class="link-main"><span class="link-title">${escapeHtml(tab.title)}</span><span class="link-url">${escapeHtml(tab.url)}</span></span></a>`
+  for (const sec of sections) {
+    linkHtml += `<section class="section"><div class="section-title"><span>${escapeHtml(sec.categoryName)}</span><strong>${sec.groups.length} 个分组 · ${sec.groups.reduce((s, g) => s + g.tabs.length, 0)} 个标签</strong></div>`
+    for (const g of sec.groups) {
+      linkHtml += `<div class="group-block"><div class="group-header"><span>${formatGroupDate(g.createdAt)}</span><strong>${g.tabs.length} 个标签</strong></div>`
+      linkHtml += g.tabs.map(renderTabRow).join('')
+      linkHtml += '</div>'
     }
     linkHtml += '</section>'
   }
@@ -102,6 +133,11 @@ function buildExportHtml(
 	  .section-title{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 14px;background:#fbfcfe;border-bottom:1px solid #edf0f3}
 	  .section-title span{font-size:14px;font-weight:700;color:#4a5568}
 	  .section-title strong{font-size:12px;font-weight:650;color:#a0a8b8}
+		  .group-block{border-bottom:1px solid #edf0f3}
+		  .group-block:last-child{border-bottom:0}
+		  .group-header{min-height:38px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 14px;background:#fafbfd;border-bottom:1px solid #f1f5f9}
+		  .group-header span{font-size:13px;font-weight:600;color:#718096}
+		  .group-header strong{font-size:11px;font-weight:600;color:#b0b8c4}
 	  .link-row{display:flex;align-items:center;gap:10px;min-height:46px;padding:9px 14px;text-decoration:none;border-bottom:1px solid #f1f5f9}
 	  .link-row:last-child{border-bottom:0}
 	  .link-row:hover{background:#f8fbff}
@@ -139,7 +175,7 @@ function buildExportHtml(
 	    <div class="view active" id="view-links">${linkHtml}</div>
 	    <div class="view" id="view-text">
 	      <div class="text-intro">
-	        <span>复制下面文本，可粘贴到 HubTab 导入操作台。空行会拆分为多个标签组。</span>
+	        <span>复制下面文本，可粘贴到 HubTab 导入操作台。# 开头的行为分组注释（导入时自动忽略），空行会拆分为多个标签组。</span>
 	        <button class="copy-btn" id="copy-btn" onclick="copyText()" title="复制全部文本">
 	          <svg id="copy-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5a1 1 0 0 0-1-1H3.5a1 1 0 0 0-1 1V10a1 1 0 0 0 1 1H5"/></svg>
 	          <svg id="check-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polyline points="2.5 8 6 11.5 13.5 4"/></svg>
@@ -236,6 +272,8 @@ export function parseImportText(text: string, mode: ImportMode = 'create-groups'
       continue
     }
 
+    if (raw.startsWith('#')) continue
+
     const pipeIdx = raw.indexOf('|')
     const url = pipeIdx === -1 ? raw : raw.slice(0, pipeIdx).trim()
     const inputTitle = pipeIdx === -1 ? '' : raw.slice(pipeIdx + 1).trim()
@@ -306,30 +344,29 @@ export function useExportImport() {
 
   function exportAll() {
     const catMap = new Map(categories.value.map(c => [c.id, c.name]))
-    const catTabs = new Map<string, Array<{ title: string; url: string; favicon: string }>>()
-    const textGroups: Array<{ tabs: Array<{ title: string; url: string; favicon: string }> }> = []
+    const catGroups = new Map<string, ExportGroup[]>()
 
     for (const g of allGroups.value) {
       const catName = catMap.get(g.categoryId) || g.categoryId
       const tabs = getTabsByGroup(g.id).map(t => ({ title: t.title, url: t.url, favicon: t.favicon }))
       if (tabs.length === 0) continue
 
-      textGroups.push({ tabs })
-      if (!catTabs.has(catName)) catTabs.set(catName, [])
-      catTabs.get(catName)!.push(...tabs)
+      if (!catGroups.has(catName)) catGroups.set(catName, [])
+      catGroups.get(catName)!.push({ createdAt: g.createdAt, tabs })
     }
 
-    const linkSections: Array<{ categoryName: string; tabs: Array<{ title: string; url: string; favicon: string }> }> = []
-    for (const [catName, tabs] of catTabs) {
-      linkSections.push({ categoryName: catName, tabs })
+    const sections: ExportSection[] = []
+    for (const [catName, groups] of catGroups) {
+      sections.push({ categoryName: catName, groups })
     }
 
-    const textExport = buildTextExport(textGroups)
-    const totalTabs = textGroups.reduce((sum, g) => sum + g.tabs.length, 0)
-    const stats = `共 ${textGroups.length} 个分组 · ${totalTabs} 个标签`
+    const textExport = buildTextExport(sections)
+    const totalGroups = sections.reduce((s, sec) => s + sec.groups.length, 0)
+    const totalTabs = sections.reduce((s, sec) => s + sec.groups.reduce((ss, g) => ss + g.tabs.length, 0), 0)
+    const stats = `共 ${totalGroups} 个分组 · ${totalTabs} 个标签`
     const timeStr = getTimeStr()
     const displayTime = getDisplayTime()
-    const html = buildExportHtml('HubTab 导出', stats, linkSections, textExport, displayTime)
+    const html = buildExportHtml('HubTab 导出', stats, sections, textExport, displayTime)
     triggerDownload(html, `hubtab-export-all-${timeStr}.html`)
   }
 
@@ -341,13 +378,12 @@ export function useExportImport() {
     const tabs = getTabsByGroup(groupId).map(t => ({ title: t.title, url: t.url, favicon: t.favicon }))
     if (tabs.length === 0) return
 
-    const linkSections = [{ categoryName: catName, tabs }]
-    const textGroups = [{ tabs }]
-    const textExport = buildTextExport(textGroups)
+    const sections: ExportSection[] = [{ categoryName: catName, groups: [{ createdAt: group.createdAt, tabs }] }]
+    const textExport = buildTextExport(sections)
     const stats = `1 个分组 · ${tabs.length} 个标签`
     const timeStr = getTimeStr()
     const displayTime = getDisplayTime()
-    const html = buildExportHtml('HubTab 导出', stats, linkSections, textExport, displayTime)
+    const html = buildExportHtml('HubTab 导出', stats, sections, textExport, displayTime)
     triggerDownload(html, `hubtab-export-group-${timeStr}.html`)
   }
 

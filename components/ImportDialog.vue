@@ -184,7 +184,7 @@
       : '当前入口会新建标签组，空行会拆分为多个分组。'
   );
   const inputHint = computed(() =>
-    isAppendMode.value ? '每行一个链接，标题可省略。' : '每行一个链接，空行用于分组。'
+    isAppendMode.value ? '每行一个链接，标题可省略。# 开头的行为注释。' : '每行一个链接，空行用于分组。# 开头的行为注释。'
   );
   const targetHint = computed(() =>
     isAppendMode.value ? '目标由入口决定，避免导错位置。' : '所有分组都会进入这个分类。'
@@ -195,7 +195,7 @@
   const placeholderText = computed(() =>
     isAppendMode.value
       ? 'https://google.com | Google\nhttps://github.com\nhttps://example.com'
-      : 'https://google.com | Google\nhttps://github.com\n\nhttps://example.com | Example'
+      : '# 工作 · 2026-05-31\nhttps://google.com | Google\nhttps://github.com\n\n# 个人\nhttps://example.com | Example'
   );
   const primaryText = computed(() => isAppendMode.value ? '追加到当前组' : '确认导入');
 
