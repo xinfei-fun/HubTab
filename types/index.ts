@@ -55,6 +55,8 @@ export interface ParsedTab {
   url: string
   favicon: string
   domain: string
+  line?: number
+  titleSource?: 'input' | 'domain'
 }
 
 export interface ParsedGroup {
@@ -67,7 +69,14 @@ export interface ParseError {
   reason: string
 }
 
+export interface ParseWarning {
+  line: number
+  text: string
+  reason: string
+}
+
 export interface ParseResult {
   groups: ParsedGroup[]
   errors: ParseError[]
+  warnings: ParseWarning[]
 }

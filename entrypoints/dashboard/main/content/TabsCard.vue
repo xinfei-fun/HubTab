@@ -146,7 +146,11 @@ const categoryIcon = computed(() => {
       exportGroup(props.group.id)
     }
     function onImportGroup() {
-      openImportDialog(props.group.categoryId)
+      openImportDialog({
+        mode: 'append-to-group',
+        groupId: props.group.id,
+        categoryId: props.group.categoryId,
+      })
     }
     function onShare() {
       openShareDialog(props.group.id)

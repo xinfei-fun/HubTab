@@ -4,10 +4,21 @@ import { useTabs } from './useTabs'
 import { useCategories } from './useCategories'
 import { useDb } from './useDb'
 import { detectBrowser } from './useBrowser'
-import type { ParseResult, ParsedGroup } from '@/types'
+import type { ParseResult, ParsedGroup, ParsedTab } from '@/types'
 
 const importDialogOpen = ref(false)
 const importDialogCategoryId = ref<string | null>(null)
+const importDialogGroupId = ref<string | null>(null)
+const importDialogMode = ref<ImportMode>('create-groups')
+const WORKER_URL = 'https://worker.hubtab.hubgpt.cc'
+
+export type ImportMode = 'create-groups' | 'append-to-group'
+
+export interface OpenImportDialogOptions {
+  mode?: ImportMode
+  categoryId?: string
+  groupId?: string
+}
 
 function escapeHtml(str: string) {
   return str
@@ -177,11 +188,16 @@ function triggerDownload(content: string, filename: string) {
   URL.revokeObjectURL(url)
 }
 
-export function parseImportText(text: string): ParseResult {
+function getFallbackTitle(url: URL): string {
+  return url.hostname.replace(/^www\./, '')
+}
+
+export function parseImportText(text: string, mode: ImportMode = 'create-groups'): ParseResult {
   const lines = text.split('\n')
   const groups: ParsedGroup[] = []
   const errors: Array<{ line: number; text: string; reason: string }> = []
-  let currentTabs: Array<{ title: string; url: string; favicon: string; domain: string }> = []
+  const warnings: Array<{ line: number; text: string; reason: string }> = []
+  let currentTabs: ParsedTab[] = []
 
   function flushGroup() {
     if (currentTabs.length > 0) {
@@ -193,26 +209,18 @@ export function parseImportText(text: string): ParseResult {
   for (let i = 0; i < lines.length; i++) {
     const raw = lines[i].trim()
     if (raw.length === 0) {
-      flushGroup()
+      if (mode === 'create-groups') {
+        flushGroup()
+      }
       continue
     }
 
     const pipeIdx = raw.indexOf('|')
-    if (pipeIdx === -1) {
-      errors.push({ line: i + 1, text: raw, reason: '格式错误，应为 "URL | 标题"' })
-      continue
-    }
-
-    const url = raw.slice(0, pipeIdx).trim()
-    const title = raw.slice(pipeIdx + 1).trim()
+    const url = pipeIdx === -1 ? raw : raw.slice(0, pipeIdx).trim()
+    const inputTitle = pipeIdx === -1 ? '' : raw.slice(pipeIdx + 1).trim()
 
     if (!url) {
       errors.push({ line: i + 1, text: raw, reason: 'URL 不能为空' })
-      continue
-    }
-
-    if (!title) {
-      errors.push({ line: i + 1, text: raw, reason: '标题不能为空' })
       continue
     }
 
@@ -229,17 +237,44 @@ export function parseImportText(text: string): ParseResult {
       continue
     }
 
+    const fallbackTitle = getFallbackTitle(parsedUrl)
+    const title = inputTitle || fallbackTitle
+    if (!inputTitle) {
+      warnings.push({ line: i + 1, text: raw, reason: `未填写标题，暂用 ${fallbackTitle}` })
+    }
+
     currentTabs.push({
       title,
       url,
       favicon: '',
       domain: parsedUrl.hostname,
+      line: i + 1,
+      titleSource: inputTitle ? 'input' : 'domain',
     })
   }
 
   flushGroup()
 
-  return { groups, errors }
+  if (mode === 'append-to-group' && groups.length > 1) {
+    const tabs = groups.flatMap(g => g.tabs)
+    groups.splice(0, groups.length, { tabs })
+  }
+
+  return { groups, errors, warnings }
+}
+
+export async function resolveImportTitle(url: string): Promise<{ ok: boolean; title: string; reason?: string }> {
+  try {
+    const reqUrl = `${WORKER_URL}?mode=title&url=${encodeURIComponent(url)}`
+    const res = await fetch(reqUrl)
+    const data = await res.json()
+    if (!res.ok || !data.ok || !data.title) {
+      return { ok: false, title: '', reason: data.reason || data.error || '无法获取标题' }
+    }
+    return { ok: true, title: data.title }
+  } catch {
+    return { ok: false, title: '', reason: '标题服务暂不可用' }
+  }
 }
 
 export function useExportImport() {
@@ -295,7 +330,7 @@ export function useExportImport() {
     triggerDownload(html, `hubtab-export-group-${timeStr}.html`)
   }
 
-  async function importFromParsed(groups: ParsedGroup[], categoryId: string): Promise<{ groupCount: number; tabCount: number }> {
+  async function importAsGroups(groups: ParsedGroup[], categoryId: string): Promise<{ groupCount: number; tabCount: number }> {
     const now = Date.now()
     let groupCount = 0
     let tabCount = 0
@@ -344,8 +379,57 @@ export function useExportImport() {
     return { groupCount, tabCount }
   }
 
-  function openImportDialog(categoryId?: string) {
-    importDialogCategoryId.value = categoryId ?? null
+  async function appendToGroup(groupId: string, groups: ParsedGroup[]): Promise<{ groupCount: number; tabCount: number }> {
+    const group = await db.tabGroups.get(groupId)
+    if (!group || group.deletedAt) throw new Error('target group not found')
+
+    const tabs = groups.flatMap(g => g.tabs)
+    if (tabs.length === 0) return { groupCount: 0, tabCount: 0 }
+
+    const now = Date.now()
+    const tabOrder = [...group.tabOrder]
+    const startOrder = tabOrder.length
+    const tabRecords = tabs.map((t, idx) => {
+      const tabId = crypto.randomUUID()
+      tabOrder.push(tabId)
+      return {
+        id: tabId,
+        groupId,
+        categoryId: group.categoryId,
+        title: t.title,
+        url: t.url,
+        domain: t.domain,
+        favicon: t.favicon,
+        sortOrder: startOrder + idx,
+        createdAt: now,
+        updatedAt: now,
+        deletedAt: null,
+      }
+    })
+
+    await db.transaction('rw', [db.tabGroups, db.tabs], async () => {
+      await db.tabs.bulkAdd(tabRecords)
+      await db.tabGroups.update(groupId, { tabOrder, updatedAt: now })
+    })
+
+    return { groupCount: 0, tabCount: tabs.length }
+  }
+
+  async function importFromParsed(groups: ParsedGroup[], categoryId: string, groupId?: string): Promise<{ groupCount: number; tabCount: number }> {
+    if (importDialogMode.value === 'append-to-group') {
+      if (!groupId) throw new Error('missing target group')
+      return appendToGroup(groupId, groups)
+    }
+    return importAsGroups(groups, categoryId)
+  }
+
+  function openImportDialog(options?: string | OpenImportDialogOptions) {
+    const normalized = typeof options === 'string'
+      ? { mode: 'append-to-group' as ImportMode, groupId: options }
+      : options ?? {}
+    importDialogMode.value = normalized.mode ?? 'create-groups'
+    importDialogCategoryId.value = normalized.categoryId ?? null
+    importDialogGroupId.value = normalized.groupId ?? null
     importDialogOpen.value = true
   }
 
@@ -353,9 +437,12 @@ export function useExportImport() {
     exportAll,
     exportGroup,
     parseImportText,
+    resolveImportTitle,
     importFromParsed,
     openImportDialog,
     importDialogOpen,
     importDialogCategoryId,
+    importDialogGroupId,
+    importDialogMode,
   }
 }
