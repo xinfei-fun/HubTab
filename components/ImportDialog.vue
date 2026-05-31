@@ -12,6 +12,7 @@
         </div>
 
         <div class="panelGrid">
+          <!-- 步骤1：粘贴数据 -->
           <section class="panel inputPanel">
             <div class="panelHead">
               <span class="step">1</span>
@@ -21,9 +22,10 @@
               </div>
             </div>
             <textarea id="k_textarea" ref="textareaEl" v-model="inputText" class="textarea" rows="5"
-              :placeholder="placeholderText" />
+              :placeholder="placeholderText" @input="onUserInput" />
           </section>
 
+          <!-- 步骤2：导入目标 -->
           <section class="panel targetPanel">
             <div class="panelHead">
               <span class="step">2</span>
@@ -51,6 +53,7 @@
           </section>
         </div>
 
+        <!-- 步骤3：校验与结果控制台 -->
         <section class="console">
           <div class="consoleHead">
             <div class="panelHead compact">
@@ -67,7 +70,15 @@
             </button>
           </div>
 
-          <div class="consoleBody" :class="consoleState">
+          <!--
+            控制台状态由 phase 和 parseErrors 共同决定优先级：
+              success  → 绿色 + 导入结果
+              error    → 红色 + 错误信息
+              校验错误  → 红色 + 错误列表
+              有数据    → 绿色 + 预览信息
+              无数据    → 灰色 + 等待提示
+          -->
+          <div class="consoleBody" :class="[consoleState, { successPulse: consolePulse }]">
             <template v-if="phase === 'success'">
               <CheckCircle2 :size="16" class="icon" />
               <span>{{ successText }}</span>
@@ -100,9 +111,23 @@
 
         <div class="actions">
           <button class="btn btnCancel" @click="onClose">取消</button>
-          <button class="btn btnPrimary" :disabled="!canImport || phase === 'importing'" @click="onImport">
+          <!--
+            按钮三态：
+              导入中   → spinner + "导入中" + 禁用
+              导入成功 → 绿色 + check 图标 + "导入成功" + 禁用（1.5秒后恢复）
+              正常态   → 蓝色 + primaryText
+          -->
+          <button
+            class="btn"
+            :class="buttonSuccess ? 'btnSuccess' : 'btnPrimary'"
+            :disabled="!canImport || phase === 'importing' || buttonSuccess"
+            @click="onImport"
+          >
             <LoaderCircle v-if="phase === 'importing'" :size="14" class="spin" />
-            {{ phase === 'importing' ? '导入中' : primaryText }}
+            <CheckCircle2 v-else-if="buttonSuccess" :size="14" />
+            <template v-if="phase === 'importing'">导入中</template>
+            <template v-else-if="buttonSuccess">导入成功</template>
+            <template v-else>{{ primaryText }}</template>
           </button>
         </div>
       </DialogContent>
@@ -111,214 +136,312 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, nextTick, ref, watch } from 'vue';
-  import {
-    DialogContent,
-    DialogDescription,
-    DialogOverlay,
-    DialogPortal,
-    DialogRoot,
-    DialogTitle,
-  } from 'reka-ui';
-  import { AlertCircle, CheckCircle2, ChevronDown, ClipboardList, LoaderCircle, Wand2 } from '@lucide/vue';
-  import { useCategories } from '@/composables/useCategories';
-  import {
-    parseImportText,
-    resolveImportTitle,
-    useExportImport,
-    type ImportMode,
-  } from '@/composables/useExportImport';
-  import { getCategoryDisplayName } from '@/composables/useI18n';
-  import { useTabGroups } from '@/composables/useTabGroups';
+import { computed, nextTick, ref, watch } from 'vue';
+import {
+  DialogContent,
+  DialogDescription,
+  DialogOverlay,
+  DialogPortal,
+  DialogRoot,
+  DialogTitle,
+} from 'reka-ui';
+import { AlertCircle, CheckCircle2, ChevronDown, ClipboardList, LoaderCircle, Wand2 } from '@lucide/vue';
+import { useCategories } from '@/composables/useCategories';
+import {
+  parseImportText,
+  resolveImportTitle,
+  useExportImport,
+  type ImportMode,
+} from '@/composables/useExportImport';
+import { getCategoryDisplayName } from '@/composables/useI18n';
+import { useTabGroups } from '@/composables/useTabGroups';
 
-  defineOptions({ name: 'ImportDialog' });
+defineOptions({ name: 'ImportDialog' });
 
-  type Phase = 'idle' | 'importing' | 'success' | 'error';
+// ============================================================
+// 阶段状态机
+// ============================================================
+// idle      — 初始 / 用户输入中
+// importing — 正在写入 IndexedDB（按钮 spinner + 禁用）
+// success   — 导入完成（控制台绿色 + 按钮变绿 + 脉冲动画）
+// error     — 导入失败（控制台红色 + 错误信息）
+// ============================================================
+type Phase = 'idle' | 'importing' | 'success' | 'error';
 
-  const { list: categories } = useCategories();
-  const { allGroups } = useTabGroups();
-  const {
-    importDialogOpen,
-    importDialogCategoryId,
-    importDialogGroupId,
-    importDialogMode,
-    importFromParsed,
-  } = useExportImport();
+const { list: categories } = useCategories();
+const { allGroups } = useTabGroups();
+const {
+  importDialogOpen,
+  importDialogCategoryId,
+  importDialogGroupId,
+  importDialogMode,
+  importFromParsed,
+} = useExportImport();
 
-  const phase = ref<Phase>('idle');
-  const inputText = ref('');
-  const targetCategoryId = ref('');
-  const textareaEl = ref<HTMLTextAreaElement>();
-  const errorMessage = ref('');
-  const resultGroups = ref(0);
-  const resultTabs = ref(0);
-  const titleNotes = ref<string[]>([]);
-  const isResolvingTitles = ref(false);
-  const isApplyingResolvedTitles = ref(false);
+// -------- 核心状态 --------
+const phase = ref<Phase>('idle');
+const inputText = ref('');
+const targetCategoryId = ref('');
+const textareaEl = ref<HTMLTextAreaElement>();
+const errorMessage = ref('');
 
-  const open = computed({
-    get: () => importDialogOpen.value,
-    set: (v) => { if (!v) onClose(); },
-  });
+// -------- 导入结果（成功后填充） --------
+const resultGroups = ref(0);
+const resultTabs = ref(0);
 
-  const isAppendMode = computed(() => importDialogMode.value === 'append-to-group');
-  const currentGroup = computed(() =>
-    allGroups.value.find(g => g.id === importDialogGroupId.value) ?? null
-  );
-  const currentCategoryId = computed(() =>
-    isAppendMode.value ? currentGroup.value?.categoryId ?? importDialogCategoryId.value ?? '' : targetCategoryId.value
-  );
-  const currentCategory = computed(() =>
-    categories.value.find(c => c.id === currentCategoryId.value) ?? null
-  );
-  const currentCategoryName = computed(() =>
-    currentCategory.value ? getCategoryDisplayName(currentCategory.value.id, currentCategory.value.name) : '未知分类'
-  );
-  const currentGroupLabel = computed(() => `${currentCategoryName.value} · ${currentGroup.value ? '当前组' : '未找到目标组'}`);
+// -------- 标题补全 --------
+const titleNotes = ref<string[]>([]);
+const isResolvingTitles = ref(false);
 
-  const titleText = computed(() => isAppendMode.value ? '导入到当前标签组' : '导入标签组');
-  const modeBadgeText = computed(() => isAppendMode.value ? '追加模式' : '新建分组');
-  const descriptionText = computed(() =>
-    isAppendMode.value
-      ? '当前入口会把标签追加到这个标签组，空行会被忽略。'
-      : '当前入口会新建标签组，空行会拆分为多个分组。'
-  );
-  const inputHint = computed(() =>
-    isAppendMode.value ? '每行一个链接，标题可省略。# 开头的行为注释。' : '每行一个链接，空行用于分组。# 开头的行为注释。'
-  );
-  const targetHint = computed(() =>
-    isAppendMode.value ? '目标由入口决定，避免导错位置。' : '所有分组都会进入这个分类。'
-  );
-  const consoleHint = computed(() =>
-    isAppendMode.value ? '全部校验通过后才会追加。' : '全部校验通过后才会创建。'
-  );
-  const placeholderText = computed(() =>
-    isAppendMode.value
-      ? 'https://google.com | Google\nhttps://github.com\nhttps://example.com'
-      : '# 工作 · 2026-05-31\nhttps://google.com | Google\nhttps://github.com\n\n# 个人\nhttps://example.com | Example'
-  );
-  const primaryText = computed(() => isAppendMode.value ? '追加到当前组' : '确认导入');
+// -------- 成功反馈状态 --------
+// buttonSuccess: 按钮变绿色 + check 图标
+// consolePulse:  控制台绿色脉冲动画
+const buttonSuccess = ref(false);
+const consolePulse = ref(false);
 
-  const parseResult = computed(() => {
-    const text = inputText.value.trim();
-    if (!text) return { groups: [], errors: [], warnings: [] };
-    return parseImportText(text, importDialogMode.value as ImportMode);
-  });
+// ============================================================
+// Dialog open 双向绑定
+// ============================================================
+const open = computed({
+  get: () => importDialogOpen.value,
+  set: (v) => { if (!v) onClose(); },
+});
 
-  const parseErrors = computed(() => parseResult.value.errors);
-  const parseWarnings = computed(() => parseResult.value.warnings);
-  const parseGroups = computed(() => parseResult.value.groups);
-  const hasResult = computed(() => inputText.value.trim().length > 0);
-  const totalTabs = computed(() => parseGroups.value.reduce((sum, g) => sum + g.tabs.length, 0));
-  const canImport = computed(() =>
-    parseErrors.value.length === 0 &&
-    totalTabs.value > 0 &&
-    Boolean(currentCategoryId.value) &&
-    (!isAppendMode.value || Boolean(currentGroup.value))
-  );
-  const canResolveTitles = computed(() =>
-    parseErrors.value.length === 0 &&
-    parseGroups.value.some(g => g.tabs.some(t => t.titleSource === 'domain'))
-  );
-  const previewText = computed(() => {
-    if (isAppendMode.value) return `将追加 ${totalTabs.value} 个标签到当前组`;
-    return `将创建 ${parseGroups.value.length} 个标签组，共 ${totalTabs.value} 个标签`;
-  });
-  const successText = computed(() => {
-    if (isAppendMode.value) return `已追加 ${resultTabs.value} 个标签到当前组`;
-    return `已创建 ${resultGroups.value} 个标签组，共 ${resultTabs.value} 个标签`;
-  });
-  const visibleNotes = computed(() => {
-    const notes = [
-      ...parseWarnings.value.map(w => `第 ${w.line} 行：${w.reason}`),
-      ...titleNotes.value,
-    ];
-    return notes.slice(0, 4);
-  });
-  const consoleState = computed(() => {
-    if (phase.value === 'success') return 'ok';
-    if (phase.value === 'error' || parseErrors.value.length > 0) return 'bad';
-    if (hasResult.value && totalTabs.value > 0) return 'ok';
-    return 'idle';
-  });
+// ============================================================
+// 模式相关 computed
+// ============================================================
+const isAppendMode = computed(() => importDialogMode.value === 'append-to-group');
 
-  function resetState() {
-    phase.value = 'idle';
-    inputText.value = '';
-    errorMessage.value = '';
-    resultGroups.value = 0;
-    resultTabs.value = 0;
-    titleNotes.value = [];
-    isResolvingTitles.value = false;
+const currentGroup = computed(() =>
+  allGroups.value.find(g => g.id === importDialogGroupId.value) ?? null
+);
 
-    const presetId = importDialogCategoryId.value;
-    const exists = presetId && categories.value.some(c => c.id === presetId);
-    const defaultCategory = categories.value.find(c => c.id === 'uncategorized');
-    targetCategoryId.value = exists ? presetId! : defaultCategory?.id ?? categories.value[0]?.id ?? '';
+// 当前目标分类 ID：追加模式用目标组的分类，新建模式用下拉选择
+const currentCategoryId = computed(() =>
+  isAppendMode.value
+    ? currentGroup.value?.categoryId ?? importDialogCategoryId.value ?? ''
+    : targetCategoryId.value
+);
+
+const currentCategory = computed(() =>
+  categories.value.find(c => c.id === currentCategoryId.value) ?? null
+);
+
+const currentCategoryName = computed(() =>
+  currentCategory.value
+    ? getCategoryDisplayName(currentCategory.value.id, currentCategory.value.name)
+    : '未知分类'
+);
+
+const currentGroupLabel = computed(() =>
+  `${currentCategoryName.value} · ${currentGroup.value ? '当前组' : '未找到目标组'}`
+);
+
+// ============================================================
+// UI 文案 computed
+// ============================================================
+const titleText = computed(() => isAppendMode.value ? '导入到当前标签组' : '导入标签组');
+const modeBadgeText = computed(() => isAppendMode.value ? '追加模式' : '新建分组');
+const descriptionText = computed(() =>
+  isAppendMode.value
+    ? '当前入口会把标签追加到这个标签组，空行会被忽略。'
+    : '当前入口会新建标签组，空行会拆分为多个分组。'
+);
+const inputHint = computed(() =>
+  isAppendMode.value
+    ? '每行一个链接，标题可省略。# 开头的行为注释。'
+    : '每行一个链接，空行用于分组。# 开头的行为注释。'
+);
+const targetHint = computed(() =>
+  isAppendMode.value ? '目标由入口决定，避免导错位置。' : '所有分组都会进入这个分类。'
+);
+const consoleHint = computed(() =>
+  isAppendMode.value ? '全部校验通过后才会追加。' : '全部校验通过后才会创建。'
+);
+const placeholderText = computed(() =>
+  isAppendMode.value
+    ? 'https://google.com | Google\nhttps://github.com\nhttps://example.com'
+    : '# 工作 · 2026-05-31\nhttps://google.com | Google\nhttps://github.com\n\n# 个人\nhttps://example.com | Example'
+);
+const primaryText = computed(() => isAppendMode.value ? '追加到当前组' : '确认导入');
+
+// ============================================================
+// 解析结果 computed（实时解析用户输入）
+// ============================================================
+const parseResult = computed(() => {
+  const text = inputText.value.trim();
+  if (!text) return { groups: [], errors: [], warnings: [] };
+  return parseImportText(text, importDialogMode.value as ImportMode);
+});
+
+const parseErrors = computed(() => parseResult.value.errors);
+const parseWarnings = computed(() => parseResult.value.warnings);
+const parseGroups = computed(() => parseResult.value.groups);
+const hasResult = computed(() => inputText.value.trim().length > 0);
+const totalTabs = computed(() => parseGroups.value.reduce((sum, g) => sum + g.tabs.length, 0));
+
+// 是否可以导入：无错误 + 有数据 + 已选分类 + (追加模式需有目标组)
+const canImport = computed(() =>
+  parseErrors.value.length === 0 &&
+  totalTabs.value > 0 &&
+  Boolean(currentCategoryId.value) &&
+  (!isAppendMode.value || Boolean(currentGroup.value))
+);
+
+// 是否可以补全标题：无错误 + 存在使用域名回落标题的标签
+const canResolveTitles = computed(() =>
+  parseErrors.value.length === 0 &&
+  parseGroups.value.some(g => g.tabs.some(t => t.titleSource === 'domain'))
+);
+
+const previewText = computed(() => {
+  if (isAppendMode.value) return `将追加 ${totalTabs.value} 个标签到当前组`;
+  return `将创建 ${parseGroups.value.length} 个标签组，共 ${totalTabs.value} 个标签`;
+});
+
+const successText = computed(() => {
+  if (isAppendMode.value) return `已追加 ${resultTabs.value} 个标签到当前组`;
+  return `已创建 ${resultGroups.value} 个标签组，共 ${resultTabs.value} 个标签`;
+});
+
+const visibleNotes = computed(() => {
+  const notes = [
+    ...parseWarnings.value.map(w => `第 ${w.line} 行：${w.reason}`),
+    ...titleNotes.value,
+  ];
+  return notes.slice(0, 4);
+});
+
+// 控制台样式状态：ok（绿色）/ bad（红色）/ idle（灰色）
+const consoleState = computed(() => {
+  if (phase.value === 'success') return 'ok';
+  if (phase.value === 'error' || parseErrors.value.length > 0) return 'bad';
+  if (hasResult.value && totalTabs.value > 0) return 'ok';
+  return 'idle';
+});
+
+// ============================================================
+// 状态重置
+// ============================================================
+
+/** 打开弹窗时调用：清空所有状态，聚焦输入框 */
+function resetState() {
+  phase.value = 'idle';
+  inputText.value = '';
+  errorMessage.value = '';
+  resultGroups.value = 0;
+  resultTabs.value = 0;
+  titleNotes.value = [];
+  isResolvingTitles.value = false;
+  buttonSuccess.value = false;
+  consolePulse.value = false;
+
+  // 根据入口预设分类，否则默认选中「未分类」
+  const presetId = importDialogCategoryId.value;
+  const exists = presetId && categories.value.some(c => c.id === presetId);
+  const defaultCategory = categories.value.find(c => c.id === 'uncategorized');
+  targetCategoryId.value = exists ? presetId! : defaultCategory?.id ?? categories.value[0]?.id ?? '';
+}
+
+function onClose() {
+  importDialogOpen.value = false;
+}
+
+// ============================================================
+// Watchers
+// ============================================================
+
+/** 弹窗打开时重置状态 */
+watch(importDialogOpen, (val) => {
+  if (val) {
+    resetState();
+    nextTick(() => textareaEl.value?.focus());
   }
+});
 
-  function onClose() {
-    importDialogOpen.value = false;
-  }
-
-  watch(importDialogOpen, (val) => {
-    if (val) {
-      resetState();
-      nextTick(() => textareaEl.value?.focus());
-    }
-  });
-
-  watch(inputText, () => {
-    if (isApplyingResolvedTitles.value) return;
+/**
+ * 用户手动输入时重置状态（仅在成功/错误后需要重置）
+ * 导入进行中（importing）不处理，避免干扰异步流程
+ */
+function onUserInput() {
+  if (phase.value === 'importing') return;
+  if (phase.value === 'success' || phase.value === 'error') {
     phase.value = 'idle';
     titleNotes.value = [];
-  });
+    buttonSuccess.value = false;
+    consolePulse.value = false;
+  }
+}
 
-  async function onResolveTitles() {
-    if (!canResolveTitles.value || isResolvingTitles.value) return;
-    isResolvingTitles.value = true;
-    const lines = inputText.value.split('\n');
-    const notes: string[] = [];
+// ============================================================
+// 操作
+// ============================================================
 
-    for (const group of parseGroups.value) {
-      for (const tab of group.tabs) {
-        if (tab.titleSource !== 'domain' || !tab.line) continue;
-        const result = await resolveImportTitle(tab.url);
-        if (result.ok) {
-          lines[tab.line - 1] = `${tab.url} | ${result.title}`;
-          notes.push(`第 ${tab.line} 行：已补全标题`);
-        } else {
-          notes.push(`第 ${tab.line} 行：${result.reason ?? '无法获取标题'}，继续使用域名`);
-        }
+/** 自动补全标题：对使用域名回落标题的标签，通过 Worker 拉取真实标题 */
+async function onResolveTitles() {
+  if (!canResolveTitles.value || isResolvingTitles.value) return;
+  isResolvingTitles.value = true;
+  const lines = inputText.value.split('\n');
+  const notes: string[] = [];
+
+  for (const group of parseGroups.value) {
+    for (const tab of group.tabs) {
+      if (tab.titleSource !== 'domain' || !tab.line) continue;
+      const result = await resolveImportTitle(tab.url);
+      if (result.ok) {
+        lines[tab.line - 1] = `${tab.url} | ${result.title}`;
+        notes.push(`第 ${tab.line} 行：已补全标题`);
+      } else {
+        notes.push(`第 ${tab.line} 行：${result.reason ?? '无法获取标题'}，继续使用域名`);
       }
     }
-
-    isApplyingResolvedTitles.value = true;
-    inputText.value = lines.join('\n');
-    titleNotes.value = notes;
-    await nextTick();
-    isApplyingResolvedTitles.value = false;
-    isResolvingTitles.value = false;
   }
 
-  async function onImport() {
-    if (!canImport.value) return;
-    phase.value = 'importing';
-    try {
-      const { groupCount, tabCount } = await importFromParsed(
+  inputText.value = lines.join('\n');
+  titleNotes.value = notes;
+  isResolvingTitles.value = false;
+}
+
+/**
+ * 确认导入
+ *
+ * 执行流程：
+ * 1. phase → 'importing'，按钮显示 spinner
+ * 2. 写入 IndexedDB（并行等待至少 600ms 让 loading 可见）
+ * 3. 清空输入框 → 保存结果 → 设置 success 状态（无 watcher 干扰）
+ * 4. 1.5 秒后按钮恢复，用户可继续导入
+ */
+async function onImport() {
+  if (!canImport.value) return;
+
+  phase.value = 'importing';
+  try {
+    const [{ groupCount, tabCount }] = await Promise.all([
+      importFromParsed(
         parseGroups.value,
         currentCategoryId.value,
         importDialogGroupId.value ?? undefined,
-      );
-      resultGroups.value = groupCount;
-      resultTabs.value = tabCount;
-      phase.value = 'success';
-    } catch (e) {
-      errorMessage.value = isAppendMode.value ? '追加到当前组失败，请重试' : '写入数据库失败，请重试';
-      phase.value = 'error';
-      console.error('Import failed:', e);
-    }
+      ),
+      new Promise(r => setTimeout(r, 600)),
+    ]);
+
+    resultGroups.value = groupCount;
+    resultTabs.value = tabCount;
+    inputText.value = '';
+    phase.value = 'success';
+    buttonSuccess.value = true;
+    consolePulse.value = true;
+
+    setTimeout(() => {
+      buttonSuccess.value = false;
+      consolePulse.value = false;
+    }, 1500);
+  } catch (e) {
+    errorMessage.value = isAppendMode.value ? '追加到当前组失败，请重试' : '写入数据库失败，请重试';
+    phase.value = 'error';
+    console.error('Import failed:', e);
   }
+}
 </script>
 
 <style lang="scss" scoped>
@@ -604,6 +727,13 @@
     }
   }
 
+  .btnSuccess {
+    background: #16a34a;
+    color: #fff;
+    cursor: default;
+    pointer-events: none;
+  }
+
   .btnCancel,
   .btnGhost {
     background: #f1f5f9;
@@ -630,11 +760,23 @@
     }
   }
 
+  .successPulse {
+    animation: pulseGreen 0.5s ease-out;
+  }
+
+  @keyframes pulseGreen {
+    0% {
+      box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.5);
+    }
+    100% {
+      box-shadow: 0 0 0 12px rgba(22, 163, 74, 0);
+    }
+  }
+
   @media (max-width: 720px) {
     .panelGrid {
       grid-template-columns: 1fr;
     }
-
     .consoleHead,
     .header {
       flex-direction: column;

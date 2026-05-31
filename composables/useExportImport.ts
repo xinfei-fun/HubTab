@@ -305,7 +305,7 @@ export function parseImportText(text: string, mode: ImportMode = 'create-groups'
     currentTabs.push({
       title,
       url,
-      favicon: '',
+      favicon: `https://www.google.com/s2/favicons?domain=${parsedUrl.hostname}&sz=32`,
       domain: parsedUrl.hostname,
       line: i + 1,
       titleSource: inputTitle ? 'input' : 'domain',
