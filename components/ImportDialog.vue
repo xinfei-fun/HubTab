@@ -561,23 +561,28 @@ async function onImport() {
     width: 100%;
     min-height: 220px;
     padding: 12px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #1e293b;
     border-radius: 10px;
     font-size: 13px;
     font-family: "SF Mono", "Cascadia Code", "Fira Code", monospace;
-    color: #1a202c;
-    background: #fff;
+    color: #e2e8f0;
+    background: #0f172a;
     resize: vertical;
     outline: none;
     line-height: 1.7;
+    white-space: pre;
+    overflow-x: auto;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.3) transparent;
 
     &::placeholder {
-      color: #a0a8b8;
+      color: #64748b;
     }
 
     &:focus {
       border-color: #1372fd;
-      box-shadow: 0 0 0 3px rgba(19, 114, 253, 0.1);
+      box-shadow: 0 0 0 3px rgba(19, 114, 253, 0.2);
     }
   }
 
