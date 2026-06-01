@@ -35,12 +35,15 @@
               </div>
             </div>
 
-            <div class="combox">
-              <input id="passcode" class="passInput" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]*"
-                autocomplete="off" v-model="passcode" placeholder="输入四位数字启用访问密码" />
-              <SwitchRoot v-model="usePasscode" class="switch">
-                <SwitchThumb class="switchThumb" />
-              </SwitchRoot>
+            <div class="passcodeSection">
+              <div class="combox" :class="{ passcodeComboxError: passcodeError }">
+                <input id="passcode" class="passInput" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]*"
+                  autocomplete="off" v-model="passcode" placeholder="输入四位数字启用访问密码" />
+                <SwitchRoot v-model="usePasscode" class="switch">
+                  <SwitchThumb class="switchThumb" />
+                </SwitchRoot>
+              </div>
+              <span class="passError" :class="{ visible: passcodeError }">{{ passcodeError || '&nbsp;' }}</span>
             </div>
           </div>
 
@@ -83,6 +86,7 @@
     cachedUrl,
     passcode,
     usePasscode,
+    passcodeError,
     createLink,
     copyLink,
   } = useShare();
@@ -304,6 +308,35 @@
 
     &::placeholder {
       color: #a0a8b8;
+    }
+  }
+
+  .passcodeComboxError {
+    border-color: #ef4444;
+  }
+
+  .passcodeSection {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .passError {
+    padding-left: 4px;
+    font-size: 12px;
+    line-height: 18px;
+    color: #ef4444;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    margin-top: 0;
+    transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                margin-top 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    &.visible {
+      max-height: 20px;
+      opacity: 1;
+      margin-top: 4px;
     }
   }
 

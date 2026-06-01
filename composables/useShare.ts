@@ -13,6 +13,7 @@ const loading = ref(false)
 const cachedUrl = ref('')
 const passcode = ref('')
 const usePasscode = ref(false)
+const passcodeError = ref('')
 
 const cacheKey = computed(() => shareGroupId.value ?? 'all')
 
@@ -98,6 +99,17 @@ function buildPayload() {
 }
 
 async function createLink() {
+  if (usePasscode.value) {
+    if (!passcode.value) {
+      passcodeError.value = '请输入 4 位数字密码'
+      return
+    }
+    if (!/^\d{4}$/.test(passcode.value)) {
+      passcodeError.value = '密码须为 4 位数字'
+      return
+    }
+  }
+
   const payload = buildPayload()
   if (!payload) return
 
@@ -128,6 +140,7 @@ async function copyLink() {
 
 function open(groupId: string | null) {
   shareGroupId.value = groupId
+  passcodeError.value = ''
   loadCache()
   isOpen.value = true
 }
@@ -142,6 +155,10 @@ watch(isOpen, (val) => {
   }
 })
 
+watch([passcode, usePasscode], () => {
+  passcodeError.value = ''
+})
+
 export function useShare() {
   return {
     isOpen,
@@ -150,6 +167,7 @@ export function useShare() {
     cachedUrl,
     passcode,
     usePasscode,
+    passcodeError,
     open,
     close,
     createLink,
