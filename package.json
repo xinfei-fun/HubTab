@@ -1,6 +1,6 @@
 {
-  "name": "wxt-vue-starter",
-  "description": "manifest.json description",
+  "name": "hubtab",
+  "description": "Keep tabs organized. One-click collect, organize, search, export, and securely share your browser tabs.",
   "private": true,
   "version": "1.0.0",
   "type": "module",
