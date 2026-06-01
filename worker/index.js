@@ -105,14 +105,13 @@ async function readLimitedText(response, limit) {
 }
 
 async function fetchTitle(url) {
-  const safe = assertSafeUrl(url)
-  if (!safe.ok) return { ok: false, title: '', reason: safe.reason }
-
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 8000)
 
   try {
-    const res = await fetch(safe.url.toString(), {
+    const safeUrl = new URL(url)
+    safeUrl.hash = ''
+    const res = await fetch(safeUrl.toString(), {
       signal: controller.signal,
       headers: {
         'Accept': 'text/html,application/xhtml+xml',
@@ -138,7 +137,7 @@ async function fetchTitle(url) {
 
     return {
       ok: true,
-      url: safe.url.toString(),
+      url: safeUrl.toString(),
       title: result.title.slice(0, 160),
       source: result.source,
     }
@@ -201,6 +200,11 @@ export default {
 
     if (!url) {
       return respondJson({ error: 'missing url' }, 0)
+    }
+
+    const safe = assertSafeUrl(url)
+    if (!safe.ok) {
+      return respondJson({ ok: false, reason: safe.reason }, 0)
     }
 
     const cache = caches.default
