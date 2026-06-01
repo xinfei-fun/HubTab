@@ -1,10 +1,13 @@
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useTabGroups } from './useTabGroups'
 import { useTabs } from './useTabs'
 import { useCategories } from './useCategories'
 import { useDb } from './useDb'
 import { detectBrowser } from './useBrowser'
 import type { ParseResult, ParsedGroup, ParsedTab } from '@/types'
+
+let t: ReturnType<typeof useI18n>['t'] | null = null
 
 const importDialogOpen = ref(false)
 const importDialogCategoryId = ref<string | null>(null)
@@ -96,9 +99,9 @@ function buildExportHtml(
 
   let linkHtml = ''
   for (const sec of sections) {
-    linkHtml += `<section class="section"><div class="section-title"><span>${escapeHtml(sec.categoryName)}</span><strong>${sec.groups.length} 个分组 · ${sec.groups.reduce((s, g) => s + g.tabs.length, 0)} 个标签</strong></div>`
+    linkHtml += `<section class="section"><div class="section-title"><span>${escapeHtml(sec.categoryName)}</span><strong>${sec.groups.length} groups · ${sec.groups.reduce((s, g) => s + g.tabs.length, 0)} tabs</strong></div>`
     for (const g of sec.groups) {
-      linkHtml += `<div class="group-block"><div class="group-header"><span>${formatGroupDate(g.createdAt)}</span><strong>${g.tabs.length} 个标签</strong></div>`
+      linkHtml += `<div class="group-block"><div class="group-header"><span>${formatGroupDate(g.createdAt)}</span><strong>${g.tabs.length} tabs</strong></div>`
       linkHtml += g.tabs.map(renderTabRow).join('')
       linkHtml += '</div>'
     }
@@ -111,7 +114,7 @@ function buildExportHtml(
     .replace(/>/g, '&gt;')
 
   return `<!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -165,25 +168,25 @@ function buildExportHtml(
 	    <div class="header">
 	      <div class="brand">
 	        <svg class="logo" width="30" height="30" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="23" y="21" width="210" height="214" rx="45" fill="url(#paint0_linear_2034_174)"/><path d="M86 79C86 70.7157 92.7157 64 101 64H185C194.389 64 202 71.6112 202 81V155C202 162.18 196.18 168 189 168H86V79Z" fill="url(#paint1_linear_2034_174)"/><path d="M67 101C67 94.3726 72.3726 89 79 89H164C172.284 89 179 95.7157 179 104V175C179 181.627 173.627 187 167 187H67V101Z" fill="url(#paint2_linear_2034_174)"/><path d="M53 129C53 121.268 59.268 115 67 115H141C148.732 115 155 121.268 155 129V192C155 198.627 149.627 204 143 204H69C60.1634 204 53 196.837 53 188V129Z" fill="url(#paint3_linear_2034_174)"/><path opacity="0.9" d="M120 135C123.314 135 126 137.686 126 141V179C126 182.314 123.314 185 120 185C116.686 185 114 182.314 114 179V165H94V179C94 182.314 91.3137 185 88 185C84.6863 185 82 182.314 82 179V141C82 137.686 84.6863 135 88 135C91.3137 135 94 137.686 94 141V155H114V141C114 137.686 116.686 135 120 135Z" fill="#162034"/><defs><linearGradient id="paint0_linear_2034_174" x1="128" y1="21" x2="128" y2="235" gradientUnits="userSpaceOnUse"><stop stop-color="#07101F"/><stop offset="1" stop-color="#0B1521"/></linearGradient><linearGradient id="paint1_linear_2034_174" x1="86" y1="64" x2="202" y2="168" gradientUnits="userSpaceOnUse"><stop stop-color="#3244E3"/><stop offset="1" stop-color="#8C77D6"/></linearGradient><linearGradient id="paint2_linear_2034_174" x1="179" y1="92" x2="67" y2="187" gradientUnits="userSpaceOnUse"><stop stop-color="#2264F8"/><stop offset="1" stop-color="#2383F6"/></linearGradient><linearGradient id="paint3_linear_2034_174" x1="104" y1="115" x2="104" y2="204" gradientUnits="userSpaceOnUse"><stop stop-color="#FBFCFC"/><stop offset="1" stop-color="#F9F9FA"/></linearGradient></defs></svg>
-	        <h1>HubTab 导出</h1>
+	        <h1>HubTab Export</h1>
 	      </div>
 	      <div class="meta">
 	        <span>${escapeHtml(stats)}</span>
-	        <span class="export-time">导出时间：${exportTime}</span>
+	        <span class="export-time">Export time:${exportTime}</span>
 	      </div>
 	    </div>
 	    <div class="tabs">
-	      <button class="tab active" type="button" onclick="switchTab('links')">浏览视图</button>
-	      <button class="tab" type="button" onclick="switchTab('text')">文本视图</button>
+	      <button class="tab active" type="button" onclick="switchTab('links')">Browse</button>
+	      <button class="tab" type="button" onclick="switchTab('text')">Text</button>
 	    </div>
 	    <div class="view active" id="view-links">${linkHtml}</div>
 	    <div class="view" id="view-text">
 	      <div class="text-intro">
-	        <span>复制下面文本，可粘贴到 HubTab 导入操作台。# 开头的行为分组注释（导入时自动忽略），空行会拆分为多个标签组。</span>
-	        <button class="copy-btn" id="copy-btn" onclick="copyText()" title="复制全部文本">
+	        <span>Copy the text below and paste it into HubTab to import. Lines starting with # are group names. Empty lines split into groups.</span>
+	        <button class="copy-btn" id="copy-btn" onclick="copyText()" title="Copy all text">
 	          <svg id="copy-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5a1 1 0 0 0-1-1H3.5a1 1 0 0 0-1 1V10a1 1 0 0 0 1 1H5"/></svg>
 	          <svg id="check-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polyline points="2.5 8 6 11.5 13.5 4"/></svg>
-	          <span id="copy-label">复制文本</span>
+	          <span id="copy-label">Copy Text</span>
 	        </button>
 	      </div>
 	      <div class="text-panel">
@@ -215,9 +218,9 @@ function buildExportHtml(
 	    navigator.clipboard.writeText(pre.textContent || '').then(function() {
 	      copyIcon.style.display = 'none';
 	      checkIcon.style.display = 'block';
-	      copyLabel.textContent = '已复制';
+	      copyLabel.textContent = 'Copied';
 	      btn.classList.add('copied');
-	      setTimeout(function() { copyIcon.style.display = 'block'; checkIcon.style.display = 'none'; copyLabel.textContent = '复制文本'; btn.classList.remove('copied'); }, 2000);
+	      setTimeout(function() { copyIcon.style.display = 'block'; checkIcon.style.display = 'none'; copyLabel.textContent = 'Copy Text'; btn.classList.remove('copied'); }, 2000);
 	    }, function() {
       var range = document.createRange();
       range.selectNodeContents(pre);
@@ -227,9 +230,9 @@ function buildExportHtml(
       document.execCommand('copy');
 	      copyIcon.style.display = 'none';
 	      checkIcon.style.display = 'block';
-	      copyLabel.textContent = '已复制';
+	      copyLabel.textContent = 'Copied';
 	      btn.classList.add('copied');
-	      setTimeout(function() { copyIcon.style.display = 'block'; checkIcon.style.display = 'none'; copyLabel.textContent = '复制文本'; btn.classList.remove('copied'); }, 2000);
+	      setTimeout(function() { copyIcon.style.display = 'block'; checkIcon.style.display = 'none'; copyLabel.textContent = 'Copy Text'; btn.classList.remove('copied'); }, 2000);
 	    });
   }
 </` + `script>
@@ -283,7 +286,7 @@ export function parseImportText(text: string, mode: ImportMode = 'create-groups'
     const inputTitle = pipeIdx === -1 ? '' : raw.slice(pipeIdx + 1).trim()
 
     if (!url) {
-      errors.push({ line: i + 1, text: raw, reason: 'URL 不能为空' })
+      errors.push({ line: i + 1, text: raw, reason: t?.('import.urlEmpty') ?? 'URL cannot be empty' })
       continue
     }
 
@@ -291,19 +294,19 @@ export function parseImportText(text: string, mode: ImportMode = 'create-groups'
     try {
       parsedUrl = new URL(url)
     } catch {
-      errors.push({ line: i + 1, text: raw, reason: '无效的 URL' })
+      errors.push({ line: i + 1, text: raw, reason: t?.('import.urlInvalid') ?? 'Invalid URL' })
       continue
     }
 
     if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
-      errors.push({ line: i + 1, text: raw, reason: '仅支持 http/https 协议' })
+      errors.push({ line: i + 1, text: raw, reason: t?.('import.protocolInvalid') ?? 'Only http/https allowed' })
       continue
     }
 
     const fallbackTitle = getFallbackTitle(parsedUrl)
     const title = inputTitle || fallbackTitle
     if (!inputTitle) {
-      warnings.push({ line: i + 1, text: raw, reason: `未填写标题，暂用 ${fallbackTitle}` })
+      warnings.push({ line: i + 1, text: raw, reason: t?.('import.noTitle', { fallback: fallbackTitle }) ?? `No title, using ${fallbackTitle}` })
     }
 
     currentTabs.push({
@@ -332,15 +335,18 @@ export async function resolveImportTitle(url: string): Promise<{ ok: boolean; ti
     const res = await fetch(reqUrl)
     const data = await res.json()
     if (!res.ok || !data.ok || !data.title) {
-      return { ok: false, title: '', reason: data.reason || data.error || '无法获取标题' }
+      return { ok: false, title: '', reason: data.reason || data.error || (t?.('import.titleFailed') ?? 'Cannot fetch title') }
     }
     return { ok: true, title: data.title }
   } catch {
-    return { ok: false, title: '', reason: '标题服务暂不可用' }
+    return { ok: false, title: '', reason: t?.('import.titleServiceDown') ?? 'Title service unavailable' }
   }
 }
 
 export function useExportImport() {
+  if (!t) {
+    t = useI18n().t
+  }
   const { allGroups } = useTabGroups()
   const { getTabsByGroup } = useTabs()
   const { list: categories } = useCategories()
@@ -367,10 +373,10 @@ export function useExportImport() {
     const textExport = buildTextExport(sections)
     const totalGroups = sections.reduce((s, sec) => s + sec.groups.length, 0)
     const totalTabs = sections.reduce((s, sec) => s + sec.groups.reduce((ss, g) => ss + g.tabs.length, 0), 0)
-    const stats = `共 ${totalGroups} 个分组 · ${totalTabs} 个标签`
+    const stats = `${totalGroups} groups · ${totalTabs} tabs`
     const timeStr = getTimeStr()
     const displayTime = getDisplayTime()
-    const html = buildExportHtml('HubTab 导出', stats, sections, textExport, displayTime)
+    const html = buildExportHtml('HubTab Export', stats, sections, textExport, displayTime)
     triggerDownload(html, `hubtab-export-all-${timeStr}.html`)
   }
 
@@ -384,10 +390,10 @@ export function useExportImport() {
 
     const sections: ExportSection[] = [{ categoryName: catName, groups: [{ createdAt: group.createdAt, tabs }] }]
     const textExport = buildTextExport(sections)
-    const stats = `1 个分组 · ${tabs.length} 个标签`
+    const stats = `1 groups · ${tabs.length} tabs`
     const timeStr = getTimeStr()
     const displayTime = getDisplayTime()
-    const html = buildExportHtml('HubTab 导出', stats, sections, textExport, displayTime)
+    const html = buildExportHtml('HubTab Export', stats, sections, textExport, displayTime)
     triggerDownload(html, `hubtab-export-group-${timeStr}.html`)
   }
 

@@ -1,22 +1,22 @@
 <template>
   <DropdownMenuRoot>
-    <DropdownMenuTrigger class="trigger" title="更多操作">
+    <DropdownMenuTrigger class="trigger" :title="t('menu.moreActions')">
       <Share2 :size="18" />
     </DropdownMenuTrigger>
     <DropdownMenuPortal>
       <DropdownMenuContent class="menu" side="bottom" align="end" :side-offset="4">
         <DropdownMenuItem class="menuItem" @click="onExportAll">
           <Download :size="14" />
-          <span>导出全部标签</span>
+          <span>{{ t('menu.exportAll') }}</span>
         </DropdownMenuItem>
         <DropdownMenuItem class="menuItem" @click="onImport">
           <Upload :size="14" />
-          <span>导入标签</span>
+          <span>{{ t('menu.importTabs') }}</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator class="separator" />
         <DropdownMenuItem class="menuItem" @click="onShare">
           <Share2 :size="14" />
-          <span>生成分享链接</span>
+          <span>{{ t('menu.shareLink') }}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenuPortal>
@@ -25,6 +25,7 @@
 
 <script setup lang="ts">
 import { Download, Share2, Upload } from '@lucide/vue';
+import { useI18n } from 'vue-i18n';
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -38,6 +39,7 @@ import { useShare } from '@/composables/useShare';
 
 defineOptions({ name: 'ShareMenu' });
 
+const { t } = useI18n();
 const { exportAll, openImportDialog } = useExportImport();
 const { open: openShareDialog } = useShare();
 

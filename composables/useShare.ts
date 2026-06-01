@@ -1,7 +1,10 @@
 import { ref, computed, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useTabGroups } from './useTabGroups'
 import { useTabs } from './useTabs'
 import { useCategories } from './useCategories'
+
+let t: ReturnType<typeof useI18n>['t'] | null = null
 
 const API_BASE = 'https://hubtab.hubgpt.cc/api/share'
 
@@ -101,11 +104,11 @@ function buildPayload() {
 async function createLink() {
   if (usePasscode.value) {
     if (!passcode.value) {
-      passcodeError.value = '请输入 4 位数字密码'
+      passcodeError.value = t?.('passcode.empty') ?? 'Enter 4-digit passcode'
       return
     }
     if (!/^\d{4}$/.test(passcode.value)) {
-      passcodeError.value = '密码须为 4 位数字'
+      passcodeError.value = t?.('passcode.invalid') ?? 'Passcode must be 4 digits'
       return
     }
   }
@@ -160,6 +163,9 @@ watch([passcode, usePasscode], () => {
 })
 
 export function useShare() {
+  if (!t) {
+    t = useI18n().t
+  }
   return {
     isOpen,
     shareGroupId,
