@@ -47,7 +47,7 @@ export default defineBackground(() => {
           id, groupId, categoryId: 'uncategorized',
           title: tab.title || '', url: tab.url || '',
           domain: extractDomain(tab.url || ''),
-          favicon: tab.favIconUrl || '', sortOrder: idx,
+          favicon: tab.favIconUrl || `https://www.google.com/s2/favicons?domain=${extractDomain(tab.url || '')}&sz=32`, sortOrder: idx,
           createdAt: now, updatedAt: now, deletedAt: null,
         }
       })

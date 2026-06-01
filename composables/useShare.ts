@@ -1,7 +1,10 @@
 import { ref, computed, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useTabGroups } from './useTabGroups'
 import { useTabs } from './useTabs'
 import { useCategories } from './useCategories'
+
+let t: ReturnType<typeof useI18n>['t'] | null = null
 
 const API_BASE = 'https://hubtab.hubgpt.cc/api/share'
 
@@ -13,6 +16,7 @@ const loading = ref(false)
 const cachedUrl = ref('')
 const passcode = ref('')
 const usePasscode = ref(false)
+const passcodeError = ref('')
 
 const cacheKey = computed(() => shareGroupId.value ?? 'all')
 
@@ -98,6 +102,17 @@ function buildPayload() {
 }
 
 async function createLink() {
+  if (usePasscode.value) {
+    if (!passcode.value) {
+      passcodeError.value = t?.('passcode.empty') ?? 'Enter 4-digit passcode'
+      return
+    }
+    if (!/^\d{4}$/.test(passcode.value)) {
+      passcodeError.value = t?.('passcode.invalid') ?? 'Passcode must be 4 digits'
+      return
+    }
+  }
+
   const payload = buildPayload()
   if (!payload) return
 
@@ -128,6 +143,7 @@ async function copyLink() {
 
 function open(groupId: string | null) {
   shareGroupId.value = groupId
+  passcodeError.value = ''
   loadCache()
   isOpen.value = true
 }
@@ -142,7 +158,14 @@ watch(isOpen, (val) => {
   }
 })
 
+watch([passcode, usePasscode], () => {
+  passcodeError.value = ''
+})
+
 export function useShare() {
+  if (!t) {
+    t = useI18n().t
+  }
   return {
     isOpen,
     shareGroupId,
@@ -150,6 +173,7 @@ export function useShare() {
     cachedUrl,
     passcode,
     usePasscode,
+    passcodeError,
     open,
     close,
     createLink,

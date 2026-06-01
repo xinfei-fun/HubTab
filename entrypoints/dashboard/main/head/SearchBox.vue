@@ -48,7 +48,7 @@
               <ComboboxItemIndicator class="indicator">
                 <Check :size="14" />
               </ComboboxItemIndicator>
-              <SmartImage :src="tab.favicon" :width="16" :height="16" />
+              <SmartImage :src="tab.favicon" :domain="tab.domain" :width="16" :height="16" />
               <span class="tabTitle">{{ tab.title }}</span>
               <span class="tabUrl">{{ tab.url }}</span>
             </ComboboxItem>

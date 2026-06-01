@@ -6,14 +6,19 @@ defineOptions({ name: 'SmartImage' })
 
 const props = withDefaults(defineProps<{
   src: string
+  domain?: string
   alt?: string
   width?: number
   height?: number
 }>(), {
   alt: '',
+  domain: '',
 })
 
 type ImageStatus = 'loading' | 'loaded' | 'error'
+
+const currentSrc = ref(props.src)
+const triedFallback = ref(false)
 const status = ref<ImageStatus>(props.src ? 'loading' : 'error')
 
 function onLoad() {
@@ -21,10 +26,18 @@ function onLoad() {
 }
 
 function onError() {
-  status.value = 'error'
+  if (props.domain && !triedFallback.value) {
+    triedFallback.value = true
+    currentSrc.value = `https://www.google.com/s2/favicons?domain=${props.domain}&sz=32`
+    status.value = 'loading'
+  } else {
+    status.value = 'error'
+  }
 }
 
 watch(() => props.src, (newSrc) => {
+  currentSrc.value = newSrc
+  triedFallback.value = false
   status.value = newSrc ? 'loading' : 'error'
 })
 
@@ -40,7 +53,7 @@ const errorIconSize = computed(() => props.width ?? props.height ?? 16)
   <span class="smart-image" :style="containerStyle">
     <img
       v-show="status === 'loaded'"
-      :src="src"
+      :src="currentSrc"
       :alt="alt"
       :width="width"
       :height="height"

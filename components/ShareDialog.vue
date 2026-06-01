@@ -22,33 +22,36 @@
                 class="urlInput"
                 type="text"
                 v-model="cachedUrl"
-                placeholder="点击重新生成获取链接"
+                :placeholder="t('share.urlPlaceholder')"
               />
               <div class="comboxActions">
-                <button class="iconBtn" :class="{ copied: copyDone }" title="复制链接" @click="onCopy">
+                <button class="iconBtn" :class="{ copied: copyDone }" :title="t('share.copyLink')" @click="onCopy">
                   <Check v-if="copyDone" :size="16" class="copyCheck" />
                   <Clipboard v-else :size="16" />
                 </button>
-                <button class="iconBtn" title="重新生成" @click="onRegenerate">
+                <button class="iconBtn" :title="t('share.regenerate')" @click="onRegenerate">
                   <RefreshCw :size="16" :class="{ spinning: loading }" />
                 </button>
               </div>
             </div>
 
-            <div class="combox">
-              <input id="passcode" class="passInput" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]*"
-                autocomplete="off" v-model="passcode" placeholder="输入四位数字启用访问密码" />
-              <SwitchRoot v-model:checked="usePasscode" class="switch">
-                <SwitchThumb class="switchThumb" />
-              </SwitchRoot>
+            <div class="passcodeSection">
+              <div class="combox" :class="{ passcodeComboxError: passcodeError }">
+                <input id="passcode" class="passInput" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]*"
+                  autocomplete="off" v-model="passcode" :placeholder="t('share.passcodePlaceholder')" />
+                <SwitchRoot v-model="usePasscode" class="switch">
+                  <SwitchThumb class="switchThumb" />
+                </SwitchRoot>
+              </div>
+              <span class="passError" :class="{ visible: passcodeError }">{{ passcodeError || '&nbsp;' }}</span>
             </div>
           </div>
 
 
 
           <div class="footer">
-            <span class="expire">链接 30 天后自动失效</span>
-            <button class="copyBtn" @click="onCopy">复制链接</button>
+            <span class="expire">{{ t('share.linkExpire') }}</span>
+            <button class="copyBtn" @click="onCopy">{{ t('share.copyLink') }}</button>
           </div>
         </div>
       </DialogContent>
@@ -58,6 +61,7 @@
 
 <script setup lang="ts">
   import { computed, ref, watch } from 'vue';
+  import { useI18n } from 'vue-i18n';
   import { Check, Clipboard, RefreshCw, X } from '@lucide/vue';
   import {
     DialogClose,
@@ -72,9 +76,12 @@
   import { useTabGroups } from '@/composables/useTabGroups';
   import { useTabs } from '@/composables/useTabs';
   import { useCategories } from '@/composables/useCategories';
+  import { getCategoryDisplayName } from '@/composables/useI18n';
   import { useShare } from '@/composables/useShare';
 
   defineOptions({ name: 'ShareDialog' });
+
+  const { t } = useI18n();
 
   const {
     isOpen,
@@ -83,6 +90,7 @@
     cachedUrl,
     passcode,
     usePasscode,
+    passcodeError,
     createLink,
     copyLink,
   } = useShare();
@@ -96,7 +104,7 @@
 
   const isAllMode = computed(() => shareGroupId.value === null);
 
-  const titleText = computed(() => (isAllMode.value ? '分享全部链接' : '分享标签组'));
+  const titleText = computed(() => (isAllMode.value ? t('share.allGroups') : t('share.singleGroup')));
 
   const metadataText = computed(() => {
     if (isAllMode.value) {
@@ -105,7 +113,7 @@
       for (const g of allGroups.value) {
         totalTabs += getTabsByGroup(g.id).length;
       }
-      return `${groupCount} 个标签组 · ${totalTabs} 个标签页`;
+      return `${t('share.groupCount', { count: groupCount })} · ${t('share.tabCount', { count: totalTabs })}`
     }
     const group = allGroups.value.find(g => g.id === shareGroupId.value);
     if (!group) return '';
@@ -114,7 +122,8 @@
     const d = new Date(group.createdAt);
     const date = d.toISOString().slice(0, 10);
     const time = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-    return `${date} ${time} · ${cat?.name || ''} · ${tabs.length} 个标签页`;
+    const catName = cat ? getCategoryDisplayName(cat.id, cat.name) : '';
+    return `${date} ${time} · ${catName} · ${t('share.tabCount', { count: tabs.length })}`;
   });
 
   async function onCopy() {
@@ -304,6 +313,35 @@
 
     &::placeholder {
       color: #a0a8b8;
+    }
+  }
+
+  .passcodeComboxError {
+    border-color: #ef4444;
+  }
+
+  .passcodeSection {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .passError {
+    padding-left: 4px;
+    font-size: 12px;
+    line-height: 18px;
+    color: #ef4444;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    margin-top: 0;
+    transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                margin-top 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    &.visible {
+      max-height: 20px;
+      opacity: 1;
+      margin-top: 4px;
     }
   }
 

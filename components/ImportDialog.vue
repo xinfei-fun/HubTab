@@ -17,7 +17,7 @@
             <div class="panelHead">
               <span class="step">1</span>
               <div>
-                <h3>粘贴数据</h3>
+                <h3>{{ t('import.pasteData') }}</h3>
                 <p>{{ inputHint }}</p>
               </div>
             </div>
@@ -30,17 +30,17 @@
             <div class="panelHead">
               <span class="step">2</span>
               <div>
-                <h3>导入目标</h3>
+                <h3>{{ t('import.target') }}</h3>
                 <p>{{ targetHint }}</p>
               </div>
             </div>
 
             <div v-if="isAppendMode" class="targetBox">
-              <span class="targetLabel">当前标签组</span>
+              <span class="targetLabel">{{ t('import.currentGroup') }}</span>
               <strong>{{ currentGroupLabel }}</strong>
             </div>
             <label v-else class="selectField">
-              <span>选择分类</span>
+              <span>{{ t('import.selectCategory') }}</span>
               <div class="selectWrap">
                 <select v-model="targetCategoryId" class="catSelect">
                   <option v-for="cat in categories" :key="cat.id" :value="cat.id">
@@ -59,14 +59,14 @@
             <div class="panelHead compact">
               <span class="step">3</span>
               <div>
-                <h3>校验与结果</h3>
+                <h3>{{ t('import.validateResult') }}</h3>
                 <p>{{ consoleHint }}</p>
               </div>
             </div>
             <button class="btn btnGhost" :disabled="!canResolveTitles || isResolvingTitles || phase === 'importing'"
               @click="onResolveTitles">
               <Wand2 :size="14" />
-              {{ isResolvingTitles ? '补全中' : '自动补全标题' }}
+              {{ isResolvingTitles ? t('import.resolving') : t('import.resolveTitles') }}
             </button>
           </div>
 
@@ -91,7 +91,7 @@
               <AlertCircle :size="16" class="icon"/>
               <div class="messageStack">
                 <span v-for="err in parseErrors" :key="err.line">
-                  第 {{ err.line }} 行：{{ err.reason }}
+                  Line {{ err.line }}: {{ err.reason }}
                 </span>
               </div>
             </template>
@@ -104,13 +104,13 @@
             </template>
             <template v-else>
               <ClipboardList :size="16" class="icon"/>
-              <span>等待粘贴标签数据</span>
+              <span>{{ t('import.waitPaste') }}</span>
             </template>
           </div>
         </section>
 
         <div class="actions">
-          <button class="btn btnCancel" @click="onClose">取消</button>
+          <button class="btn btnCancel" @click="onClose">{{ t('import.cancel') }}</button>
           <!--
             按钮三态：
               导入中   → spinner + "导入中" + 禁用
@@ -125,8 +125,8 @@
           >
             <LoaderCircle v-if="phase === 'importing'" :size="14" class="spin" />
             <CheckCircle2 v-else-if="buttonSuccess" :size="14" />
-            <template v-if="phase === 'importing'">导入中</template>
-            <template v-else-if="buttonSuccess">导入成功</template>
+            <template v-if="phase === 'importing'">{{ t('import.importing') }}</template>
+            <template v-else-if="buttonSuccess">{{ t('import.importSuccess') }}</template>
             <template v-else>{{ primaryText }}</template>
           </button>
         </div>
@@ -137,6 +137,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import {
   DialogContent,
   DialogDescription,
@@ -168,6 +169,7 @@ defineOptions({ name: 'ImportDialog' });
 // ============================================================
 type Phase = 'idle' | 'importing' | 'success' | 'error';
 
+const { t } = useI18n();
 const { list: categories } = useCategories();
 const { allGroups } = useTabGroups();
 const {
@@ -230,40 +232,40 @@ const currentCategory = computed(() =>
 const currentCategoryName = computed(() =>
   currentCategory.value
     ? getCategoryDisplayName(currentCategory.value.id, currentCategory.value.name)
-    : '未知分类'
+    : t('import.unknownCategory')
 );
 
 const currentGroupLabel = computed(() =>
-  `${currentCategoryName.value} · ${currentGroup.value ? '当前组' : '未找到目标组'}`
+  `${currentCategoryName.value} · ${currentGroup.value ? t('import.currentGroupLabel') : t('import.noGroupFound')}`
 );
 
 // ============================================================
 // UI 文案 computed
 // ============================================================
-const titleText = computed(() => isAppendMode.value ? '导入到当前标签组' : '导入标签组');
-const modeBadgeText = computed(() => isAppendMode.value ? '追加模式' : '新建分组');
+const titleText = computed(() => isAppendMode.value ? t('import.importToGroup') : t('import.createGroups'));
+const modeBadgeText = computed(() => isAppendMode.value ? t('import.appendMode') : t('import.createMode'));
 const descriptionText = computed(() =>
   isAppendMode.value
-    ? '当前入口会把标签追加到这个标签组，空行会被忽略。'
-    : '当前入口会新建标签组，空行会拆分为多个分组。'
+    ? t('import.appendDesc')
+    : t('import.createDesc')
 );
 const inputHint = computed(() =>
   isAppendMode.value
-    ? '每行一个链接，标题可省略。# 开头的行为注释。'
-    : '每行一个链接，空行用于分组。# 开头的行为注释。'
+    ? t('import.inputHint')
+    : t('import.createInputHint')
 );
 const targetHint = computed(() =>
-  isAppendMode.value ? '目标由入口决定，避免导错位置。' : '所有分组都会进入这个分类。'
+  isAppendMode.value ? t('import.appendTargetHint') : t('import.createTargetHint')
 );
 const consoleHint = computed(() =>
-  isAppendMode.value ? '全部校验通过后才会追加。' : '全部校验通过后才会创建。'
+  isAppendMode.value ? t('import.appendValidateHint') : t('import.createValidateHint')
 );
 const placeholderText = computed(() =>
   isAppendMode.value
     ? 'https://google.com | Google\nhttps://github.com\nhttps://example.com'
-    : '# 工作 · 2026-05-31\nhttps://google.com | Google\nhttps://github.com\n\n# 个人\nhttps://example.com | Example'
+    : '# Work · 2026-05-31\nhttps://google.com | Google\nhttps://github.com\n\n# Personal\nhttps://example.com | Example'
 );
-const primaryText = computed(() => isAppendMode.value ? '追加到当前组' : '确认导入');
+const primaryText = computed(() => isAppendMode.value ? t('import.appendToGroup') : t('import.confirmImport'));
 
 // ============================================================
 // 解析结果 computed（实时解析用户输入）
@@ -295,18 +297,18 @@ const canResolveTitles = computed(() =>
 );
 
 const previewText = computed(() => {
-  if (isAppendMode.value) return `将追加 ${totalTabs.value} 个标签到当前组`;
-  return `将创建 ${parseGroups.value.length} 个标签组，共 ${totalTabs.value} 个标签`;
+  if (isAppendMode.value) return t('import.previewAppend', { count: totalTabs.value });
+  return t('import.previewCreate', { groups: parseGroups.value.length, tabs: totalTabs.value });
 });
 
 const successText = computed(() => {
-  if (isAppendMode.value) return `已追加 ${resultTabs.value} 个标签到当前组`;
-  return `已创建 ${resultGroups.value} 个标签组，共 ${resultTabs.value} 个标签`;
+  if (isAppendMode.value) return t('import.successAppend', { count: resultTabs.value });
+  return t('import.successCreate', { groups: resultGroups.value, tabs: resultTabs.value });
 });
 
 const visibleNotes = computed(() => {
   const notes = [
-    ...parseWarnings.value.map(w => `第 ${w.line} 行：${w.reason}`),
+    ...parseWarnings.value.map(w => `Line ${w.line}: ${w.reason}`),
     ...titleNotes.value,
   ];
   return notes.slice(0, 4);
@@ -390,9 +392,9 @@ async function onResolveTitles() {
       const result = await resolveImportTitle(tab.url);
       if (result.ok) {
         lines[tab.line - 1] = `${tab.url} | ${result.title}`;
-        notes.push(`第 ${tab.line} 行：已补全标题`);
+        notes.push(`Line ${tab.line}: ${t('import.titleResolved')}`);
       } else {
-        notes.push(`第 ${tab.line} 行：${result.reason ?? '无法获取标题'}，继续使用域名`);
+        notes.push(`Line ${tab.line}: ${result.reason ?? t('import.titleFailed')}${t('import.titleResolveFailed')}`);
       }
     }
   }
@@ -437,7 +439,7 @@ async function onImport() {
       consolePulse.value = false;
     }, 1500);
   } catch (e) {
-    errorMessage.value = isAppendMode.value ? '追加到当前组失败，请重试' : '写入数据库失败，请重试';
+    errorMessage.value = isAppendMode.value ? t('import.appendFailed') : t('import.writeFailed');
     phase.value = 'error';
     console.error('Import failed:', e);
   }

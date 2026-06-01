@@ -27,15 +27,15 @@
                         <DropdownMenuContent class="tabsCard_menu" side="bottom" align="end" :side-offset="4">
             <DropdownMenuItem class="tabsCard_menuItem" @click="onExportGroup">
                 <Download :size="14" />
-                <span>导出标签</span>
+                <span>{{ t('menu.exportGroup') }}</span>
               </DropdownMenuItem>
               <DropdownMenuItem class="tabsCard_menuItem" @click="onImportGroup">
                 <Upload :size="14" />
-                <span>导入标签</span>
+                <span>{{ t('menu.importToGroup') }}</span>
               </DropdownMenuItem>
               <DropdownMenuItem class="tabsCard_menuItem" @click="onShare">
                                 <Share2 :size="14" />
-                                <span>生成分享链接</span>
+                                <span>{{ t('menu.shareGroup') }}</span>
                             </DropdownMenuItem>
                             <DropdownMenuSeparator class="tabsCard_separator" />
                             <DropdownMenuItem class="tabsCard_menuItem tabsCard_danger" @click="onDelete">
@@ -51,7 +51,7 @@
         <CollapsibleContent class="card-content">
             <div v-if="tabs.length === 0" class="emptyTabs">{{ t('tabsCard.emptyTabs') }}</div>
             <div v-for="tab in tabs" :key="tab.id" class="tabItem" @click="onSelectGroup(tab.id)">
-                <SmartImage :src="tab.favicon" :width="18" :height="18" />
+                <SmartImage :src="tab.favicon" :domain="tab.domain" :width="18" :height="18" />
                 <a class="tabTitle" :href="tab.url" :title="tab.url" target="_blank" @click.stop>{{ tab.title }}</a>
                 <span class="tabUrl">{{ tab.domain }}</span>
                 <div class="tabActions" @click.stop>

@@ -89,7 +89,7 @@
                         :class="{ active: activeTabId === tab.id }"
                         @click="activeTabId = tab.id"
                     >
-                        <SmartImage :src="tab.favicon" :width="14" :height="14" class="tab-icon" />
+                        <SmartImage :src="tab.favicon" :domain="tab.domain" :width="14" :height="14" class="tab-icon" />
                         <span class="tab-title" :title="tab.title">{{ tab.title }}</span>
                         <span class="tab-domain">{{ tab.domain }}</span>
                         <a :href="tab.url" target="_blank" rel="noopener noreferrer" class="external-link" @click.stop>
