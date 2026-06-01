@@ -11,6 +11,7 @@ const importDialogCategoryId = ref<string | null>(null)
 const importDialogGroupId = ref<string | null>(null)
 const importDialogMode = ref<ImportMode>('create-groups')
 const WORKER_URL = 'https://worker.hubtab.hubgpt.cc'
+const PLACEHOLDER = "data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%3E%3Crect%20fill=%27%23e2e8f0%27%20width=%2716%27%20height=%2716%27%20rx=%272%27/%3E%3C/svg%3E"
 
 export type ImportMode = 'create-groups' | 'append-to-group'
 
@@ -32,6 +33,7 @@ interface ExportTab {
   title: string
   url: string
   favicon: string
+  domain: string
 }
 
 interface ExportGroup {
@@ -83,10 +85,13 @@ function buildExportHtml(
   exportTime: string
 ): string {
   function renderTabRow(tab: ExportTab): string {
-    const faviconHtml = tab.favicon
-      ? `<img class="favicon" src="${escapeHtml(tab.favicon)}" width="16" height="16" onerror="this.style.display='none'" />`
-      : '<span class="favicon fallback"></span>'
-    return `<a class="link-row" href="${escapeHtml(tab.url)}" target="_blank" rel="noopener">${faviconHtml}<span class="link-main"><span class="link-title">${escapeHtml(tab.title)}</span><span class="link-url">${escapeHtml(tab.url)}</span></span></a>`
+    const domain = escapeHtml(tab.domain || '')
+    const gs2 = `https://www.google.com/s2/favicons?domain=${domain}&sz=32`
+    const src = tab.favicon ? escapeHtml(tab.favicon) : gs2
+    const onerror = tab.favicon
+      ? ` onerror="if(!this.t){this.t=1;this.src='${gs2}'}else{this.src='${PLACEHOLDER}'}"`
+      : ` onerror="this.src='${PLACEHOLDER}'"`
+    return `<a class="link-row" href="${escapeHtml(tab.url)}" target="_blank" rel="noopener"><img class="favicon" src="${src}" width="16" height="16"${onerror} /><span class="link-main"><span class="link-title">${escapeHtml(tab.title)}</span><span class="link-url">${escapeHtml(tab.url)}</span></span></a>`
   }
 
   let linkHtml = ''
@@ -142,7 +147,6 @@ function buildExportHtml(
 	  .link-row:last-child{border-bottom:0}
 	  .link-row:hover{background:#f8fbff}
 	  .favicon{flex:none;width:16px;height:16px;border-radius:3px}
-	  .favicon.fallback{background:#e2e8f0}
 	  .link-main{min-width:0;display:flex;flex-direction:column;gap:1px}
 	  .link-title{font-size:13px;font-weight:600;color:#1372FD;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 	  .link-url{font-size:12px;color:#a0a8b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -348,7 +352,7 @@ export function useExportImport() {
 
     for (const g of allGroups.value) {
       const catName = catMap.get(g.categoryId) || g.categoryId
-      const tabs = getTabsByGroup(g.id).map(t => ({ title: t.title, url: t.url, favicon: t.favicon }))
+      const tabs = getTabsByGroup(g.id).map(t => ({ title: t.title, url: t.url, favicon: t.favicon, domain: t.domain }))
       if (tabs.length === 0) continue
 
       if (!catGroups.has(catName)) catGroups.set(catName, [])

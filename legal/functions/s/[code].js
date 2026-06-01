@@ -1,3 +1,5 @@
+const PLACEHOLDER = "data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%3E%3Crect%20fill=%27%23e2e8f0%27%20width=%2716%27%20height=%2716%27%20rx=%272%27/%3E%3C/svg%3E"
+
 function escapeHtml(str) {
   return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
@@ -44,7 +46,7 @@ button:hover{background:#0d5edb}
 function renderGroupPreview(data) {
   const tabs = data.tabs.map(t => `
     <a class="tab-row" href="${escapeHtml(t.url)}" target="_blank" rel="noopener">
-      <img class="favicon" src="${escapeHtml(t.favicon)}" width="16" height="16" alt="" onerror="this.style.display='none'">
+      <img class="favicon" src="${escapeHtml(t.favicon)}" width="16" height="16" alt="" onerror="if(!this.t){this.t=1;this.src='https://www.google.com/s2/favicons?domain=${escapeHtml(t.domain)}&sz=32'}else{this.src='${PLACEHOLDER}'}">
       <span class="tab-title">${escapeHtml(t.title)}</span>
       <span class="tab-domain">${escapeHtml(t.domain)}</span>
     </a>`).join('')
@@ -96,7 +98,7 @@ function renderAllPreview(data) {
           <h4 class="group-title">${escapeHtml(g.title)}</h4>
           ${g.tabs.map(t => `
             <a class="tab-row" href="${escapeHtml(t.url)}" target="_blank" rel="noopener">
-              <img class="favicon" src="${escapeHtml(t.favicon)}" width="16" height="16" alt="" onerror="this.style.display='none'">
+              <img class="favicon" src="${escapeHtml(t.favicon)}" width="16" height="16" alt="" onerror="if(!this.t){this.t=1;this.src='https://www.google.com/s2/favicons?domain=${escapeHtml(t.domain)}&sz=32'}else{this.src='${PLACEHOLDER}'}">
               <span class="tab-title">${escapeHtml(t.title)}</span>
               <span class="tab-domain">${escapeHtml(t.domain)}</span>
             </a>`).join('')}
