@@ -38,7 +38,7 @@
             <div class="combox">
               <input id="passcode" class="passInput" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]*"
                 autocomplete="off" v-model="passcode" placeholder="输入四位数字启用访问密码" />
-              <SwitchRoot v-model:checked="usePasscode" class="switch">
+              <SwitchRoot v-model="usePasscode" class="switch">
                 <SwitchThumb class="switchThumb" />
               </SwitchRoot>
             </div>
