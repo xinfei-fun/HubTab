@@ -39,15 +39,12 @@
       </ComboboxAnchor>
 
       <ComboboxPortal>
-        <ComboboxContent class="comboboxContent" side="bottom" :side-offset="2" position="popper"
+        <ComboboxContent class="comboboxContent" side="bottom" :side-offset="2" position="popper" align="end"
           position-strategy="fixed">
           <ComboboxEmpty class="empty">{{ t('search.noResults') }}</ComboboxEmpty>
           <ComboboxGroup>
             <ComboboxLabel class="comboboxLabel">{{ t('search.tabs') }}</ComboboxLabel>
             <ComboboxItem v-for="tab in filteredTabs" :key="tab.id" :value="tab" class="comboboxItem">
-              <ComboboxItemIndicator class="indicator">
-                <Check :size="14" />
-              </ComboboxItemIndicator>
               <SmartImage :src="tab.favicon" :domain="tab.domain" :width="16" :height="16" />
               <span class="tabTitle">{{ tab.title }}</span>
               <span class="tabUrl">{{ tab.url }}</span>
@@ -60,7 +57,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { onKeyStroke } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import {
@@ -144,6 +141,7 @@ const filteredTabs = computed(() => {
     title: tab.title,
     url: tab.url,
     favicon: tab.favicon,
+    domain: tab.domain,
   }));
 });
 
@@ -158,6 +156,13 @@ onKeyStroke('k', (e) => {
   e.preventDefault();
   inputRef.value?.$el?.focus?.();
 });
+
+watch(selectedTab, (tab) => {
+  if (!tab) return
+  window.open(tab.url, '_blank')
+  searchQuery.value = ''
+  selectedTab.value = null
+})
 </script>
 
 <style lang="scss" scoped>
@@ -317,10 +322,11 @@ onKeyStroke('k', (e) => {
   }
 
   .comboboxContent {
-    width: var(--reka-popper-anchor-width);
+    width: min(430px, 100vw - 32px);
     min-width: 320px;
     max-height: 320px;
     overflow-y: auto;
+    overflow-x: hidden;
     background: #fff;
     border: 1px solid #E2E8F0;
     border-radius: 10px;
@@ -360,7 +366,11 @@ onKeyStroke('k', (e) => {
     }
 
     .tabTitle {
-      flex: none;
+      flex: 0 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
       color: #1A202C;
       font-weight: 500;
     }

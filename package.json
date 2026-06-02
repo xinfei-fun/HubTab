@@ -14,16 +14,6 @@
     "compile": "vue-tsc --noEmit",
     "postinstall": "wxt prepare"
   },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "@parcel/watcher",
-      "esbuild",
-      "sharp",
-      "spawn-sync",
-      "vue-demi",
-      "workerd"
-    ]
-  },
   "dependencies": {
     "@csstools/normalize.css": "^12.1.1",
     "@lucide/vue": "^1.16.0",
