@@ -95,10 +95,32 @@ pnpm dev
 
 ### 文件命名建议
 
-| 用途 | 尺寸 | 建议文件名 | 必填 |
-|------|------|-----------|------|
-| 小图块 | 440×280 | `tile-small.png` | ✅ 是 |
-| 大图块 | 920×680 | `tile-large.png` | ✅ 是 |
+| 用途     | 尺寸     | 建议文件名         | 必填 |
+| -------- | -------- | ------------------ | ---- |
+| 小图块   | 440×280  | `tile-small.png`   | ✅ 是 |
+| 大图块   | 920×680  | `tile-large.png`   | ✅ 是 |
 | 精选图块 | 1400×560 | `tile-marquee.png` | ⏸️ 否 |
 
 Chrome 开发者控制台上传位置：`商店信息` → `图块图片` 部分。
+
+## 单一用途说明
+  中文：
+
+  ▎ HubTab 是一款标签页管理工具，帮助用户一键收纳当前窗口的所有标签页，按分类整理，支持全文搜索、导出和生成分享链接。扩展不包含广告、推广或与标签管理无关的任何功能。
+
+  英文：
+
+  ▎ HubTab is a tab management tool that lets you save all open tabs in one click, organize them by categories, search across all saved tabs, export them as HTML, and generate shareable links. It contains no 
+  ▎ ads, promotions, or features unrelated to tab management.
+
+
+## 请求权限说明
+中文：
+
+  ▎ 本扩展仅使用 tabs 权限，用于三个核心功能：(1) 读取当前窗口标签页的标题和网址以便收纳；(2) 收纳完成后关闭已保存的标签页；(3) 打开 HubTab 管理面板。扩展不读取任何其他浏览器数据，不访问用户浏览历史、书签或 
+  ▎ cookies。
+
+  英文：
+
+  ▎ This extension uses the tabs permission solely for three core functions: (1) reading tab titles and URLs to collect them into a group; (2) closing tabs after they have been saved; (3) opening the HubTab 
+  ▎ dashboard. The extension does not access browsing history, bookmarks, or cookies.

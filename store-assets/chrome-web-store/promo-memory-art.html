@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HubTab Memory Promo Art</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      --ink: #f8fbff;
+      --muted: #c7d4e5;
+      --blue: #1372fd;
+      --cyan: #41d7ff;
+      --green: #31d28f;
+      --orange: #ffb24a;
+      --red: #ff5e6c;
+      --violet: #8c77d6;
+      --deep: #07101f;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--deep);
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+    }
+
+    .artboard {
+      position: relative;
+      overflow: hidden;
+      color: var(--ink);
+      isolation: isolate;
+      background:
+        radial-gradient(circle at 20% 18%, rgba(255, 94, 108, 0.62), transparent 26%),
+        radial-gradient(circle at 72% 34%, rgba(49, 210, 143, 0.58), transparent 32%),
+        linear-gradient(132deg, #101626 0%, #07101f 45%, #0a2f32 100%);
+    }
+
+    .artboard::before,
+    .artboard::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transform: rotate(-18deg);
+    }
+
+    .artboard::before {
+      width: 48%;
+      height: 62%;
+      left: -18%;
+      bottom: -28%;
+      background: linear-gradient(135deg, rgba(255, 94, 108, 0.28), rgba(255, 178, 74, 0.08));
+    }
+
+    .artboard::after {
+      width: 52%;
+      height: 70%;
+      right: -18%;
+      top: -30%;
+      background: linear-gradient(135deg, rgba(49, 210, 143, 0.42), rgba(65, 215, 255, 0.08));
+    }
+
+    .tile {
+      width: 440px;
+      height: 280px;
+      padding: 26px;
+    }
+
+    .marquee {
+      width: 1400px;
+      height: 560px;
+      padding: 58px 76px;
+    }
+
+    .brand {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      flex: 0 0 auto;
+      filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.3));
+    }
+
+    .tile .brand-logo {
+      width: 44px;
+      height: 44px;
+    }
+
+    .marquee .brand-logo {
+      width: 84px;
+      height: 84px;
+    }
+
+    .name {
+      margin: 0;
+      font-weight: 780;
+      line-height: 0.95;
+      letter-spacing: 0;
+    }
+
+    .tile .name {
+      font-size: 29px;
+    }
+
+    .marquee .name {
+      font-size: 68px;
+    }
+
+    .headline {
+      position: relative;
+      z-index: 5;
+      margin: 20px 0 0;
+      font-weight: 830;
+      line-height: 1.02;
+      letter-spacing: 0;
+      text-wrap: balance;
+    }
+
+    .tile .headline {
+      width: 178px;
+      font-size: 32px;
+    }
+
+    .marquee .headline {
+      width: 520px;
+      margin-top: 32px;
+      font-size: 74px;
+    }
+
+    .tagline {
+      position: relative;
+      z-index: 5;
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-weight: 680;
+      line-height: 1.28;
+      letter-spacing: 0;
+    }
+
+    .tile .tagline {
+      width: 168px;
+      font-size: 13px;
+    }
+
+    .marquee .tagline {
+      width: 460px;
+      margin-top: 18px;
+      font-size: 27px;
+    }
+
+    .pressure-browser {
+      position: absolute;
+      z-index: 2;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.58);
+      color: #162034;
+      box-shadow: 0 30px 82px rgba(0, 0, 0, 0.36);
+    }
+
+    .tile .pressure-browser {
+      right: 24px;
+      top: 38px;
+      width: 194px;
+      height: 112px;
+      border-radius: 16px;
+      transform: rotate(4deg);
+    }
+
+    .marquee .pressure-browser {
+      left: 580px;
+      top: 68px;
+      width: 470px;
+      height: 186px;
+      border-radius: 28px;
+      transform: rotate(3deg);
+    }
+
+    .tab-strip {
+      display: flex;
+      gap: 3px;
+      align-items: end;
+      height: 38%;
+      padding: 8px 9px 0;
+      background: linear-gradient(90deg, #ffe5e8, #fff8ef);
+      border-bottom: 1px solid #f2d4d8;
+    }
+
+    .marquee .tab-strip {
+      gap: 7px;
+      padding: 16px 22px 0;
+    }
+
+    .tab {
+      flex: 0 0 auto;
+      height: 23px;
+      border-radius: 7px 7px 0 0;
+      background: #fff;
+      border: 1px solid #f1cbd0;
+      border-bottom: 0;
+    }
+
+    .tile .tab { width: 27px; }
+    .tile .tab:nth-child(2n) { width: 22px; }
+    .tile .tab:nth-child(3n) { width: 34px; }
+
+    .marquee .tab {
+      width: 58px;
+      height: 42px;
+      border-radius: 12px 12px 0 0;
+    }
+
+    .marquee .tab:nth-child(2n) { width: 48px; }
+    .marquee .tab:nth-child(3n) { width: 72px; }
+
+    .stress-body {
+      padding: 12px;
+    }
+
+    .marquee .stress-body {
+      padding: 22px;
+    }
+
+    .stress-bar {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      border-radius: 999px;
+      background: #ffe5e8;
+      border: 1px solid #ffd0d6;
+    }
+
+    .tile .stress-bar {
+      height: 17px;
+    }
+
+    .marquee .stress-bar {
+      height: 30px;
+    }
+
+    .stress-bar::before {
+      content: "";
+      position: absolute;
+      inset: 0 12% 0 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--red), var(--orange));
+    }
+
+    .stress-lines {
+      display: grid;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .marquee .stress-lines {
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .stress-lines span {
+      display: block;
+      height: 7px;
+      border-radius: 999px;
+      background: #eadce2;
+    }
+
+    .marquee .stress-lines span {
+      height: 13px;
+    }
+
+    .stress-lines span:nth-child(1) { width: 82%; }
+    .stress-lines span:nth-child(2) { width: 58%; }
+
+    .meter {
+      position: absolute;
+      z-index: 4;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      background:
+        conic-gradient(from -120deg, var(--green) 0 68%, rgba(255, 255, 255, 0.14) 68% 100%);
+      box-shadow:
+        0 26px 70px rgba(49, 210, 143, 0.28),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    }
+
+    .tile .meter {
+      right: 76px;
+      top: 114px;
+      width: 98px;
+      height: 98px;
+    }
+
+    .marquee .meter {
+      right: 210px;
+      top: 124px;
+      width: 234px;
+      height: 234px;
+    }
+
+    .meter-inner {
+      display: grid;
+      place-items: center;
+      width: 72%;
+      height: 72%;
+      border-radius: inherit;
+      background: rgba(7, 16, 31, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      text-align: center;
+    }
+
+    .meter strong {
+      display: block;
+      color: var(--green);
+      font-weight: 860;
+      line-height: 0.96;
+      letter-spacing: 0;
+    }
+
+    .tile .meter strong {
+      font-size: 34px;
+    }
+
+    .marquee .meter strong {
+      font-size: 86px;
+    }
+
+    .meter span {
+      display: block;
+      margin-top: 2px;
+      color: rgba(255, 255, 255, 0.72);
+      font-weight: 760;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .tile .meter span {
+      font-size: 7px;
+    }
+
+    .marquee .meter span {
+      margin-top: 6px;
+      font-size: 15px;
+    }
+
+    .save-button {
+      position: absolute;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--green), var(--cyan));
+      color: #062033;
+      font-weight: 850;
+      box-shadow: 0 20px 54px rgba(49, 210, 143, 0.28);
+      letter-spacing: 0;
+    }
+
+    .tile .save-button {
+      right: 36px;
+      bottom: 28px;
+      width: 150px;
+      height: 40px;
+      font-size: 14px;
+    }
+
+    .marquee .save-button {
+      right: 190px;
+      bottom: 82px;
+      width: 324px;
+      height: 74px;
+      font-size: 28px;
+    }
+
+    .save-button i {
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.42);
+      font-style: normal;
+    }
+
+    .tile .save-button i {
+      width: 22px;
+      height: 22px;
+      font-size: 16px;
+    }
+
+    .marquee .save-button i {
+      width: 40px;
+      height: 40px;
+      font-size: 28px;
+    }
+
+    .saved-stack {
+      position: absolute;
+      z-index: 3;
+      display: grid;
+      gap: 8px;
+    }
+
+    .tile .saved-stack {
+      right: 22px;
+      bottom: 78px;
+    }
+
+    .marquee .saved-stack {
+      right: 76px;
+      bottom: 210px;
+      gap: 16px;
+    }
+
+    .saved-card {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(14px);
+    }
+
+    .tile .saved-card {
+      width: 130px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 12px;
+    }
+
+    .marquee .saved-card {
+      width: 280px;
+      height: 68px;
+      padding: 0 20px;
+      border-radius: 20px;
+    }
+
+    .saved-card:nth-child(2) {
+      transform: translateX(-28px);
+    }
+
+    .marquee .saved-card:nth-child(2) {
+      transform: translateX(-62px);
+    }
+
+    .saved-icon {
+      flex: 0 0 auto;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--blue), var(--green));
+    }
+
+    .saved-card:nth-child(2) .saved-icon {
+      background: linear-gradient(135deg, var(--violet), var(--orange));
+    }
+
+    .tile .saved-icon {
+      width: 17px;
+      height: 17px;
+    }
+
+    .marquee .saved-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+    }
+
+    .saved-lines {
+      display: grid;
+      gap: 5px;
+      width: 100%;
+    }
+
+    .saved-lines span {
+      display: block;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .saved-lines span:nth-child(2) {
+      width: 62%;
+      background: rgba(255, 255, 255, 0.32);
+    }
+
+    .marquee .saved-lines {
+      gap: 9px;
+    }
+
+    .marquee .saved-lines span {
+      height: 10px;
+    }
+
+    .before-label,
+    .after-label {
+      position: absolute;
+      z-index: 5;
+      border-radius: 999px;
+      font-weight: 850;
+      letter-spacing: 0;
+    }
+
+    .before-label {
+      background: rgba(255, 94, 108, 0.18);
+      color: #ffd7db;
+      border: 1px solid rgba(255, 94, 108, 0.34);
+    }
+
+    .after-label {
+      background: rgba(49, 210, 143, 0.16);
+      color: #c5ffe6;
+      border: 1px solid rgba(49, 210, 143, 0.34);
+    }
+
+    .tile .before-label,
+    .tile .after-label {
+      display: none;
+    }
+
+    .marquee .before-label {
+      left: 596px;
+      top: 268px;
+      padding: 10px 16px;
+      font-size: 18px;
+    }
+
+    .marquee .after-label {
+      right: 388px;
+      top: 374px;
+      padding: 10px 16px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <main class="artboard tile" id="artboard">
+    <section class="brand" aria-label="HubTab">
+      <img class="brand-logo" src="../../assets/logo.svg" alt="">
+      <h1 class="name">HubTab</h1>
+    </section>
+
+    <h2 class="headline" id="headline">Save tabs. Clear clutter.</h2>
+    <p class="tagline" id="tagline">Close the clutter without losing your place.</p>
+
+    <section class="pressure-browser" aria-hidden="true">
+      <div class="tab-strip">
+        <i class="tab"></i>
+        <i class="tab"></i>
+        <i class="tab"></i>
+        <i class="tab"></i>
+        <i class="tab"></i>
+        <i class="tab"></i>
+        <i class="tab"></i>
+        <i class="tab"></i>
+      </div>
+      <div class="stress-body">
+        <div class="stress-bar"></div>
+        <div class="stress-lines">
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+    </section>
+
+    <div class="meter" aria-hidden="true">
+      <div class="meter-inner">
+        <div>
+          <strong>✓</strong>
+          <span>Saved</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="saved-stack" aria-hidden="true">
+      <div class="saved-card">
+        <i class="saved-icon"></i>
+        <span class="saved-lines"><span></span><span></span></span>
+      </div>
+      <div class="saved-card">
+        <i class="saved-icon"></i>
+        <span class="saved-lines"><span></span><span></span></span>
+      </div>
+    </section>
+
+    <div class="save-button" aria-hidden="true"><i>↓</i>Save all tabs</div>
+    <div class="before-label">Too many tabs</div>
+    <div class="after-label">Saved for later</div>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get('mode') === 'marquee' ? 'marquee' : 'tile';
+    const artboard = document.getElementById('artboard');
+    const headline = document.getElementById('headline');
+    const tagline = document.getElementById('tagline');
+    artboard.className = `artboard ${mode}`;
+    headline.textContent = mode === 'marquee' ? 'Save tabs. Clear clutter.' : 'Save tabs. Clear clutter.';
+    tagline.textContent = mode === 'marquee'
+      ? 'Close the clutter without losing your place.'
+      : 'Close clutter. Keep every page.';
+  </script>
+</body>
+</html>
