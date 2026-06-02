@@ -107,7 +107,7 @@ const { t } = useI18n()
 const inputRef = ref<{ $el: HTMLElement } | null>(null);
 
 const selectedGroup = ref('all');
-const selectedTab = ref(null);
+const selectedTab = ref<{ url: string } | null>(null);
 const searchQuery = ref('');
 
 const iconMap: Record<string, typeof Layers> = {

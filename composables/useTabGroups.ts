@@ -119,6 +119,18 @@ async function addGroup(
   })
 }
 
+async function updateGroupCategory(groupId: string, categoryId: string) {
+  const group = await db.tabGroups.get(groupId)
+  if (!group || group.deletedAt) return
+  const now = Date.now()
+  await db.transaction('rw', [db.tabGroups, db.tabs], async () => {
+    await db.tabGroups.update(groupId, { categoryId, updatedAt: now })
+    for (const tabId of group.tabOrder) {
+      await db.tabs.update(tabId, { categoryId, updatedAt: now })
+    }
+  })
+}
+
 async function toggleFavorite(groupId: string) {
   const group = await db.tabGroups.get(groupId)
   if (!group || group.deletedAt) return
@@ -166,6 +178,7 @@ export function useTabGroups() {
     selectGroup,
     clearSelection,
     addGroup,
+    updateGroupCategory,
     toggleFavorite,
     removeGroup,
     removeTabFromGroup,

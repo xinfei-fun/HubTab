@@ -1,52 +1,52 @@
-# Chrome Web Store Screenshot Guide
+# Chrome 应用商店截图指南
 
-Chrome Web Store requires at least 1 screenshot (1280x800 or 640x400). Recommend 4-6 screenshots to showcase the product effectively.
+Chrome 应用商店要求至少 1 张截图（1280x800 或 640x400）。建议准备 4-6 张截图来充分展示产品功能。
 
-## Recommended Screenshots
+## 推荐截图
 
-### 1. Overview Dashboard
-**What to show:** The main dashboard with stats cards (total tabs, new this week), Top 5 Sites bar chart, Category Distribution donut chart, and 7-Day Trend chart.
-**How to capture:** After running `__seed__()` in dev console to populate demo data.
-**Key visual:** Charts and stats — shows this is more than a simple tab list.
+### 1. 总揽面板
+**展示内容：** 主面板的统计卡片（收纳总数、本周新增）、热门站点 Top 5 柱状图、分类分布环形图、近 7 天收纳趋势图。
+**如何截取：** 在控制台运行 `__seed__()` 填充演示数据后再截图。
+**视觉亮点：** 图表和统计数据——表明这不仅仅是个简单的标签列表。
 
-### 2. Tab List — All Groups View
-**What to show:** The main content area with multiple tab group cards, each showing favicons, group titles, tab counts, and timestamps.
-**How to capture:** Navigate to "All" category after seeding data.
-**Key visual:** Clean card-based layout with favicon rows.
+### 2. 标签列表 — 全部视图
+**展示内容：** 主内容区的多张标签组卡片，每张显示图标、组标题、标签数量和收纳时间。
+**如何截取：** 填充演示数据后，切换到「全部」分类。
+**视觉亮点：** 清晰的卡片式布局，带图标行展示。
 
-### 3. Detail Panel with Preview
-**What to show:** A selected tab group with the right detail panel open — showing the OG preview card (or screenshot fallback) of the currently selected tab.
-**How to capture:** Click any tab group card, then click a tab within it to trigger preview loading.
-**Key visual:** The two-panel layout (list + preview) demonstrates the browsing experience.
+### 3. 详情面板与预览
+**展示内容：** 已选中的标签组，右侧详情面板展开——显示当前选中标签的 OG 预览卡（或截图回退）。
+**如何截取：** 点击任意标签组卡片，再点击组内标签触发预览加载。
+**视觉亮点：** 双栏布局（列表 + 预览）展示了浏览体验。
 
-### 4. Full-Text Search
-**What to show:** The search box with dropdown results visible — showing favicons, titles, and URLs matching the query.
-**How to capture:** Press Ctrl+K / Cmd+K, type a search term, capture with the dropdown open.
-**Key visual:** Instant search with rich results.
+### 4. 全文搜索
+**展示内容：** 搜索框展开下拉结果——显示匹配的图标、标题和 URL。
+**如何截取：** 按 Ctrl+K / Cmd+K，输入搜索词，在下拉展开时截图。
+**视觉亮点：** 即时搜索，结果丰富。
 
-### 5. Share Dialog
-**What to show:** The share dialog with a generated link, passcode toggle enabled, and the "Link expires in 30 days" note visible.
-**How to capture:** Click Share in the header menu → "Generate Share Link".
-**Key visual:** Demonstrates the sharing capability and passcode security.
+### 5. 分享弹窗
+**展示内容：** 分享弹窗，包含已生成的链接、已启用的密码开关，以及"链接 30 天后自动失效"的提示。
+**如何截取：** 点击头部菜单的分享 →「生成分享链接」。
+**视觉亮点：** 展示分享能力和密码保护功能。
 
-### 6. Import Dialog
-**What to show:** The import dialog in "Create Groups" mode with pasted sample data, showing validation results (green check marks).
-**How to capture:** Click Import in the header menu, paste a few sample URLs, observe validation results.
-**Key visual:** Shows the data portability and smart parsing features.
+### 6. 导入弹窗
+**展示内容：** 「新建分组」模式下的导入弹窗，粘贴了示例数据，显示校验结果（绿色对勾）。
+**如何截取：** 点击头部菜单的导入，粘贴几行示例 URL，观察校验结果。
+**视觉亮点：** 数据可移植性和智能解析功能。
 
-## Screenshot Specs
+## 截图规格
 
-- **Resolution:** 1280x800 px (recommended) or 640x400 px (minimum)
-- **Format:** PNG or JPEG
-- **Chrome DevTools:** Use the Device Toolbar to capture at exact dimensions
-- **Seed data:** Run `__seed__()` in the browser console to populate the dashboard with demo content before capturing
-- **Language:** Take screenshots with the Chinese UI (default) — or take both Chinese and English versions if targeting both markets
+- **分辨率：** 1280x800 px（推荐）或 640x400 px（最低）
+- **格式：** PNG 或 JPEG
+- **Chrome DevTools：** 使用设备工具栏以精确尺寸捕获
+- **演示数据：** 截图前在浏览器控制台运行 `__seed__()` 填充演示内容
+- **语言：** 使用中文界面截图（默认）——如果同时面向中英文市场，也可准备双语版本
 
-## Quick Dev Setup for Screenshots
+## 截图用开发环境快速设置
 
 ```bash
 pnpm dev
-# Open chrome://extensions, load unpacked from .output/chrome-mv3-dev
-# Click the extension icon to trigger tab collection, OR open dashboard.html directly
-# In dashboard: F12 → console → __seed__() to populate demo data
+# 打开 chrome://extensions，加载 .output/chrome-mv3-dev 目录下的已解压扩展
+# 点击扩展图标触发标签收纳，或直接打开 dashboard.html
+# 在 dashboard 中：F12 → console → __seed__() 填充演示数据
 ```

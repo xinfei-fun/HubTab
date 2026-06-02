@@ -24,7 +24,7 @@
                         <Ellipsis :size="15" />
                     </DropdownMenuTrigger>
                     <DropdownMenuPortal>
-                        <DropdownMenuContent class="tabsCard_menu" side="bottom" align="end" :side-offset="4">
+                        <DropdownMenuContent class="tabsCard_menu" side="bottom" align="center" :side-offset="4">
             <DropdownMenuItem class="tabsCard_menuItem" @click="onExportGroup">
                 <Download :size="14" />
                 <span>{{ t('menu.exportGroup') }}</span>
@@ -37,6 +37,29 @@
                                 <Share2 :size="14" />
                                 <span>{{ t('menu.shareGroup') }}</span>
                             </DropdownMenuItem>
+                            <DropdownMenuSeparator class="tabsCard_separator" />
+
+                            <DropdownMenuSub>
+                              <DropdownMenuSubTrigger class="tabsCard_menuItem">
+                                <Folders :size="14" />
+                                <span>{{ t('tabsCard.moveToCategory') }}</span>
+                              </DropdownMenuSubTrigger>
+                              <DropdownMenuPortal>
+                                <DropdownMenuSubContent class="tabsCard_subMenu" side="right" align="start" :side-offset="6">
+                                  <DropdownMenuItem
+                                    v-for="cat in categories"
+                                    :key="cat.id"
+                                    class="tabsCard_menuItem"
+                                    @click="moveToCategory(cat.id)"
+                                  >
+                                    <component :is="CATEGORY_ICONS[cat.icon]" :size="14" />
+                                    <span>{{ getCategoryDisplayName(cat.id, cat.name) }}</span>
+                                    <Check v-if="cat.id === group.categoryId" :size="14" class="tabsCard_menuCheck" />
+                                  </DropdownMenuItem>
+                                </DropdownMenuSubContent>
+                              </DropdownMenuPortal>
+                            </DropdownMenuSub>
+
                             <DropdownMenuSeparator class="tabsCard_separator" />
                             <DropdownMenuItem class="tabsCard_menuItem tabsCard_danger" @click="onDelete">
                                 <Trash2 :size="14" />
@@ -81,8 +104,9 @@
 
 <script setup lang="ts">
     import { computed, ref } from 'vue';
-    import { ChevronRight, Download, Ellipsis, ExternalLink, Share2, Star, Trash2, Upload, X } from '@lucide/vue';
+    import { Check, ChevronRight, Download, Ellipsis, ExternalLink, FolderOpen, Folders, Share2, Star, Trash2, Upload, X } from '@lucide/vue';
     import { useI18n } from 'vue-i18n';
+import { getCategoryDisplayName } from '@/composables/useI18n';
     import SmartImage from '@/components/SmartImage.vue';
     import {
         AlertDialogAction,
@@ -101,6 +125,9 @@
         DropdownMenuPortal,
         DropdownMenuRoot,
         DropdownMenuSeparator,
+        DropdownMenuSub,
+        DropdownMenuSubContent,
+        DropdownMenuSubTrigger,
         DropdownMenuTrigger,
     } from 'reka-ui';
 import { useTabs } from '@/composables/useTabs';
@@ -117,7 +144,7 @@ import { useShare } from '@/composables/useShare';
 
 const { t } = useI18n()
 const { getTabsByGroup } = useTabs()
-const { toggleFavorite, removeGroup, removeTabFromGroup, selectGroup } = useTabGroups()
+const { updateGroupCategory, toggleFavorite, removeGroup, removeTabFromGroup, selectGroup } = useTabGroups()
 const { list: categories } = useCategories()
 const { exportGroup, openImportDialog } = useExportImport()
 const { open: openShareDialog } = useShare()
@@ -154,6 +181,9 @@ const categoryIcon = computed(() => {
     }
     function onShare() {
       openShareDialog(props.group.id)
+    }
+    function moveToCategory(categoryId: string) {
+      updateGroupCategory(props.group.id, categoryId)
     }
 function onSelectGroup(tabId?: string) {
   selectGroup(props.group.id, tabId)
@@ -437,6 +467,21 @@ function onSelectGroup(tabId?: string) {
         height: 1px;
         margin: 4px;
         background: #E2E8F0;
+    }
+
+    .tabsCard_subMenu {
+        min-width: 140px;
+        background: #fff;
+        border: 1px solid #E2E8F0;
+        border-radius: 10px;
+        padding: 4px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        z-index: 10001;
+    }
+
+    .tabsCard_menuCheck {
+        margin-left: auto;
+        color: #1372FD;
     }
 
     .tabsCard_alertOverlay {
