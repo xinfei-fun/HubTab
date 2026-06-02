@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HubTab Chrome Web Store Promo Art</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      --ink: #f8fbff;
+      --muted: #b8c5d8;
+      --blue: #1372fd;
+      --blue-soft: #68aeff;
+      --violet: #8c77d6;
+      --orange: #ffb24a;
+      --green: #31d28f;
+      --deep: #07101f;
+      --line: rgba(255, 255, 255, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--deep);
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+    }
+
+    .artboard {
+      position: relative;
+      overflow: hidden;
+      color: var(--ink);
+      isolation: isolate;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(19, 114, 253, 0.9), transparent 34%),
+        linear-gradient(130deg, #0b4cae 0%, #07101f 40%, #120d2c 100%);
+    }
+
+    .artboard::before,
+    .artboard::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      transform: rotate(-18deg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .artboard::before {
+      width: 52%;
+      height: 62%;
+      right: -14%;
+      top: -24%;
+      background: linear-gradient(135deg, rgba(49, 210, 143, 0.52), rgba(19, 114, 253, 0.05));
+    }
+
+    .artboard::after {
+      width: 42%;
+      height: 58%;
+      left: -18%;
+      bottom: -30%;
+      background: linear-gradient(135deg, rgba(255, 178, 74, 0.4), rgba(140, 119, 214, 0.18));
+    }
+
+    .tile {
+      width: 440px;
+      height: 280px;
+      padding: 24px 26px;
+    }
+
+    .marquee {
+      width: 1400px;
+      height: 560px;
+      padding: 58px 76px;
+    }
+
+    .brand {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      flex: 0 0 auto;
+      filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.28));
+    }
+
+    .tile .brand-logo {
+      width: 44px;
+      height: 44px;
+    }
+
+    .marquee .brand-logo {
+      width: 84px;
+      height: 84px;
+    }
+
+    .name {
+      margin: 0;
+      font-weight: 780;
+      line-height: 0.95;
+      letter-spacing: 0;
+    }
+
+    .tile .name {
+      font-size: 29px;
+    }
+
+    .marquee .name {
+      font-size: 68px;
+    }
+
+    .headline {
+      position: relative;
+      z-index: 4;
+      margin: 18px 0 0;
+      font-weight: 800;
+      line-height: 1.02;
+      letter-spacing: 0;
+      text-wrap: balance;
+    }
+
+    .tile .headline {
+      width: 174px;
+      font-size: 29px;
+    }
+
+    .marquee .headline {
+      width: 500px;
+      margin-top: 32px;
+      font-size: 68px;
+    }
+
+    .tagline {
+      position: relative;
+      z-index: 4;
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-weight: 650;
+      line-height: 1.28;
+      letter-spacing: 0;
+    }
+
+    .tile .tagline {
+      width: 168px;
+      font-size: 13px;
+    }
+
+    .marquee .tagline {
+      width: 430px;
+      margin-top: 18px;
+      font-size: 26px;
+    }
+
+    .browser-chaos {
+      position: absolute;
+      z-index: 2;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.36);
+      color: #162034;
+    }
+
+    .tile .browser-chaos {
+      left: 172px;
+      top: 42px;
+      width: 206px;
+      height: 92px;
+      border-radius: 14px;
+      transform: rotate(-4deg);
+    }
+
+    .marquee .browser-chaos {
+      left: 550px;
+      top: 70px;
+      width: 516px;
+      height: 164px;
+      border-radius: 26px;
+      transform: rotate(-3deg);
+    }
+
+    .tab-strip {
+      display: flex;
+      align-items: end;
+      gap: 3px;
+      padding: 8px 10px 0;
+      height: 38%;
+      background: #edf2f7;
+      border-bottom: 1px solid #dbe3ef;
+    }
+
+    .marquee .tab-strip {
+      gap: 7px;
+      padding: 16px 22px 0;
+    }
+
+    .crowded-tab {
+      flex: 0 0 auto;
+      height: 22px;
+      border-radius: 7px 7px 0 0;
+      background: #fff;
+      border: 1px solid #dbe3ef;
+      border-bottom: 0;
+      box-shadow: 0 -2px 10px rgba(19, 114, 253, 0.05);
+    }
+
+    .tile .crowded-tab { width: 30px; }
+    .tile .crowded-tab:nth-child(2n) { width: 24px; }
+    .tile .crowded-tab:nth-child(3n) { width: 38px; }
+
+    .marquee .crowded-tab {
+      width: 62px;
+      height: 42px;
+      border-radius: 12px 12px 0 0;
+    }
+
+    .marquee .crowded-tab:nth-child(2n) { width: 50px; }
+    .marquee .crowded-tab:nth-child(3n) { width: 78px; }
+
+    .browser-body {
+      padding: 12px;
+    }
+
+    .marquee .browser-body {
+      padding: 22px;
+    }
+
+    .address {
+      height: 15px;
+      width: 72%;
+      border-radius: 999px;
+      background: #e2e8f0;
+    }
+
+    .marquee .address {
+      height: 28px;
+      width: 76%;
+    }
+
+    .page-lines {
+      display: grid;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .marquee .page-lines {
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .page-lines span {
+      display: block;
+      height: 7px;
+      border-radius: 999px;
+      background: #d9e4f7;
+    }
+
+    .marquee .page-lines span {
+      height: 13px;
+    }
+
+    .page-lines span:nth-child(1) { width: 84%; }
+    .page-lines span:nth-child(2) { width: 58%; }
+
+    .flow {
+      position: absolute;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--green), var(--blue-soft));
+      color: #062033;
+      font-weight: 900;
+      box-shadow: 0 18px 46px rgba(49, 210, 143, 0.28);
+    }
+
+    .tile .flow {
+      left: 257px;
+      top: 121px;
+      width: 42px;
+      height: 42px;
+      font-size: 24px;
+    }
+
+    .marquee .flow {
+      left: 770px;
+      top: 242px;
+      width: 82px;
+      height: 82px;
+      font-size: 46px;
+    }
+
+    .saved-window {
+      position: absolute;
+      z-index: 2;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.62);
+      box-shadow: 0 30px 82px rgba(0, 0, 0, 0.38);
+      color: #162034;
+    }
+
+    .tile .saved-window {
+      right: 18px;
+      bottom: 22px;
+      width: 206px;
+      height: 126px;
+      border-radius: 15px;
+      transform: rotate(2deg);
+    }
+
+    .marquee .saved-window {
+      right: 80px;
+      bottom: 58px;
+      width: 560px;
+      height: 314px;
+      border-radius: 28px;
+      transform: rotate(1.5deg);
+    }
+
+    .saved-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 27px;
+      padding: 0 12px;
+      background: #f8f9fb;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .marquee .saved-head {
+      gap: 10px;
+      height: 54px;
+      padding: 0 24px;
+    }
+
+    .dot {
+      border-radius: 999px;
+      background: #cbd5e1;
+    }
+
+    .tile .dot {
+      width: 6px;
+      height: 6px;
+    }
+
+    .marquee .dot {
+      width: 11px;
+      height: 11px;
+    }
+
+    .search {
+      margin-left: auto;
+      border-radius: 999px;
+      background: #edf2f7;
+    }
+
+    .tile .search {
+      width: 72px;
+      height: 10px;
+    }
+
+    .marquee .search {
+      width: 200px;
+      height: 24px;
+    }
+
+    .saved-body {
+      display: grid;
+      gap: 8px;
+      padding: 10px;
+      background: #f8f9fb;
+    }
+
+    .marquee .saved-body {
+      gap: 16px;
+      padding: 22px;
+    }
+
+    .collection {
+      display: grid;
+      gap: 6px;
+      padding: 10px;
+      border: 1px solid #edf0f3;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 10px 24px rgba(19, 114, 253, 0.08);
+    }
+
+    .marquee .collection {
+      gap: 12px;
+      padding: 20px;
+      border-radius: 18px;
+    }
+
+    .collection-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .marquee .collection-title {
+      gap: 13px;
+    }
+
+    .chip {
+      flex: 0 0 auto;
+      border-radius: 999px;
+      background: var(--blue);
+    }
+
+    .collection:nth-child(2) .chip {
+      background: var(--orange);
+    }
+
+    .tile .chip {
+      width: 11px;
+      height: 11px;
+    }
+
+    .marquee .chip {
+      width: 22px;
+      height: 22px;
+    }
+
+    .title-line,
+    .tab-line {
+      display: block;
+      border-radius: 999px;
+      background: #dbe6fb;
+    }
+
+    .tile .title-line {
+      width: 104px;
+      height: 8px;
+    }
+
+    .marquee .title-line {
+      width: 260px;
+      height: 16px;
+    }
+
+    .tab-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .marquee .tab-row {
+      gap: 14px;
+    }
+
+    .favicon {
+      border-radius: 5px;
+      background: linear-gradient(135deg, var(--blue), var(--green));
+    }
+
+    .favicon.alt {
+      background: linear-gradient(135deg, var(--violet), var(--orange));
+    }
+
+    .tile .favicon {
+      width: 13px;
+      height: 13px;
+    }
+
+    .marquee .favicon {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+    }
+
+    .tile .tab-line {
+      width: 86px;
+      height: 6px;
+    }
+
+    .tile .tab-row:nth-child(3) .tab-line {
+      width: 58px;
+    }
+
+    .marquee .tab-line {
+      width: 254px;
+      height: 12px;
+    }
+
+    .marquee .tab-row:nth-child(3) .tab-line {
+      width: 188px;
+    }
+
+    .count {
+      border-radius: 999px;
+      background: #e8effd;
+      color: var(--blue);
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .tile .count {
+      min-width: 28px;
+      padding: 2px 6px;
+      font-size: 8px;
+    }
+
+    .marquee .count {
+      min-width: 60px;
+      padding: 5px 12px;
+      font-size: 16px;
+    }
+
+    .loose-tab {
+      position: absolute;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.26);
+      backdrop-filter: blur(12px);
+    }
+
+    .tile .loose-tab {
+      width: 100px;
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 11px;
+    }
+
+    .tile .loose-tab.one {
+      left: 168px;
+      bottom: 38px;
+      transform: rotate(-9deg);
+    }
+
+    .tile .loose-tab.two {
+      left: 207px;
+      bottom: 88px;
+      transform: rotate(8deg);
+    }
+
+    .marquee .loose-tab {
+      width: 236px;
+      height: 64px;
+      padding: 0 20px;
+      border-radius: 18px;
+    }
+
+    .marquee .loose-tab.one {
+      left: 544px;
+      bottom: 98px;
+      transform: rotate(-8deg);
+    }
+
+    .marquee .loose-tab.two {
+      left: 670px;
+      bottom: 182px;
+      transform: rotate(7deg);
+    }
+
+    .loose-icon {
+      flex: 0 0 auto;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--green), var(--blue-soft));
+    }
+
+    .loose-tab.two .loose-icon {
+      background: linear-gradient(135deg, var(--orange), var(--violet));
+    }
+
+    .tile .loose-icon {
+      width: 17px;
+      height: 17px;
+    }
+
+    .marquee .loose-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+    }
+
+    .loose-lines {
+      display: grid;
+      gap: 5px;
+      width: 100%;
+    }
+
+    .loose-lines span {
+      display: block;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.74);
+    }
+
+    .loose-lines span:nth-child(2) {
+      width: 62%;
+      background: rgba(255, 255, 255, 0.34);
+    }
+
+    .marquee .loose-lines {
+      gap: 9px;
+    }
+
+    .marquee .loose-lines span {
+      height: 10px;
+    }
+
+    .tile .marquee-only {
+      display: none;
+    }
+
+    .marquee .marquee-only {
+      display: block;
+    }
+
+    .feature-strip {
+      position: absolute;
+      z-index: 4;
+      left: 76px;
+      bottom: 54px;
+      display: flex;
+      gap: 14px;
+    }
+
+    .marquee .feature-strip {
+      display: flex;
+    }
+
+    .feature {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 46px;
+      padding: 0 16px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 18px;
+      font-weight: 750;
+      backdrop-filter: blur(14px);
+    }
+
+    .feature i {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: var(--green);
+    }
+
+    .feature:nth-child(2) i {
+      background: var(--orange);
+    }
+
+    .feature:nth-child(3) i {
+      background: var(--violet);
+    }
+  </style>
+</head>
+<body>
+  <main class="artboard tile" id="artboard">
+    <section class="brand" aria-label="HubTab">
+      <img class="brand-logo" src="../../assets/logo.svg" alt="">
+      <h1 class="name">HubTab</h1>
+    </section>
+
+    <h2 class="headline" id="headline">Save tabs in one click</h2>
+    <p class="tagline" id="tagline">A cleaner OneTab-style tab saver.</p>
+
+    <section class="browser-chaos" aria-hidden="true">
+      <div class="tab-strip">
+        <i class="crowded-tab"></i>
+        <i class="crowded-tab"></i>
+        <i class="crowded-tab"></i>
+        <i class="crowded-tab"></i>
+        <i class="crowded-tab"></i>
+        <i class="crowded-tab"></i>
+        <i class="crowded-tab"></i>
+        <i class="crowded-tab"></i>
+      </div>
+      <div class="browser-body">
+        <div class="address"></div>
+        <div class="page-lines">
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+    </section>
+
+    <div class="flow" aria-hidden="true">↓</div>
+
+    <section class="saved-window" aria-hidden="true">
+      <div class="saved-head">
+        <i class="dot"></i>
+        <i class="dot"></i>
+        <i class="dot"></i>
+        <i class="search"></i>
+      </div>
+      <div class="saved-body">
+        <div class="collection">
+          <div class="collection-title">
+            <i class="chip"></i>
+            <span class="title-line"></span>
+          </div>
+          <div class="tab-row">
+            <i class="favicon"></i>
+            <span class="tab-line"></span>
+            <strong class="count">12</strong>
+          </div>
+          <div class="tab-row">
+            <i class="favicon alt"></i>
+            <span class="tab-line"></span>
+            <strong class="count">8</strong>
+          </div>
+        </div>
+        <div class="collection">
+          <div class="collection-title">
+            <i class="chip"></i>
+            <span class="title-line"></span>
+          </div>
+          <div class="tab-row">
+            <i class="favicon alt"></i>
+            <span class="tab-line"></span>
+            <strong class="count">5</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="loose-tab one" aria-hidden="true">
+      <i class="loose-icon"></i>
+      <span class="loose-lines"><span></span><span></span></span>
+    </div>
+    <div class="loose-tab two" aria-hidden="true">
+      <i class="loose-icon"></i>
+      <span class="loose-lines"><span></span><span></span></span>
+    </div>
+
+    <section class="feature-strip marquee-only" aria-hidden="true">
+      <div class="feature"><i></i>Collect</div>
+      <div class="feature"><i></i>Search</div>
+      <div class="feature"><i></i>Restore</div>
+    </section>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get('mode') === 'marquee' ? 'marquee' : 'tile';
+    const artboard = document.getElementById('artboard');
+    const headline = document.getElementById('headline');
+    const tagline = document.getElementById('tagline');
+    artboard.className = `artboard ${mode}`;
+    headline.textContent = mode === 'marquee' ? 'Save every open tab' : 'Save tabs in one click';
+    tagline.textContent = mode === 'marquee'
+      ? 'Crowded tabs become searchable collections.'
+      : 'A cleaner tab saver.';
+  </script>
+</body>
+</html>
