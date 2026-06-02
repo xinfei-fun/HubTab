@@ -6,7 +6,7 @@ export default defineConfig({
   manifest: {
     name: '__MSG_extName__',
     description: '__MSG_extDescription__',
-    default_locale: 'zh_CN',
+    default_locale: 'en',
     action: {},
     permissions: ['tabs'],
     privacy_policy_url: 'https://hubtab.hubgpt.cc/privacy.html',

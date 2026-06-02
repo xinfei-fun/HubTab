@@ -21,7 +21,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **UI primitives**: `reka-ui` (headless, v2.9+)
 - **Utilities**: `@vueuse/core` (e.g. `useMagicKeys` for keyboard shortcuts)
 - **Database**: Dexie.js (IndexedDB)
-- **i18n**: `vue-i18n` (zh-CN default, en fallback)
+- **i18n**: `vue-i18n` (en default, zh-CN for Chinese browsers)
 - **Fonts**: System font stack (`-apple-system, ..., "Microsoft YaHei", ...`), no custom web fonts
 
 ## Entry points (WXT convention-based routing)

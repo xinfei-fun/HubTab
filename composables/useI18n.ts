@@ -7,7 +7,7 @@ export type Locale = 'zh-CN' | 'en'
 const STORAGE_KEY = 'hubtab-locale'
 
 function getBrowserLocale(): Locale {
-  if (typeof navigator === 'undefined') return 'zh-CN'
+  if (typeof navigator === 'undefined') return 'en'
   return navigator.language.startsWith('zh') ? 'zh-CN' : 'en'
 }
 

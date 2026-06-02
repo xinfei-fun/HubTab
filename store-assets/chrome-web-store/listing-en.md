@@ -16,15 +16,13 @@ HubTab requires no account. No cloud servers. No data leaves your browser — ev
 
 Features
 
-- One-Click Collect: Click the extension icon to instantly save all tabs in the current window into a group. Original tabs are closed to free memory. Source browser (Chrome, Edge, etc.) is automatically recorded.
+- One-Click Collect: Click the extension icon to instantly save all tabs in the current window into a group. Original tabs are closed to free memory.
 
-- Smart Categories: Built-in categories for Work, Personal, and Study. Create unlimited custom categories. Organize tab groups by project, topic, or timeframe.
+- Smart Categories: Built-in categories for Work, Personal, and Study, with custom categories coming soon. Organize tab groups by project, topic, or timeframe.
 
 - Full-Text Search: Search all saved tabs by title or URL. Press Ctrl+K / Cmd+K to bring up the search box from anywhere. Find what you need in seconds.
 
 - Overview Dashboard: Total tabs saved, new groups this week, Top 5 most-saved sites, category distribution donut chart, and 7-day collection trend — all at a glance.
-
-- Page Preview: Browse saved tabs with rich previews. HubTab extracts OG metadata (title, description, cover image) automatically. For pages without OG data, Puppeteer-generated screenshots serve as fallback.
 
 - Export: Download single groups or your entire collection as self-contained HTML files. Each export includes both a visual browse view and a plain-text view — the text view doubles as an import-ready format.
 
@@ -34,9 +32,7 @@ Features
 
 - Favorites & Recent: Star important groups for quick access. The "Recent" view surfaces groups created in the last 24 hours.
 
-- Soft Delete: Deleted groups and tabs are recoverable. No more accidental data loss.
-
-- Bilingual: Full English and Chinese (Simplified) support. Switch languages anytime.
+- Bilingual: Auto-detects browser language. English by default, with automatic Chinese (Simplified) for Chinese-language browsers.
 
 How to use
 
@@ -46,6 +42,4 @@ How to use
 
 HubTab requires only one browser permission — "tabs" — used solely to read and close tabs in your current window. No background tracking. No data uploads. No account needed. Your tab data stays on your device, always.
 
-Version: 1.0.0
-Privacy Policy: https://hubtab.hubgpt.cc/privacy.html
 Help Center: https://hubtab.hubgpt.cc/help.html
