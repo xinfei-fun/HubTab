@@ -8,6 +8,6 @@ export default defineConfig({
     description: '__MSG_extDescription__',
     default_locale: 'en',
     action: {},
-    permissions: ['tabs'],
+    permissions: ['tabs', 'tabGroups'],
   },
 });

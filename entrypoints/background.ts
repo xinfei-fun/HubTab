@@ -40,17 +40,28 @@ export default defineBackground(() => {
       const groupId = crypto.randomUUID()
       const tabOrder: string[] = []
 
-      const tabs = collectable.map((tab, idx) => {
+      const tabs = await Promise.all(collectable.map(async (tab, idx) => {
         const id = crypto.randomUUID()
         tabOrder.push(id)
-        return {
+        const tabData: any = {
           id, groupId, categoryId: 'uncategorized',
           title: tab.title || '', url: tab.url || '',
           domain: extractDomain(tab.url || ''),
           favicon: tab.favIconUrl || `https://www.google.com/s2/favicons?domain=${extractDomain(tab.url || '')}&sz=32`, sortOrder: idx,
           createdAt: now, updatedAt: now, deletedAt: null,
         }
-      })
+        if (tab.groupId > -1 && browser.tabGroups) {
+          try {
+            const g = await browser.tabGroups.get(tab.groupId)
+            tabData.chromeGroupId = tab.groupId
+            if (g.title) tabData.chromeGroupTitle = g.title
+            if (g.color) tabData.chromeGroupColor = g.color
+          } catch {
+            // group may have been deleted between query and get
+          }
+        }
+        return tabData
+      }))
 
       await db.transaction('rw', [db.tabGroups, db.tabs], async () => {
         await db.tabGroups.add({
