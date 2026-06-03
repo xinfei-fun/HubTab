@@ -44,7 +44,7 @@
               <div class="selectWrap">
                 <select v-model="targetCategoryId" class="catSelect">
                   <option v-for="cat in categories" :key="cat.id" :value="cat.id">
-                    {{ getCategoryDisplayName(cat.id, cat.name) }}
+                    {{ getCategoryDisplayName(cat) }}
                   </option>
                 </select>
                 <ChevronDown :size="16" class="selectIcon" />
@@ -231,7 +231,7 @@ const currentCategory = computed(() =>
 
 const currentCategoryName = computed(() =>
   currentCategory.value
-    ? getCategoryDisplayName(currentCategory.value.id, currentCategory.value.name)
+    ? getCategoryDisplayName(currentCategory.value)
     : t('import.unknownCategory')
 );
 

@@ -92,12 +92,23 @@ import { Globe, Layers, TrendingUp } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import { useTabGroups } from '@/composables/useTabGroups';
 import { useTabs } from '@/composables/useTabs';
+import { useCategories } from '@/composables/useCategories';
+import { getCategoryDisplayName } from '@/composables/useI18n';
 
 defineOptions({ name: 'OverviewPanel' });
 
 const { t } = useI18n()
-const { allGroups, setNav } = useTabGroups()
+const { setNav } = useTabGroups()
 const { allTabs } = useTabs()
+const { list: categories } = useCategories()
+
+const CATEGORY_COLORS: Record<string, string> = {
+  uncategorized: '#CBD5E1',
+  work: '#1372FD',
+  personal: '#FF9800',
+  study: '#9C27B0',
+}
+const CATEGORY_FALLBACK_COLOR = '#94A3B8'
 
 function navigate(nav: string) {
   setNav(nav)
@@ -106,7 +117,7 @@ function navigate(nav: string) {
 const totalTabs = computed(() => allTabs.value.length)
 const thisWeekNew = computed(() => {
   const oneWeekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000
-  return allGroups.value.filter(g => g.createdAt > oneWeekAgo).length
+  return allTabs.value.filter(t => t.createdAt > oneWeekAgo).length
 })
 
 const stats = computed(() => ({
@@ -119,12 +130,11 @@ const groupDist = computed(() => {
   allTabs.value.forEach(t => {
     catMap[t.categoryId] = (catMap[t.categoryId] || 0) + 1
   })
-  return [
-    { name: t('category.work'), value: catMap['work'] || 0, color: '#1372FD' },
-    { name: t('category.personal'), value: catMap['personal'] || 0, color: '#FF9800' },
-    { name: t('category.study'), value: catMap['study'] || 0, color: '#9C27B0' },
-    { name: t('category.uncategorized'), value: catMap['default'] || 0, color: '#CBD5E1' },
-  ]
+  return categories.value.map(cat => ({
+    name: getCategoryDisplayName(cat),
+    value: catMap[cat.id] || 0,
+    color: CATEGORY_COLORS[cat.id] || CATEGORY_FALLBACK_COLOR,
+  }))
 })
 
 const total = computed(() => groupDist.value.reduce((s, g) => s + g.value, 0));
@@ -152,9 +162,9 @@ const weeklyTrend = computed(() => {
   const counts = new Array(7).fill(0)
   const now = new Date()
   const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000
-  allGroups.value.forEach(g => {
-    if (g.createdAt > sevenDaysAgo) {
-      const d = new Date(g.createdAt)
+  allTabs.value.forEach(t => {
+    if (t.createdAt > sevenDaysAgo) {
+      const d = new Date(t.createdAt)
       counts[d.getDay()]++
     }
   })

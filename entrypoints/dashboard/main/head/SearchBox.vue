@@ -63,11 +63,8 @@ import { useI18n } from 'vue-i18n';
 import {
   Check,
   ChevronDown,
-  GraduationCap,
-  Inbox,
   Layers,
   Search,
-  User,
 } from '@lucide/vue';
 import SmartImage from '@/components/SmartImage.vue';
 import {
@@ -96,7 +93,7 @@ import {
   SelectValue,
   SelectViewport,
 } from 'reka-ui';
-import { useCategories } from '@/composables/useCategories';
+import { useCategories, CATEGORY_ICONS } from '@/composables/useCategories';
 import { useTabs } from '@/composables/useTabs';
 import { getCategoryDisplayName } from '@/composables/useI18n';
 
@@ -112,10 +109,7 @@ const searchQuery = ref('');
 
 const iconMap: Record<string, typeof Layers> = {
   all: Layers,
-  default: Inbox,
-  work: User,
-  personal: User,
-  study: GraduationCap,
+  ...CATEGORY_ICONS,
 }
 
 const { list: categories } = useCategories()
@@ -123,7 +117,7 @@ const { searchTabs } = useTabs()
 
 const groups = computed(() => [
   { value: 'all', label: t('category.all'), icon: Layers },
-  ...categories.value.map(c => ({ value: c.id, label: getCategoryDisplayName(c.id, c.name), icon: iconMap[c.icon] || Layers })),
+  ...categories.value.map(c => ({ value: c.id, label: getCategoryDisplayName(c), icon: iconMap[c.icon] || Layers })),
 ])
 
 const currentGroupIcon = computed(() => {

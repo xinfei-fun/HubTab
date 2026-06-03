@@ -41,14 +41,9 @@ export function getCurrentLocale(): Locale {
   return i18n.global.locale.value as Locale
 }
 
-const CATEGORY_NAME_KEYS: Record<string, string> = {
-  uncategorized: 'category.default',
-  work: 'category.work',
-  personal: 'category.personal',
-  study: 'category.study',
-}
+import type { Category } from '@/types'
 
-export function getCategoryDisplayName(id: string, fallback: string): string {
-  const key = CATEGORY_NAME_KEYS[id]
-  return key ? i18n.global.t(key) : fallback
+export function getCategoryDisplayName(cat: Category): string {
+  if (cat.nameKey) return i18n.global.t(cat.nameKey)
+  return cat.name
 }

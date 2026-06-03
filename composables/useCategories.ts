@@ -4,10 +4,10 @@ import type { Category } from '@/types'
 import { Briefcase, FolderOpen, GraduationCap, Layers, User } from '@lucide/vue'
 
 const DEFAULT_CATEGORIES: Omit<Category, 'deletedAt'>[] = [
-  { id: 'uncategorized', name: '默认', icon: 'default', sortOrder: 0, createdAt: 0, updatedAt: 0 },
-  { id: 'work', name: '工作', icon: 'work', sortOrder: 1, createdAt: 0, updatedAt: 0 },
-  { id: 'personal', name: '个人', icon: 'personal', sortOrder: 2, createdAt: 0, updatedAt: 0 },
-  { id: 'study', name: '学习', icon: 'study', sortOrder: 3, createdAt: 0, updatedAt: 0 },
+  { id: 'uncategorized', name: '默认', nameKey: 'category.uncategorized', icon: 'default', sortOrder: 0, createdAt: 0, updatedAt: 0 },
+  { id: 'work', name: '工作', nameKey: 'category.work', icon: 'work', sortOrder: 1, createdAt: 0, updatedAt: 0 },
+  { id: 'personal', name: '个人', nameKey: 'category.personal', icon: 'personal', sortOrder: 2, createdAt: 0, updatedAt: 0 },
+  { id: 'study', name: '学习', nameKey: 'category.study', icon: 'study', sortOrder: 3, createdAt: 0, updatedAt: 0 },
 ]
 
 export const CATEGORY_ICONS: Record<string, typeof Layers> = {

@@ -53,7 +53,7 @@
                                     @click="moveToCategory(cat.id)"
                                   >
                                     <component :is="CATEGORY_ICONS[cat.icon]" :size="14" />
-                                    <span>{{ getCategoryDisplayName(cat.id, cat.name) }}</span>
+                                    <span>{{ getCategoryDisplayName(cat) }}</span>
                                     <Check v-if="cat.id === group.categoryId" :size="14" class="tabsCard_menuCheck" />
                                   </DropdownMenuItem>
                                 </DropdownMenuSubContent>

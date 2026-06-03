@@ -18,7 +18,7 @@
         @click="$emit('navClick', cat.id)"
       >
         <component :is="CATEGORY_ICONS[cat.icon] || CATEGORY_ICONS.all" class="icon" :size="20" stroke-width="1.5" />
-        <span class="txt">{{ getCategoryDisplayName(cat.id, cat.name) }}</span>
+        <span class="txt">{{ getCategoryDisplayName(cat) }}</span>
         <span class="num">{{ tabCounts[cat.id] || 0 }}</span>
       </div>
     </section>

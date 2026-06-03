@@ -122,7 +122,7 @@
     const d = new Date(group.createdAt);
     const date = d.toISOString().slice(0, 10);
     const time = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-    const catName = cat ? getCategoryDisplayName(cat.id, cat.name) : '';
+    const catName = cat ? getCategoryDisplayName(cat) : '';
     return `${date} ${time} · ${catName} · ${t('share.tabCount', { count: tabs.length })}`;
   });
 

@@ -385,7 +385,7 @@ export function useExportImport() {
     if (!group) return
     const catMap = new Map(categories.value.map(c => [c.id, c.name]))
     const catName = catMap.get(group.categoryId) || group.categoryId
-    const tabs = getTabsByGroup(groupId).map(t => ({ title: t.title, url: t.url, favicon: t.favicon }))
+    const tabs = getTabsByGroup(groupId).map(t => ({ title: t.title, url: t.url, favicon: t.favicon, domain: t.domain }))
     if (tabs.length === 0) return
 
     const sections: ExportSection[] = [{ categoryName: catName, groups: [{ createdAt: group.createdAt, tabs }] }]
