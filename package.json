@@ -2,7 +2,7 @@
   "name": "hubtab",
   "description": "Keep tabs organized. One-click collect, organize, search, export, and securely share your browser tabs.",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "scripts": {
     "dev": "wxt",
