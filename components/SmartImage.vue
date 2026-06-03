@@ -26,7 +26,7 @@ function onLoad() {
 }
 
 function onError() {
-  if (props.domain && !triedFallback.value) {
+  if (props.domain && !triedFallback.value && !currentSrc.value.includes('google.com/s2/favicons')) {
     triedFallback.value = true
     currentSrc.value = `https://www.google.com/s2/favicons?domain=${props.domain}&sz=32`
     status.value = 'loading'

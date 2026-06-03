@@ -91,7 +91,8 @@ function buildExportHtml(
     const domain = escapeHtml(tab.domain || '')
     const gs2 = `https://www.google.com/s2/favicons?domain=${domain}&sz=32`
     const src = tab.favicon ? escapeHtml(tab.favicon) : gs2
-    const onerror = tab.favicon
+    const faviconIsS2 = tab.favicon && tab.favicon.includes('google.com/s2/favicons')
+    const onerror = tab.favicon && !faviconIsS2
       ? ` onerror="if(!this.t){this.t=1;this.src='${gs2}'}else{this.src='${PLACEHOLDER}'}"`
       : ` onerror="this.src='${PLACEHOLDER}'"`
     return `<a class="link-row" href="${escapeHtml(tab.url)}" target="_blank" rel="noopener"><img class="favicon" src="${src}" width="16" height="16"${onerror} /><span class="link-main"><span class="link-title">${escapeHtml(tab.title)}</span><span class="link-url">${escapeHtml(tab.url)}</span></span></a>`
