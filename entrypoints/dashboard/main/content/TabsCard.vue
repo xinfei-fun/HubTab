@@ -12,7 +12,7 @@
             <span class="count">{{ t('tabsCard.tabCount', { count: tabs.length }) }}</span>
 
             <div class="right" @click.stop>
-                <button class="actionBtn" :title="t('tabsCard.openAll')">
+                <button class="actionBtn" :title="t('tabsCard.openAll')" @click="openAllTabs">
                     <ExternalLink :size="15" />
                 </button>
                 <button class="actionBtn" :title="t('tabsCard.favoriteGroup')" @click="onToggleFavorite" :class="{ active: group.isFavorite }">
@@ -197,6 +197,13 @@ function onSelectGroup(tabId?: string) {
     }
     function onToggleFavorite() {
         toggleFavorite(props.group.id)
+    }
+    async function openAllTabs() {
+        const urls = tabs.value.map(t => t.url)
+        if (urls.length === 0) return
+        for (const url of urls) {
+            await browser.tabs.create({ url, active: false })
+        }
     }
 </script>
 
