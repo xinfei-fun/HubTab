@@ -9,6 +9,5 @@ export default defineConfig({
     default_locale: 'en',
     action: {},
     permissions: ['tabs'],
-    privacy_policy_url: 'https://hubtab.hubgpt.cc/privacy.html',
   },
 });
