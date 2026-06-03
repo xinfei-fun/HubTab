@@ -5,3 +5,11 @@ compatibility_flags = ["nodejs_compat"]
 
 [browser]
 binding = "BROWSER"
+
+[observability.logs]
+enabled = true
+invocation_logs = true
+
+[observability.traces]
+enabled = true
+
