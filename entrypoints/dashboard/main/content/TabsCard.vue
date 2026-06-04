@@ -73,9 +73,8 @@
 
         <CollapsibleContent class="card-content">
             <div v-if="tabs.length === 0" class="emptyTabs">{{ t('tabsCard.emptyTabs') }}</div>
-            <div v-for="tab in tabs" :key="tab.id" class="tabItem" :class="{ hasGroup: !!tab.chromeGroupId }" :style="tab.chromeGroupId ? { borderLeftColor: tab.chromeGroupColor || '' } : {}" @click="onSelectGroup(tab.id)">
+            <div v-for="tab in tabs" :key="tab.id" class="tabItem" @click="onSelectGroup(tab.id)">
                 <SmartImage :src="tab.favicon" :domain="tab.domain" :width="18" :height="18" />
-                <span v-if="tab.chromeGroupId && tab.chromeGroupTitle" class="groupChip" :style="{ backgroundColor: tab.chromeGroupColor || '' }">{{ tab.chromeGroupTitle }}</span>
                 <a class="tabTitle" :href="tab.url" :title="tab.url" target="_blank" @click.stop>{{ tab.title }}</a>
                 <span class="tabUrl">{{ tab.domain }}</span>
                 <div class="tabActions" @click.stop>
@@ -202,36 +201,8 @@ function onSelectGroup(tabId?: string) {
     async function openAllTabs() {
         const urls = tabs.value.map(t => t.url)
         if (urls.length === 0) return
-        const createdTabIds: number[] = []
         for (const url of urls) {
-            const created = await browser.tabs.create({ url, active: false })
-            if (created.id != null) createdTabIds.push(created.id)
-        }
-        if (browser.tabGroups && createdTabIds.length > 0) {
-            const groupMap = new Map<number, { tabIds: number[], title?: string, color?: string }>()
-            tabs.value.forEach((tab, idx) => {
-                if (tab.chromeGroupId != null && idx < createdTabIds.length) {
-                    const entry = groupMap.get(tab.chromeGroupId)
-                    if (entry) {
-                        entry.tabIds.push(createdTabIds[idx])
-                    } else {
-                        groupMap.set(tab.chromeGroupId, {
-                            tabIds: [createdTabIds[idx]],
-                            title: tab.chromeGroupTitle,
-                            color: tab.chromeGroupColor,
-                        })
-                    }
-                }
-            })
-            for (const [, info] of groupMap) {
-                try {
-                    const groupId = await browser.tabs.group({ tabIds: info.tabIds as [number, ...number[]] }) as number
-                    await browser.tabGroups.update(groupId, {
-                        title: info.title,
-                        color: info.color as 'blue' | 'cyan' | 'green' | 'grey' | 'orange' | 'pink' | 'purple' | 'red' | 'yellow' | undefined,
-                    })
-                } catch { /* ignore */ }
-            }
+            await browser.tabs.create({ url, active: false })
         }
     }
 </script>
@@ -350,7 +321,6 @@ function onSelectGroup(tabId?: string) {
                 height: 40px;
                 cursor: pointer;
                 position: relative;
-                border-left: 3px solid transparent;
                 transition: padding-right 250ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms;
                 background-image: linear-gradient(#f6f7f9, #f6f7f9);
                 background-size: calc(100% - 32px) 1px;
@@ -360,24 +330,6 @@ function onSelectGroup(tabId?: string) {
                 &:hover {
                     background-color: #F7FAFC;
                     padding-right: 48px;
-
-                    .groupChip {
-                        opacity: 1;
-                    }
-                }
-
-                .groupChip {
-                    flex: none;
-                    height: 16px;
-                    padding: 0 5px;
-                    border-radius: 2px;
-                    font-size: 10px;
-                    font-weight: 600;
-                    color: #fff;
-                    line-height: 16px;
-                    white-space: nowrap;
-                    opacity: 0;
-                    transition: opacity 150ms;
                 }
 
                 &:last-child {

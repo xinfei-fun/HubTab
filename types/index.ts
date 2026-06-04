@@ -18,9 +18,6 @@ export interface Tab {
   domain: string
   favicon: string
   sortOrder: number
-  chromeGroupId?: number
-  chromeGroupTitle?: string
-  chromeGroupColor?: string
   createdAt: number
   updatedAt: number
   deletedAt: number | null

@@ -19,14 +19,6 @@ class HubTabDb extends Dexie {
       meta: 'key',
     })
 
-    this.version(2).stores({
-      tabGroups: 'id, categoryId, isFavorite, createdAt, deletedAt',
-      tabs: 'id, groupId, categoryId, title, domain, chromeGroupId, createdAt, deletedAt',
-      categories: 'id, sortOrder, deletedAt',
-      pendingChanges: 'id, entityType, createdAt',
-      meta: 'key',
-    })
-
     this.tabGroups = this.table('tabGroups')
     this.tabs = this.table('tabs')
     this.categories = this.table('categories')

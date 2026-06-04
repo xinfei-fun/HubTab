@@ -34,7 +34,6 @@
             </div>
 
             <div class="preview-container" :class="{ clickable: !isLoading }" @click="onPreviewClick">
-                <span v-if="activeTab?.chromeGroupId && activeTab.chromeGroupTitle" class="previewGroupTile" :style="{ backgroundColor: activeTab.chromeGroupColor || '' }">{{ activeTab.chromeGroupTitle }}</span>
                 <div v-if="isLoading" class="web-preview preview-skeleton">
                     <div class="skeleton-block skeleton-img" />
                     <div class="skeleton-block skeleton-title" />
@@ -90,10 +89,7 @@
                         :class="{ active: activeTabId === tab.id }"
                         @click="activeTabId = tab.id"
                     >
-                        <span v-if="tab.chromeGroupId" class="faviconRing" :style="{ borderColor: tab.chromeGroupColor || '' }">
-                            <SmartImage :src="tab.favicon" :domain="tab.domain" :width="14" :height="14" class="tab-icon" />
-                        </span>
-                        <SmartImage v-else :src="tab.favicon" :domain="tab.domain" :width="14" :height="14" class="tab-icon" />
+                        <SmartImage :src="tab.favicon" :domain="tab.domain" :width="14" :height="14" class="tab-icon" />
                         <span class="tab-title" :title="tab.title">{{ tab.title }}</span>
                         <span class="tab-domain">{{ tab.domain }}</span>
                         <a :href="tab.url" target="_blank" rel="noopener noreferrer" class="external-link" @click.stop>
@@ -350,25 +346,6 @@ watch([selectedGroup, tabs, selectedTabId], () => {
         background: #f7fafc;
         cursor: pointer;
         user-select: none;
-        position: relative;
-    }
-
-    .previewGroupTile {
-        position: absolute;
-        top: 8px;
-        right: 8px;
-        z-index: 1;
-        height: 20px;
-        padding: 0 6px;
-        border-radius: 3px;
-        font-size: 11px;
-        font-weight: 600;
-        color: #fff;
-        line-height: 20px;
-        white-space: nowrap;
-        max-width: 120px;
-        overflow: hidden;
-        text-overflow: ellipsis;
     }
 
     .web-preview {
@@ -595,19 +572,6 @@ watch([selectedGroup, tabs, selectedTabId], () => {
 
             .tab-icon {
                 margin-right: 8px;
-            }
-
-            .faviconRing {
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                border: 2px solid transparent;
-                border-radius: 4px;
-                flex: none;
-
-                .tab-icon {
-                    margin-right: 0;
-                }
             }
 
             .tab-title {
