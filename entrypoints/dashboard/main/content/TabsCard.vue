@@ -74,9 +74,9 @@
         <CollapsibleContent class="card-content">
             <div v-if="tabs.length === 0" class="emptyTabs">{{ t('tabsCard.emptyTabs') }}</div>
             <div v-for="tab in tabs" :key="tab.id" class="tabItem" :class="{ hasGroup: tab.browserGroupId != null && tab.browserGroupId > -1 }" @click="onSelectGroup(tab.id)">
-                <span v-if="tab.browserGroupId != null && tab.browserGroupId > -1" class="groupStrip" :style="{ '--group-color': tab.browserGroupColor ?? 'grey' }">
-                    <span class="groupTile">{{ tab.browserGroupTitle }}</span>
-                </span>
+                <div v-if="tab.browserGroupId != null && tab.browserGroupId > -1" class="groupTab" :style="{ '--group-color': tab.browserGroupColor ?? 'grey' }">
+                    <span class="groupTabName">{{ tab.browserGroupTitle }}</span>
+                </div>
                 <SmartImage :src="tab.favicon" :domain="tab.domain" :width="18" :height="18" />
                 <a class="tabTitle" :href="tab.url" :title="tab.url" target="_blank" @click.stop>{{ tab.title }}</a>
                 <span class="tabUrl">{{ tab.domain }}</span>
@@ -312,7 +312,7 @@ function onSelectGroup(tabId?: string) {
             }
 
             .tabItem {
-                padding-inline: 16px;
+                padding-left: 0;
                 padding-right: 16px;
                 display: flex;
                 align-items: center;
@@ -326,6 +326,14 @@ function onSelectGroup(tabId?: string) {
                 background-position: 16px bottom;
                 background-repeat: no-repeat;
 
+                &.hasGroup {
+                    padding-left: 0;
+                }
+
+                &:not(.hasGroup) {
+                    padding-left: 16px;
+                }
+
                 &:hover {
                     background-color: #F7FAFC;
                     padding-right: 48px;
@@ -333,6 +341,36 @@ function onSelectGroup(tabId?: string) {
 
                 &:last-child {
                     background-image: none;
+                }
+
+                .groupTab {
+                    flex: none;
+                    max-width: 4px;
+                    height: 32px;
+                    background: var(--group-color);
+                    overflow: hidden;
+                    transition: max-width 280ms cubic-bezier(0.22, 1, 0.36, 1);
+                    align-self: center;
+
+                    .groupTabName {
+                        display: inline-block;
+                        padding: 0 12px;
+                        font-size: 11px;
+                        font-weight: 600;
+                        color: #fff;
+                        white-space: nowrap;
+                        line-height: 32px;
+                        opacity: 0;
+                        transition: opacity 120ms ease 120ms;
+                    }
+                }
+
+                &:hover .groupTab {
+                    max-width: 160px;
+
+                    .groupTabName {
+                        opacity: 1;
+                    }
                 }
 
                 .tabTitle {
@@ -394,47 +432,6 @@ function onSelectGroup(tabId?: string) {
                 &:hover .tabActions {
                     opacity: 1;
                     transition-delay: 150ms;
-                }
-
-                .groupStrip {
-                    position: absolute;
-                    left: 0;
-                    top: 4px;
-                    bottom: 4px;
-                    width: 3px;
-                    background: var(--group-color);
-                    border-radius: 0 3px 3px 0;
-                    transition: width 180ms ease, border-radius 180ms ease;
-                    overflow: hidden;
-                    z-index: 1;
-
-                    .groupTile {
-                        display: none;
-                        position: absolute;
-                        left: 8px;
-                        top: 50%;
-                        transform: translateY(-50%);
-                        white-space: nowrap;
-                        font-size: 11px;
-                        font-weight: 600;
-                        color: #fff;
-                        line-height: 1;
-                    }
-                }
-
-                &:hover .groupStrip {
-                    width: auto;
-                    min-width: 80px;
-                    padding: 0 12px;
-                    border-radius: 8px;
-
-                    .groupTile {
-                        display: block;
-                    }
-                }
-
-                &:not(.hasGroup) .groupStrip {
-                    display: none;
                 }
             }
         }
