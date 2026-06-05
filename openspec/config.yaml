@@ -1,4 +1,7 @@
 schema: spec-driven
+context: |
+  所有文档输出必须使用简体中文。
+  Tech stack: WXT, Vue3
 
 # Project context (optional)
 # This is shown to AI when creating artifacts.

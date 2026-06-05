@@ -34,6 +34,10 @@
             </div>
 
             <div class="preview-container" :class="{ clickable: !isLoading }" @click="onPreviewClick">
+                <div v-if="activeTab && activeTab.browserGroupId != null && activeTab.browserGroupId > -1" class="browser-group-badge">
+                    <span class="badge-dot" :style="{ background: activeTab.browserGroupColor ?? 'grey' }" />
+                    <span v-if="activeTab.browserGroupTitle" class="badge-text">{{ activeTab.browserGroupTitle }}</span>
+                </div>
                 <div v-if="isLoading" class="web-preview preview-skeleton">
                     <div class="skeleton-block skeleton-img" />
                     <div class="skeleton-block skeleton-title" />
@@ -346,6 +350,34 @@ watch([selectedGroup, tabs, selectedTabId], () => {
         background: #f7fafc;
         cursor: pointer;
         user-select: none;
+    }
+
+    .browser-group-badge {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px 4px 6px;
+        background: rgba(0, 0, 0, 0.65);
+        border-radius: 14px;
+        backdrop-filter: blur(4px);
+
+        .badge-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex: none;
+        }
+
+        .badge-text {
+            font-size: 11px;
+            font-weight: 600;
+            color: #fff;
+            white-space: nowrap;
+        }
     }
 
     .web-preview {

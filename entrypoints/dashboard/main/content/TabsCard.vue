@@ -73,7 +73,10 @@
 
         <CollapsibleContent class="card-content">
             <div v-if="tabs.length === 0" class="emptyTabs">{{ t('tabsCard.emptyTabs') }}</div>
-            <div v-for="tab in tabs" :key="tab.id" class="tabItem" @click="onSelectGroup(tab.id)">
+            <div v-for="tab in tabs" :key="tab.id" class="tabItem" :class="{ hasGroup: tab.browserGroupId != null && tab.browserGroupId > -1 }" @click="onSelectGroup(tab.id)">
+                <span v-if="tab.browserGroupId != null && tab.browserGroupId > -1" class="groupStrip" :style="{ '--group-color': tab.browserGroupColor ?? 'grey' }">
+                    <span class="groupTile">{{ tab.browserGroupTitle }}</span>
+                </span>
                 <SmartImage :src="tab.favicon" :domain="tab.domain" :width="18" :height="18" />
                 <a class="tabTitle" :href="tab.url" :title="tab.url" target="_blank" @click.stop>{{ tab.title }}</a>
                 <span class="tabUrl">{{ tab.domain }}</span>
@@ -144,7 +147,7 @@ import { useShare } from '@/composables/useShare';
 
 const { t } = useI18n()
 const { getTabsByGroup } = useTabs()
-const { updateGroupCategory, toggleFavorite, removeGroup, removeTabFromGroup, selectGroup } = useTabGroups()
+const { updateGroupCategory, toggleFavorite, removeGroup, removeTabFromGroup, selectGroup, openGroupAsNative } = useTabGroups()
 const { list: categories } = useCategories()
 const { exportGroup, openImportDialog } = useExportImport()
 const { open: openShareDialog } = useShare()
@@ -199,11 +202,7 @@ function onSelectGroup(tabId?: string) {
         toggleFavorite(props.group.id)
     }
     async function openAllTabs() {
-        const urls = tabs.value.map(t => t.url)
-        if (urls.length === 0) return
-        for (const url of urls) {
-            await browser.tabs.create({ url, active: false })
-        }
+        await openGroupAsNative(props.group.id)
     }
 </script>
 
@@ -395,6 +394,47 @@ function onSelectGroup(tabId?: string) {
                 &:hover .tabActions {
                     opacity: 1;
                     transition-delay: 150ms;
+                }
+
+                .groupStrip {
+                    position: absolute;
+                    left: 0;
+                    top: 4px;
+                    bottom: 4px;
+                    width: 3px;
+                    background: var(--group-color);
+                    border-radius: 0 3px 3px 0;
+                    transition: width 180ms ease, border-radius 180ms ease;
+                    overflow: hidden;
+                    z-index: 1;
+
+                    .groupTile {
+                        display: none;
+                        position: absolute;
+                        left: 8px;
+                        top: 50%;
+                        transform: translateY(-50%);
+                        white-space: nowrap;
+                        font-size: 11px;
+                        font-weight: 600;
+                        color: #fff;
+                        line-height: 1;
+                    }
+                }
+
+                &:hover .groupStrip {
+                    width: auto;
+                    min-width: 80px;
+                    padding: 0 12px;
+                    border-radius: 8px;
+
+                    .groupTile {
+                        display: block;
+                    }
+                }
+
+                &:not(.hasGroup) .groupStrip {
+                    display: none;
                 }
             }
         }

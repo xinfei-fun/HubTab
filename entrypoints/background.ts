@@ -35,6 +35,17 @@ export default defineBackground(() => {
     const dashboardTab = allTabs.find(t => t.url === DASHBOARD_URL)
     const collectable = allTabs.filter(t => t.id !== dashboardTab?.id && isCollectable(t.url))
 
+    let groupMetaMap = new Map<number, { title?: string; color: string; collapsed: boolean }>()
+    if (typeof browser.tabGroups !== 'undefined') {
+      const windowId = allTabs[0]?.windowId
+      if (windowId != null) {
+        const nativeGroups = await browser.tabGroups.query({ windowId })
+        for (const g of nativeGroups) {
+          groupMetaMap.set(g.id, { title: g.title, color: g.color, collapsed: g.collapsed })
+        }
+      }
+    }
+
     if (collectable.length > 0) {
       const now = Date.now()
       const groupId = crypto.randomUUID()
@@ -43,11 +54,17 @@ export default defineBackground(() => {
       const tabs = collectable.map((tab, idx) => {
         const id = crypto.randomUUID()
         tabOrder.push(id)
+        const bgId = tab.groupId != null && tab.groupId > -1 ? tab.groupId : -1
+        const bgMeta = bgId > -1 ? (groupMetaMap.get(bgId) ?? null) : null
         return {
           id, groupId, categoryId: 'uncategorized',
           title: tab.title || '', url: tab.url || '',
           domain: extractDomain(tab.url || ''),
           favicon: tab.favIconUrl || `https://www.google.com/s2/favicons?domain=${extractDomain(tab.url || '')}&sz=32`, sortOrder: idx,
+          browserGroupId: bgId,
+          browserGroupTitle: bgMeta?.title ?? null,
+          browserGroupColor: bgMeta?.color ?? null,
+          browserGroupCollapsed: bgMeta?.collapsed ?? null,
           createdAt: now, updatedAt: now, deletedAt: null,
         }
       })

@@ -18,6 +18,10 @@ export interface Tab {
   domain: string
   favicon: string
   sortOrder: number
+  browserGroupId: number
+  browserGroupTitle: string | null
+  browserGroupColor: string | null
+  browserGroupCollapsed: boolean | null
   createdAt: number
   updatedAt: number
   deletedAt: number | null

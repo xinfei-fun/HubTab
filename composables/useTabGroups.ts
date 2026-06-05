@@ -79,7 +79,7 @@ function clearSelection() {
 
 async function addGroup(
   groupData: { categoryId: string; sourceBrowser?: string | null },
-  tabs: Omit<Tab, 'id' | 'groupId' | 'deletedAt'>[]
+  tabs: Omit<Tab, 'id' | 'groupId' | 'deletedAt' | 'browserGroupId' | 'browserGroupTitle' | 'browserGroupColor' | 'browserGroupCollapsed'>[]
 ) {
   const now = Date.now()
   const groupId = crypto.randomUUID()
@@ -107,6 +107,10 @@ async function addGroup(
       domain: tab.domain,
       favicon: tab.favicon,
       sortOrder: idx,
+      browserGroupId: -1,
+      browserGroupTitle: null,
+      browserGroupColor: null,
+      browserGroupCollapsed: null,
       createdAt: now,
       updatedAt: now,
       deletedAt: null,
@@ -165,6 +169,52 @@ async function removeTabFromGroup(tabId: string, groupId: string) {
   })
 }
 
+async function openGroupAsNative(groupId: string) {
+  const tabs = allTabs.value.filter(t => t.groupId === groupId && !t.deletedAt)
+  if (tabs.length === 0) return
+
+  const supportsTabGroups = typeof browser.tabGroups !== 'undefined'
+  if (!supportsTabGroups) {
+    for (const tab of tabs) {
+      await browser.tabs.create({ url: tab.url, active: false })
+    }
+    return
+  }
+
+  const groupMap = new Map<number, Tab[]>()
+  const ungrouped: Tab[] = []
+
+  for (const tab of tabs) {
+    if (tab.browserGroupId != null && tab.browserGroupId > -1) {
+      if (!groupMap.has(tab.browserGroupId)) groupMap.set(tab.browserGroupId, [])
+      groupMap.get(tab.browserGroupId)!.push(tab)
+    } else {
+      ungrouped.push(tab)
+    }
+  }
+
+  for (const [, groupTabs] of groupMap) {
+    const createdIds: number[] = []
+    for (const tab of groupTabs) {
+      const created = await browser.tabs.create({ url: tab.url, active: false })
+      if (created?.id != null) createdIds.push(created.id)
+    }
+    if (createdIds.length > 0) {
+      const nativeGroupId: number = await browser.tabs.group({ tabIds: createdIds as [number, ...number[]] })
+      const first = groupTabs[0]
+      await browser.tabGroups.update(nativeGroupId, {
+        title: first.browserGroupTitle ?? undefined,
+        color: (first.browserGroupColor as any) ?? undefined,
+        collapsed: first.browserGroupCollapsed ?? undefined,
+      })
+    }
+  }
+
+  for (const tab of ungrouped) {
+    await browser.tabs.create({ url: tab.url, active: false })
+  }
+}
+
 export function useTabGroups() {
   return {
     activeNav,
@@ -182,5 +232,6 @@ export function useTabGroups() {
     toggleFavorite,
     removeGroup,
     removeTabFromGroup,
+    openGroupAsNative,
   }
 }
