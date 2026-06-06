@@ -170,7 +170,9 @@ async function removeTabFromGroup(tabId: string, groupId: string) {
 }
 
 async function openGroupAsNative(groupId: string) {
-  const tabs = allTabs.value.filter(t => t.groupId === groupId && !t.deletedAt)
+  const tabs = allTabs.value
+    .filter(t => t.groupId === groupId && !t.deletedAt)
+    .sort((a, b) => a.sortOrder - b.sortOrder)
   if (tabs.length === 0) return
 
   const supportsTabGroups = typeof browser.tabGroups !== 'undefined'
@@ -181,38 +183,45 @@ async function openGroupAsNative(groupId: string) {
     return
   }
 
-  const groupMap = new Map<number, Tab[]>()
-  const ungrouped: Tab[] = []
-
+  const created: { tabId: number; browserGroupId: number; title: string | null; color: string | null; collapsed: boolean | null }[] = []
   for (const tab of tabs) {
-    if (tab.browserGroupId != null && tab.browserGroupId > -1) {
-      if (!groupMap.has(tab.browserGroupId)) groupMap.set(tab.browserGroupId, [])
-      groupMap.get(tab.browserGroupId)!.push(tab)
-    } else {
-      ungrouped.push(tab)
-    }
-  }
-
-  for (const [, groupTabs] of groupMap) {
-    const createdIds: number[] = []
-    for (const tab of groupTabs) {
-      const created = await browser.tabs.create({ url: tab.url, active: false })
-      if (created?.id != null) createdIds.push(created.id)
-    }
-    if (createdIds.length > 0) {
-      const nativeGroupId: number = await browser.tabs.group({ tabIds: createdIds as [number, ...number[]] })
-      const first = groupTabs[0]
-      await browser.tabGroups.update(nativeGroupId, {
-        title: first.browserGroupTitle ?? undefined,
-        color: (first.browserGroupColor as any) ?? undefined,
-        collapsed: first.browserGroupCollapsed ?? undefined,
+    const result = await browser.tabs.create({ url: tab.url, active: false })
+    if (result?.id != null) {
+      created.push({
+        tabId: result.id,
+        browserGroupId: tab.browserGroupId,
+        title: tab.browserGroupTitle,
+        color: tab.browserGroupColor,
+        collapsed: tab.browserGroupCollapsed,
       })
     }
   }
 
-  for (const tab of ungrouped) {
-    await browser.tabs.create({ url: tab.url, active: false })
+  const groupOps: Promise<void>[] = []
+  let i = 0
+  while (i < created.length) {
+    const entry = created[i]
+    if (entry.browserGroupId > -1) {
+      const groupTabIds: number[] = [entry.tabId]
+      let j = i + 1
+      while (j < created.length && created[j].browserGroupId === entry.browserGroupId) {
+        groupTabIds.push(created[j].tabId)
+        j++
+      }
+      groupOps.push((async () => {
+        const nativeGroupId = await browser.tabs.group({ tabIds: groupTabIds as [number, ...number[]] })
+        await browser.tabGroups.update(nativeGroupId, {
+          title: entry.title ?? undefined,
+          color: (entry.color as any) ?? undefined,
+          collapsed: entry.collapsed ?? undefined,
+        })
+      })())
+      i = j
+    } else {
+      i++
+    }
   }
+  await Promise.all(groupOps)
 }
 
 export function useTabGroups() {
