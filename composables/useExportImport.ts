@@ -6,6 +6,7 @@ import { useCategories } from './useCategories'
 import { useDb } from './useDb'
 import { detectBrowser } from './useBrowser'
 import type { ParseResult, ParsedGroup, ParsedTab } from '@/types'
+import logoSvg from '@/assets/logo.svg?raw'
 
 let t: ReturnType<typeof useI18n>['t'] | null = null
 
@@ -15,6 +16,18 @@ const importDialogGroupId = ref<string | null>(null)
 const importDialogMode = ref<ImportMode>('create-groups')
 const WORKER_URL = 'https://worker.hubtab.hubgpt.cc'
 const PLACEHOLDER = "data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%3E%3Crect%20fill=%27%23e2e8f0%27%20width=%2716%27%20height=%2716%27%20rx=%272%27/%3E%3C/svg%3E"
+
+const CATEGORY_NAME_EN: Record<string, string> = {
+  'category.uncategorized': 'Default',
+  'category.work': 'Work',
+  'category.personal': 'Personal',
+  'category.study': 'Study',
+}
+
+function getCategoryNameEn(cat: { name: string; nameKey?: string }): string {
+  if (cat.nameKey && CATEGORY_NAME_EN[cat.nameKey]) return CATEGORY_NAME_EN[cat.nameKey]
+  return cat.name
+}
 
 export type ImportMode = 'create-groups' | 'append-to-group'
 
@@ -168,7 +181,7 @@ function buildExportHtml(
 	  <div class="shell">
 	    <div class="header">
 	      <div class="brand">
-	        <svg class="logo" width="30" height="30" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="23" y="21" width="210" height="214" rx="45" fill="url(#paint0_linear_2034_174)"/><path d="M86 79C86 70.7157 92.7157 64 101 64H185C194.389 64 202 71.6112 202 81V155C202 162.18 196.18 168 189 168H86V79Z" fill="url(#paint1_linear_2034_174)"/><path d="M67 101C67 94.3726 72.3726 89 79 89H164C172.284 89 179 95.7157 179 104V175C179 181.627 173.627 187 167 187H67V101Z" fill="url(#paint2_linear_2034_174)"/><path d="M53 129C53 121.268 59.268 115 67 115H141C148.732 115 155 121.268 155 129V192C155 198.627 149.627 204 143 204H69C60.1634 204 53 196.837 53 188V129Z" fill="url(#paint3_linear_2034_174)"/><path opacity="0.9" d="M120 135C123.314 135 126 137.686 126 141V179C126 182.314 123.314 185 120 185C116.686 185 114 182.314 114 179V165H94V179C94 182.314 91.3137 185 88 185C84.6863 185 82 182.314 82 179V141C82 137.686 84.6863 135 88 135C91.3137 135 94 137.686 94 141V155H114V141C114 137.686 116.686 135 120 135Z" fill="#162034"/><defs><linearGradient id="paint0_linear_2034_174" x1="128" y1="21" x2="128" y2="235" gradientUnits="userSpaceOnUse"><stop stop-color="#07101F"/><stop offset="1" stop-color="#0B1521"/></linearGradient><linearGradient id="paint1_linear_2034_174" x1="86" y1="64" x2="202" y2="168" gradientUnits="userSpaceOnUse"><stop stop-color="#3244E3"/><stop offset="1" stop-color="#8C77D6"/></linearGradient><linearGradient id="paint2_linear_2034_174" x1="179" y1="92" x2="67" y2="187" gradientUnits="userSpaceOnUse"><stop stop-color="#2264F8"/><stop offset="1" stop-color="#2383F6"/></linearGradient><linearGradient id="paint3_linear_2034_174" x1="104" y1="115" x2="104" y2="204" gradientUnits="userSpaceOnUse"><stop stop-color="#FBFCFC"/><stop offset="1" stop-color="#F9F9FA"/></linearGradient></defs></svg>
+	        ${logoSvg.replace('<svg', '<svg class="logo"')}
 	        <h1>HubTab Export</h1>
 	      </div>
 	      <div class="meta">
@@ -354,7 +367,7 @@ export function useExportImport() {
   const db = useDb()
 
   function exportAll() {
-    const catMap = new Map(categories.value.map(c => [c.id, c.name]))
+    const catMap = new Map(categories.value.map(c => [c.id, getCategoryNameEn(c)]))
     const catGroups = new Map<string, ExportGroup[]>()
 
     for (const g of allGroups.value) {
@@ -384,7 +397,7 @@ export function useExportImport() {
   function exportGroup(groupId: string) {
     const group = allGroups.value.find(g => g.id === groupId)
     if (!group) return
-    const catMap = new Map(categories.value.map(c => [c.id, c.name]))
+    const catMap = new Map(categories.value.map(c => [c.id, getCategoryNameEn(c)]))
     const catName = catMap.get(group.categoryId) || group.categoryId
     const tabs = getTabsByGroup(groupId).map(t => ({ title: t.title, url: t.url, favicon: t.favicon, domain: t.domain }))
     if (tabs.length === 0) return

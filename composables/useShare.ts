@@ -50,6 +50,18 @@ function saveCache(url: string) {
   } catch { /* ignore */ }
 }
 
+const CATEGORY_NAME_EN: Record<string, string> = {
+  'category.uncategorized': 'Default',
+  'category.work': 'Work',
+  'category.personal': 'Personal',
+  'category.study': 'Study',
+}
+
+function getCategoryNameEn(cat: { name: string; nameKey?: string }): string {
+  if (cat.nameKey && CATEGORY_NAME_EN[cat.nameKey]) return CATEGORY_NAME_EN[cat.nameKey]
+  return cat.name
+}
+
 function buildPayload() {
   const { allGroups } = useTabGroups()
   const { getTabsByGroup } = useTabs()
@@ -59,7 +71,7 @@ function buildPayload() {
     const group = allGroups.value.find(g => g.id === shareGroupId.value)
     if (!group) return null
     const cat = categories.value.find(c => c.id === group.categoryId)
-    const catName = cat?.name || group.categoryId
+    const catName = cat ? getCategoryNameEn(cat) : group.categoryId
     return {
       type: 'group',
       title: catName + ' · ' + new Date(group.createdAt).toISOString().slice(0, 10),
@@ -74,7 +86,7 @@ function buildPayload() {
     }
   }
 
-  const catMap = new Map(categories.value.map(c => [c.id, c.name]))
+  const catMap = new Map(categories.value.map(c => [c.id, getCategoryNameEn(c)]))
   const catGroups = new Map<string, Array<{ title: string; tabs: Array<{ title: string; url: string; domain: string; favicon: string }> }>>()
 
   for (const g of allGroups.value) {
