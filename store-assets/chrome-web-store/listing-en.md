@@ -4,42 +4,37 @@
 
 ---
 
-HubTab — Keep tabs organized. Your browser's tab management hub.
+HubTab — Your browser tab collection hub.
 
-We've all been there: dozens of tabs open, browser sluggish, memory maxed out, and the one page you need from yesterday is buried somewhere. HubTab solves this.
+Too many open tabs, a sluggish browser, and pages you cannot quite bring yourself to close? HubTab saves all tabs in the current window with one click, then closes the original tabs to free up memory while keeping everything easy to find later.
 
-One click to save, organize, and reclaim your memory
-Click the HubTab icon once. Every tab in your current window is saved into a group and then closed — freeing up memory instantly. All your saved content lives in your browser's local database, ready to be searched, organized, exported, or shared whenever you need it.
-
-Privacy-first by design
-HubTab requires no account. No cloud servers. No data leaves your browser — ever — unless you explicitly choose to share a link. We request only one browser permission ("tabs") to read and close your open tabs. We do not access your history, bookmarks, cookies, or anything else. Your data is yours.
+Saved tabs live in your local browser database. From the dashboard, you can search, organize, favorite, import, export, reopen, or share them whenever you need.
 
 Features
 
-- One-Click Collect: Click the extension icon to instantly save all tabs in the current window into a group. Original tabs are closed to free memory.
+- One-click collect: Click the extension icon to save every tab in the current window into a group, then close the original tabs.
+- Native tab group restore: Preserve Chrome tab group titles, colors, and collapsed states, then restore the original structure when reopening.
+- Fast search: Search saved tabs by title or URL, with Ctrl+K / Cmd+K for quick access.
+- Simple organization: Manage groups by Work, Personal, Study, or favorites.
+- Import and export: Export groups as offline HTML files, or paste link lists to import them back.
+- Share links: Generate shareable links for a group or your full collection, with optional 4-digit passcode protection.
+- Overview dashboard: See saved tab counts, popular sites, category distribution, and recent trends.
 
-- Smart Categories: Built-in categories for Work, Personal, and Study, with custom categories coming soon. Organize tab groups by project, topic, or timeframe.
+Privacy and permissions
 
-- Full-Text Search: Search all saved tabs by title or URL. Press Ctrl+K / Cmd+K to bring up the search box from anywhere. Find what you need in seconds.
+HubTab requires no account and no cloud server. Your tab data stays in your local browser by default. It only leaves your device if you choose to use the share feature.
 
-- Overview Dashboard: Total tabs saved, new groups this week, Top 5 most-saved sites, category distribution donut chart, and 7-day collection trend — all at a glance.
+HubTab uses browser permissions only for core features:
 
-- Export: Download single groups or your entire collection as self-contained HTML files. Each export includes both a visual browse view and a plain-text view — the text view doubles as an import-ready format.
+- "tabs": read tab titles and URLs in the current window, close tabs after they are saved, and reopen saved tabs when requested.
+- "tabGroups": read and restore Chrome native tab group titles, colors, and collapsed states.
 
-- Import: Paste tab lists in "url | title" format. HubTab auto-detects group boundaries (blank lines), validates URLs, and resolves missing page titles. Append to existing groups or create new ones.
-
-- Share: Generate a shareable link for a single group or your entire collection. Optional 4-digit passcode protection. Links expire automatically after 30 days.
-
-- Favorites & Recent: Star important groups for quick access. The "Recent" view surfaces groups created in the last 24 hours.
-
-- Bilingual: Auto-detects browser language. English by default, with automatic Chinese (Simplified) for Chinese-language browsers.
+HubTab does not access your browsing history, bookmarks, or cookies.
 
 How to use
 
 1. Click the HubTab icon in your browser toolbar
-2. All tabs in the current window are saved to a new group and then closed
-3. Browse, search, organize, export, or share your saved tabs from the dashboard that opens automatically
-
-HubTab requires only one browser permission — "tabs" — used solely to read and close tabs in your current window. No background tracking. No data uploads. No account needed. Your tab data stays on your device, always.
+2. The current window's tabs are saved into a group
+3. Use the dashboard to search, organize, export, or share your saved tabs
 
 Help Center: https://hubtab.hubgpt.cc/help.html
