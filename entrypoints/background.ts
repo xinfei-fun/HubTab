@@ -16,6 +16,7 @@ function isCollectable(url?: string): boolean {
   if (!url) return false
   return !url.startsWith('chrome://') &&
     !url.startsWith('chrome-extension://') &&
+    !url.startsWith('file://') &&
     !url.startsWith('about:') &&
     url !== DASHBOARD_URL
 }
