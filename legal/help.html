@@ -30,27 +30,40 @@
       height: 56px;
     }
     .nav-logo {
-      font-size: 18px; font-weight: 700; color: #1372FD;
-      text-decoration: none; letter-spacing: -0.3px;
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none;
+    }
+    .nav-logo-img {
+      width: 40px; height: 40px;
+      object-fit: contain; object-position: center;
+      flex: none;
+    }
+    .nav-logo-text {
+      display: flex; flex-direction: column;
+      justify-content: center; gap: 2px;
+      line-height: 1.2;
+    }
+    .nav-logo-title {
+      font-size: 18px; font-weight: 700; color: #1a1a1a;
+      letter-spacing: -0.3px;
+    }
+    .nav-logo-desc {
+      font-size: 12px; color: #8A93A5;
     }
     .nav-links { display: flex; gap: 24px; align-items: center; }
-    .nav-links a {
-      font-size: 13px; color: #718096; text-decoration: none;
-      transition: color .15s;
-    }
-    .nav-links a:hover { color: #1372FD; }
 
-    .lang-toggle { display: flex; gap: 4px; align-items: center; }
-    .lang-toggle button {
-      font-size: 12px; font-family: inherit;
-      padding: 5px 10px; border: 1px solid #e2e8f0;
-      border-radius: 6px; cursor: pointer; background: none;
-      color: #718096; transition: all .15s;
+    .lang-toggle {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 32px; padding: 0 10px;
+      border: 0; border-radius: 8px;
+      background: transparent; cursor: pointer;
+      color: #a0a8b8; font-size: 13px; font-weight: 500;
+      font-family: inherit;
+      transition: background-color .2s, color .2s;
     }
-    .lang-toggle button:hover { border-color: #1372FD; color: #1372FD; }
-    .lang-toggle button.active {
-      background: #1372FD; color: #fff; border-color: #1372FD;
-      cursor: default;
+    .lang-toggle:hover { background: #F2F6FF; color: #1372FD; }
+    .lang-toggle .globe-icon {
+      width: 14px; height: 14px; flex: none;
     }
 
     .lang-content { display: none; }
@@ -102,6 +115,27 @@
       opacity: 0; transition: opacity .2s;
     }
     .step:hover::before { opacity: 1; }
+
+    /* ---------- screenshots ---------- */
+    .screenshot-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px;
+    }
+    .screenshot-item {
+      background: #fff; border: 1px solid #edf0f3; border-radius: 12px;
+      overflow: hidden; transition: box-shadow .2s;
+    }
+    .screenshot-item:hover { box-shadow: 0 2px 16px rgba(0,0,0,0.05); }
+    .screenshot-item img {
+      width: 100%; height: auto; display: block;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .screenshot-caption {
+      padding: 12px 16px; font-size: 12px; color: #64748b;
+      line-height: 1.5;
+    }
+    .screenshot-caption strong {
+      display: block; font-size: 13px; color: #1A202C; margin-bottom: 4px;
+    }
     .step-num {
       display: inline-flex; align-items: center; justify-content: center;
       width: 36px; height: 36px; border-radius: 10px;
@@ -201,12 +235,12 @@
   </style>
   <script>
     (function() {
-      var saved = localStorage.getItem('hubtab-lang');
+      var saved = localStorage.getItem('hubtab-locale');
       var lang;
-      if (saved === 'zh' || saved === 'en') {
+      if (saved === 'zh-CN' || saved === 'en') {
         lang = saved;
-      } else if (navigator.language.toLowerCase().startsWith('zh')) {
-        lang = 'zh';
+      } else if (navigator.language.startsWith('zh')) {
+        lang = 'zh-CN';
       } else {
         lang = 'en';
       }
@@ -219,12 +253,22 @@
 
 <div class="nav">
   <div class="nav-inner">
-    <a class="nav-logo" href="https://hubtab.hubgpt.cc">HubTab</a>
+    <a class="nav-logo" href="https://hubtab.hubgpt.cc">
+      <img class="nav-logo-img" src="logo.svg" alt="HubTab logo">
+      <span class="nav-logo-text">
+        <span class="nav-logo-title">HubTab</span>
+        <span class="nav-logo-desc" data-i18n="tagline"></span>
+      </span>
+    </a>
     <div class="nav-links">
-      <div class="lang-toggle">
-        <button id="btn-zh">中文</button>
-        <button id="btn-en">EN</button>
-      </div>
+      <button id="lang-toggle" class="lang-toggle" type="button">
+        <svg class="globe-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="2" y1="12" x2="22" y2="12"/>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        </svg>
+        <span id="lang-label">EN</span>
+      </button>
     </div>
   </div>
 </div>
@@ -243,6 +287,7 @@
     <!-- toc -->
     <div class="toc">
       <a href="#quickstart-zh">快速入门</a>
+      <a href="#screenshots-zh">界面预览</a>
       <a href="#features-zh">功能介绍</a>
       <a href="#shortcuts-zh">快捷键</a>
       <a href="#faq-zh">常见问题</a>
@@ -276,6 +321,34 @@
       </div>
     </div>
 
+    <!-- screenshots -->
+    <div class="section" id="screenshots-zh">
+      <h2 class="section-title">界面预览</h2>
+      <p class="section-desc">以下几张截图展示了 HubTab 的主要界面和操作流程。</p>
+      <div class="screenshot-grid">
+        <div class="screenshot-item">
+          <img src="images/dashboard.png" alt="数据总览面板" loading="lazy">
+          <div class="screenshot-caption"><strong>数据总览面板</strong>统计卡片（收纳总数、本周新增）、分类分布环形图、近 7 天趋势柱状图、热门站点 Top 5 排行。</div>
+        </div>
+        <div class="screenshot-item">
+          <img src="images/group.png" alt="标签组列表与详情" loading="lazy">
+          <div class="screenshot-caption"><strong>标签组列表与详情</strong>左侧标签组卡片列表，右侧详情面板展示标签预览与页面截图。</div>
+        </div>
+        <div class="screenshot-item">
+          <img src="images/search.png" alt="全局搜索" loading="lazy">
+          <div class="screenshot-caption"><strong>全局搜索 (⌘K)</strong>搜索下拉结果：匹配标签的图标、标题和域名，支持分类筛选。</div>
+        </div>
+        <div class="screenshot-item">
+          <img src="images/share.png" alt="分享与导出" loading="lazy">
+          <div class="screenshot-caption"><strong>分享与导出</strong>生成分享链接（可选 4 位密码保护），30 天有效；支持导出全部或单个标签组。</div>
+        </div>
+        <div class="screenshot-item">
+          <img src="images/import.png" alt="导入标签" loading="lazy">
+          <div class="screenshot-caption"><strong>导入标签</strong>粘贴 URL 列表批量导入，支持智能解析标题和实时校验。</div>
+        </div>
+      </div>
+    </div>
+
     <!-- features -->
     <div class="section" id="features-zh">
       <h2 class="section-title">功能介绍</h2>
@@ -304,7 +377,7 @@
         <div class="card">
           <div class="card-icon">&#x1F4E4;</div>
           <h4>导出备份</h4>
-          <p>将全部或单个标签组导出为书签 HTML 文件，可在其他浏览器中导入。</p>
+          <p>将全部或单个标签组导出为自包含 HTML 文件，方便离线查看和归档保存。</p>
         </div>
         <div class="card">
           <div class="card-icon">&#x1F517;</div>
@@ -343,15 +416,15 @@
         </div>
         <div class="faq-item">
           <div class="faq-q">卸载扩展后数据会丢失吗？</div>
-          <div class="faq-a"><div class="faq-a-inner">会。卸载扩展时浏览器会自动清除所有关联的本地数据。建议在卸载前使用「导出」功能备份数据为书签 HTML 文件。</div></div>
+          <div class="faq-a"><div class="faq-a-inner">会。卸载扩展时浏览器会自动清除所有关联的本地数据。建议在卸载前使用「导出」功能备份数据为 HTML 文件。</div></div>
         </div>
         <div class="faq-item">
           <div class="faq-q">如何备份或迁移数据？</div>
-          <div class="faq-a"><div class="faq-a-inner">使用控制台右上角的分享菜单 →「导出全部」，将标签数据导出为标准的 Netscape 书签 HTML 格式。该文件可在 Chrome、Firefox、Edge 等浏览器中直接导入。</div></div>
+          <div class="faq-a"><div class="faq-a-inner">使用控制台右上角的分享菜单 →「导出全部」，将标签数据导出为自包含的 HTML 文件，可在任意浏览器中打开查看。如需在不同设备间迁移，可使用导出后通过导入功能（支持纯文本格式：每行一条 <code>URL | 标题</code>）将数据恢复到另一台设备。</div></div>
         </div>
         <div class="faq-item">
           <div class="faq-q">支持多设备同步吗？</div>
-          <div class="faq-a"><div class="faq-a-inner">目前暂不支持云同步。可以通过导出/导入功能在不同设备间手动迁移数据。云同步功能正在规划中。</div></div>
+          <div class="faq-a"><div class="faq-a-inner">目前暂不支持云同步。可以通过导出（自包含 HTML 文件）+ 导入（纯文本格式）功能在不同设备间手动迁移数据。云同步功能正在规划中。</div></div>
         </div>
         <div class="faq-item">
           <div class="faq-q">收纳后浏览器标签为什么关闭了？</div>
@@ -364,11 +437,6 @@
         <div class="faq-item">
           <div class="faq-q">可以批量管理标签吗？</div>
           <div class="faq-a"><div class="faq-a-inner">可以。在标签组详情面板中可逐个删除标签，或使用「全部打开」一次性恢复所有标签。导出/导入功能支持批量级别的管理操作。</div></div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q">标签组能改名吗？</div>
-          <div class="faq-a"><div class="faq-a-inner">目前标签组以收纳时间自动命名，重命名和编辑功能正在开发中，将在后续版本上线。</div></div>
-        </div>
       </div>
     </div>
 
@@ -393,6 +461,7 @@
     <!-- toc -->
     <div class="toc">
       <a href="#quickstart-en">Quick Start</a>
+      <a href="#screenshots-en">Screenshots</a>
       <a href="#features-en">Features</a>
       <a href="#shortcuts-en">Shortcuts</a>
       <a href="#faq-en">FAQ</a>
@@ -426,6 +495,34 @@
       </div>
     </div>
 
+    <!-- screenshots -->
+    <div class="section" id="screenshots-en">
+      <h2 class="section-title">Screenshots</h2>
+      <p class="section-desc">Visual walkthrough of HubTab's main interface and workflows.</p>
+      <div class="screenshot-grid">
+        <div class="screenshot-item">
+          <img src="images/dashboard.png" alt="Dashboard stats panel" loading="lazy">
+          <div class="screenshot-caption"><strong>Dashboard Stats Panel</strong>Stat cards (total saved, new this week), category distribution donut chart, 7-day trend bar chart, and Top 5 sites.</div>
+        </div>
+        <div class="screenshot-item">
+          <img src="images/group.png" alt="Tab group list and detail" loading="lazy">
+          <div class="screenshot-caption"><strong>Tab Group List &amp; Detail</strong>Tab group cards on the left, detail panel with tab previews and page screenshots on the right.</div>
+        </div>
+        <div class="screenshot-item">
+          <img src="images/search.png" alt="Global search" loading="lazy">
+          <div class="screenshot-caption"><strong>Global Search (⌘K)</strong>Search dropdown showing matched tabs with favicons, titles, and domains. Supports category filtering.</div>
+        </div>
+        <div class="screenshot-item">
+          <img src="images/share.png" alt="Share and export" loading="lazy">
+          <div class="screenshot-caption"><strong>Share &amp; Export</strong>Generate shareable links with optional 4-digit passcode (30-day expiry). Export all or individual tab groups.</div>
+        </div>
+        <div class="screenshot-item">
+          <img src="images/import.png" alt="Import tabs" loading="lazy">
+          <div class="screenshot-caption"><strong>Import Tabs</strong>Paste URL lists for bulk import, with smart title resolution and real-time validation.</div>
+        </div>
+      </div>
+    </div>
+
     <!-- features -->
     <div class="section" id="features-en">
       <h2 class="section-title">Features</h2>
@@ -454,7 +551,7 @@
         <div class="card">
           <div class="card-icon">&#x1F4E4;</div>
           <h4>Export &amp; Backup</h4>
-          <p>Export all or selected tab groups as a bookmark HTML file for backup or browser import.</p>
+          <p>Export all or selected tab groups as a self-contained HTML file for offline viewing and archival.</p>
         </div>
         <div class="card">
           <div class="card-icon">&#x1F517;</div>
@@ -493,15 +590,15 @@
         </div>
         <div class="faq-item">
           <div class="faq-q">Will I lose data if I uninstall the extension?</div>
-          <div class="faq-a"><div class="faq-a-inner">Yes. Uninstalling the extension will cause your browser to delete all associated local data. We recommend using the Export feature to back up your data as a bookmark HTML file before uninstalling.</div></div>
+          <div class="faq-a"><div class="faq-a-inner">Yes. Uninstalling the extension will cause your browser to delete all associated local data. We recommend using the Export feature to back up your data as an HTML file before uninstalling.</div></div>
         </div>
         <div class="faq-item">
           <div class="faq-q">How do I back up or migrate my data?</div>
-          <div class="faq-a"><div class="faq-a-inner">Use the Share menu in the top-right corner of the dashboard and select "Export All". This generates a standard Netscape bookmark HTML file that can be imported into Chrome, Firefox, Edge, and other browsers.</div></div>
+          <div class="faq-a"><div class="faq-a-inner">Use the Share menu in the top-right corner of the dashboard and select "Export All". This exports your tab data as a self-contained HTML file that can be opened in any browser for offline viewing. To migrate between devices, export from one device and use the Import feature (supports plain text format: one <code>URL | Title</code> per line) to restore data on another device.</div></div>
         </div>
         <div class="faq-item">
           <div class="faq-q">Does it support cross-device sync?</div>
-          <div class="faq-a"><div class="faq-a-inner">Cloud sync is not yet available. You can manually migrate data between devices using the Export/Import feature. Cloud sync is on the roadmap.</div></div>
+          <div class="faq-a"><div class="faq-a-inner">Cloud sync is not yet available. You can manually migrate data between devices using Export (self-contained HTML file) and Import (plain text format). Cloud sync is on the roadmap.</div></div>
         </div>
         <div class="faq-item">
           <div class="faq-q">Why do my browser tabs close after saving?</div>
@@ -514,11 +611,6 @@
         <div class="faq-item">
           <div class="faq-q">Can I manage tabs in bulk?</div>
           <div class="faq-a"><div class="faq-a-inner">Yes. You can delete individual tabs from the detail panel, or use "Open All" to restore all tabs in a group at once. Export and import also operate at the group level.</div></div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q">Can I rename a tab group?</div>
-          <div class="faq-a"><div class="faq-a-inner">Tab groups are currently named by their save date. Renaming and editing are planned for a future release.</div></div>
-        </div>
       </div>
     </div>
 
@@ -533,22 +625,34 @@
 (function() {
   var lang = window.__hubtabLang;
 
+  var TAGLINES = {
+    'zh-CN': '标签管理助手',
+    'en': 'Tab Management Assistant'
+  };
+
   function setLang(l) {
     lang = l;
-    localStorage.setItem('hubtab-lang', l);
+    localStorage.setItem('hubtab-locale', l);
     document.documentElement.lang = l;
-    document.getElementById('content-zh').classList.toggle('visible', l === 'zh');
-    document.getElementById('content-en').classList.toggle('visible', l === 'en');
-    document.getElementById('btn-zh').classList.toggle('active', l === 'zh');
-    document.getElementById('btn-en').classList.toggle('active', l === 'en');
+    var dk = l === 'zh-CN' ? 'zh' : 'en';
+    document.getElementById('content-zh').classList.toggle('visible', dk === 'zh');
+    document.getElementById('content-en').classList.toggle('visible', dk === 'en');
+
+    var label = document.getElementById('lang-label');
+    if (label) label.textContent = l === 'zh-CN' ? '中文' : 'EN';
+
+    var tagline = document.querySelector('[data-i18n="tagline"]');
+    if (tagline) tagline.textContent = TAGLINES[l] || TAGLINES['en'];
+
     if (window.location.hash) {
-      var target = document.querySelector(window.location.hash + (l === 'zh' ? '-zh' : '-en'));
+      var target = document.querySelector(window.location.hash + '-' + dk);
       if (target) target.scrollIntoView({ behavior: 'smooth' });
     }
   }
 
-  document.getElementById('btn-zh').addEventListener('click', function() { setLang('zh'); });
-  document.getElementById('btn-en').addEventListener('click', function() { setLang('en'); });
+  document.getElementById('lang-toggle').addEventListener('click', function() {
+    setLang(lang === 'zh-CN' ? 'en' : 'zh-CN');
+  });
 
   // FAQ accordion
   document.querySelectorAll('.faq-q').forEach(function(q) {

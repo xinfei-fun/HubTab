@@ -151,6 +151,12 @@ onKeyStroke('k', (e) => {
   inputRef.value?.$el?.focus?.();
 });
 
+onKeyStroke('Escape', (e) => {
+  if (document.activeElement !== inputRef.value?.$el) return;
+  (e.target as HTMLElement)?.blur();
+  searchQuery.value = '';
+});
+
 watch(selectedTab, (tab) => {
   if (!tab) return
   window.open(tab.url, '_blank')
