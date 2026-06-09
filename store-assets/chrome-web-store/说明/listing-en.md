@@ -1,6 +1,6 @@
-# Chrome Web Store Detailed Description — English
+# Store Listing Detailed Description — English
 
-> Plain text below. Copy directly into the "Detailed description" field in the Chrome Developer Dashboard.
+> Plain text below. Copy directly into the "Detailed description" field in the store developer dashboard.
 
 ---
 
@@ -13,7 +13,7 @@ Saved tabs live in your local browser database. From the dashboard, you can sear
 Features
 
 - One-click collect: Click the extension icon to save every tab in the current window into a group, then close the original tabs.
-- Native tab group restore: Preserve Chrome tab group titles, colors, and collapsed states, then restore the original structure when reopening.
+- Native tab group restore: Preserve browser native tab group titles, colors, and collapsed states, then restore the original structure when reopening.
 - Fast search: Search saved tabs by title or URL, with Ctrl+K / Cmd+K for quick access.
 - Simple organization: Manage groups by Work, Personal, Study, or favorites.
 - Import and export: Export groups as offline HTML files, or paste link lists to import them back.
@@ -27,7 +27,7 @@ HubTab requires no account and no cloud server. Your tab data stays in your loca
 HubTab uses browser permissions only for core features:
 
 - "tabs": read tab titles and URLs in the current window, close tabs after they are saved, and reopen saved tabs when requested.
-- "tabGroups": read and restore Chrome native tab group titles, colors, and collapsed states.
+- "tabGroups": read and restore browser native tab group titles, colors, and collapsed states.
 
 HubTab does not access your browsing history, bookmarks, or cookies.
 
