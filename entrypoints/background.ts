@@ -14,11 +14,9 @@ function extractDomain(url: string): string {
 
 function isCollectable(url?: string): boolean {
   if (!url) return false
-  return !url.startsWith('chrome://') &&
-    !url.startsWith('chrome-extension://') &&
-    !url.startsWith('file://') &&
-    !url.startsWith('about:') &&
-    url !== DASHBOARD_URL
+  const internal = ['chrome://', 'chrome-extension://', 'edge://', 'opera://', 'brave://', 'file://', 'about:']
+  if (internal.some(p => url.startsWith(p))) return false
+  return url !== DASHBOARD_URL
 }
 
 export default defineBackground(() => {
@@ -80,7 +78,11 @@ export default defineBackground(() => {
       })
 
       const tabIds = collectable.map(t => t.id!).filter((id): id is number => id !== undefined)
-      await browser.tabs.remove(tabIds)
+      try {
+        await browser.tabs.remove(tabIds)
+      } catch (err) {
+        console.warn('[HubTab] Failed to close some tabs:', err)
+      }
     }
 
     if (dashboardTab) {
