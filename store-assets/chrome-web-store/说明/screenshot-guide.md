@@ -124,3 +124,19 @@ Chrome 开发者控制台上传位置：`商店信息` → `图块图片` 部分
 
   ▎ This extension uses the tabs permission solely for three core functions: (1) reading tab titles and URLs to collect them into a group; (2) closing tabs after they have been saved; (3) opening the HubTab 
   ▎ dashboard. The extension does not access browsing history, bookmarks, or cookies.
+
+## Edge 填写说明
+HubTab 是一个浏览器标签页收纳与管理扩展。安装后点击扩展图标会打开 dashboard 页面，用于查看、搜索、分类和管理已收纳的标签组。
+
+测试步骤：
+1. 安装扩展后，点击浏览器工具栏中的 HubTab 扩展图标。
+2. 扩展会在固定标签页中打开 Dashboard 页面。
+3. 可查看左侧分类导航、顶部搜索栏、同步状态区、标签组列表和详情面板。
+4. 点击任意标签组卡片，可在右侧详情面板查看该组内的标签列表和预览信息。
+5. 搜索框支持搜索已保存的标签内容。
+6. 当前版本不需要测试账号、密码或第三方登录。
+7. 当前版本主要使用浏览器本地 IndexedDB 存储数据，不依赖外部服务器。
+8. 如测试环境中没有示例数据，可打开 Dashboard 后按 F12 进入控制台，执行 __seed__() 生成本地测试数据。重复执行不会重复写入。
+
+权限说明：
+扩展仅将数据保存在浏览器本地 IndexedDB 中。当前版本无需用户登录，也不会要求测试人员提供任何外部服务账号。
