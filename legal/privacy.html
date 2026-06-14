@@ -104,15 +104,16 @@
 
   <h2>二、数据存储在哪里</h2>
   <p>标签页数据默认仅存储在您浏览器本地的 IndexedDB 数据库中。</p>
-  <p>以下两种情形涉及网络传输：</p>
+  <p>以下三种情形涉及网络传输：</p>
   <p><strong>分享功能</strong> — 当您主动使用"生成分享链接"功能时，所选标签组的标题和 URL 会上传到 Cloudflare 平台，生成的分享链接在 30 天后自动过期并删除。您可以为分享设置 4 位数字密码保护。此操作完全由您手动触发，不会自动分享任何数据。</p>
   <p><strong>页面预览</strong> — 当您在管理面板中查看标签详情时，扩展会将对应网页的 URL 发送到 HubTab 的后端服务（部署于 Cloudflare 平台），用于获取网页标题、描述和截图。后端服务会缓存结果 24 小时以提升性能，不会永久存储 URL 或页面内容。</p>
+  <p><strong>反馈功能</strong> — 当您主动点击「反馈」并提交表单时，您填写的反馈内容、可选联系方式，以及浏览器、系统、扩展版本、屏幕尺寸、时区等基础诊断信息会发送至 Tally，用于定位问题和改进产品。</p>
 
   <h2>三、数据如何使用</h2>
-  <p>数据仅用于在 HubTab 扩展内展示和管理您收纳的标签页，以及您主动触发的分享功能。不做任何其他用途。</p>
+  <p>数据仅用于在 HubTab 扩展内展示和管理您收纳的标签页、处理您主动触发的分享功能，以及回复和分析您主动提交的反馈。不做任何其他用途。</p>
 
   <h2>四、数据是否与第三方共享</h2>
-  <p>不。我们不会将您的任何数据分享、出售或传输给任何第三方。HubTab 不包含任何广告、追踪脚本或统计分析代码。后端服务均部署在 Cloudflare 平台，不经过其他第三方。</p>
+  <p>我们不会出售您的数据。除您主动提交反馈时由 Tally 处理反馈表单数据外，我们不会将您的数据分享或传输给其他第三方。HubTab 不包含任何广告、追踪脚本或统计分析代码。后端服务均部署在 Cloudflare 平台。</p>
 
   <h2>五、您的权利</h2>
   <p>您可以随时在扩展内删除任意已收纳的标签或分组。卸载 HubTab 扩展后，浏览器会自动清除扩展相关的全部本地数据。已生成的分享链接将在 30 天后自动失效，请注意已发出的链接无法提前撤销。</p>
@@ -135,15 +136,16 @@
 
   <h2>2. Where Data Is Stored</h2>
   <p>Tab data is stored exclusively in your browser's local IndexedDB database by default.</p>
-  <p>The following two scenarios involve network transmission:</p>
+  <p>The following three scenarios involve network transmission:</p>
   <p><strong>Share Feature</strong> — When you actively use the "Generate Share Link" feature, the titles and URLs of the selected tab group are uploaded to the Cloudflare platform. The generated share link automatically expires and is deleted after 30 days. You may set a 4-digit numeric passcode for additional protection. This action is entirely user-initiated; no data is shared automatically.</p>
   <p><strong>Page Preview</strong> — When viewing tab details in the dashboard, the extension sends the corresponding page URL to HubTab's backend service (hosted on the Cloudflare platform) to fetch the page title, description, and screenshot. Results are cached for 24 hours to improve performance. URLs and page content are not permanently stored.</p>
+  <p><strong>Feedback Feature</strong> — When you actively click "Feedback" and submit the form, the feedback content you enter, optional contact information, and basic diagnostic information such as browser, operating system, extension version, screen size, and timezone are sent to Tally to help diagnose issues and improve the product.</p>
 
   <h2>3. How Data Is Used</h2>
-  <p>Data is used solely to display and manage your saved tabs within the HubTab extension, and for the user-initiated share feature. It is never used for any other purpose.</p>
+  <p>Data is used solely to display and manage your saved tabs within the HubTab extension, handle user-initiated sharing, and respond to or analyze feedback you actively submit. It is never used for any other purpose.</p>
 
   <h2>4. Data Sharing With Third Parties</h2>
-  <p>No. We do not share, sell, or transfer any of your data to any third party. HubTab contains no advertisements, tracking scripts, or analytics code. All backend services are hosted on the Cloudflare platform and do not pass through other third parties.</p>
+  <p>We do not sell your data. Except for feedback form data processed by Tally when you actively submit feedback, we do not share or transfer your data to other third parties. HubTab contains no advertisements, tracking scripts, or analytics code. Backend services are hosted on the Cloudflare platform.</p>
 
   <h2>5. Your Rights</h2>
   <p>You may delete any saved tab or group at any time within the extension. Uninstalling HubTab will cause your browser to delete all associated local data. Share links expire automatically after 30 days; please note that issued links cannot be revoked early.</p>

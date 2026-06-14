@@ -66,6 +66,14 @@
     .lang-toggle .globe-icon {
       width: 14px; height: 14px; flex: none;
     }
+    .nav-feedback {
+      display: inline-flex; align-items: center;
+      height: 32px; padding: 0 10px;
+      border-radius: 8px; color: #64748b;
+      font-size: 13px; font-weight: 500; text-decoration: none;
+      transition: background-color .2s, color .2s;
+    }
+    .nav-feedback:hover { background: #F2F6FF; color: #1372FD; }
 
     .lang-content { display: none; }
     .lang-content.visible { display: block; }
@@ -219,6 +227,32 @@
     .faq-a-inner { padding: 0 20px 18px; }
     .faq-item.open .faq-a { max-height: 300px; }
 
+    /* ---------- feedback prompt ---------- */
+    .feedback-prompt {
+      margin-top: 28px; padding: 16px 18px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; background: #fff; border: 1px solid #edf0f3;
+      border-radius: 12px;
+    }
+    .feedback-prompt h3 {
+      margin: 0 0 3px; font-size: 14px; color: #1A202C;
+    }
+    .feedback-prompt p {
+      margin: 0; font-size: 12px; color: #94a3b8;
+    }
+    .feedback-prompt a {
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 34px; padding: 0 14px; flex: none;
+      border-radius: 8px; background: #E8EFFD; color: #1372FD;
+      font-size: 13px; font-weight: 650; text-decoration: none;
+      transition: background-color .15s, color .15s;
+    }
+    .feedback-prompt a:hover { background: #1372FD; color: #fff; text-decoration: none; }
+    @media (max-width: 640px) {
+      .feedback-prompt { align-items: stretch; flex-direction: column; }
+      .feedback-prompt a { width: 100%; }
+    }
+
     /* ---------- sticky toc ---------- */
     .toc {
       background: #fff; border: 1px solid #edf0f3; border-radius: 12px;
@@ -269,6 +303,7 @@
       </span>
     </a>
     <div class="nav-links">
+      <a class="nav-feedback feedback-link" href="https://tally.so/r/NpO8al" target="_blank" rel="noopener" data-zh="反馈" data-en="Feedback">Feedback</a>
       <button id="lang-toggle" class="lang-toggle" type="button">
         <svg class="globe-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="10"/>
@@ -452,6 +487,13 @@
           <div class="faq-a"><div class="faq-a-inner">可以。在标签组详情面板中可逐个删除标签，或使用「全部打开」一次性恢复所有标签。导出/导入功能支持批量级别的管理操作。</div></div>
         </div>
       </div>
+      <div class="feedback-prompt">
+        <div>
+          <h3>没找到答案？</h3>
+          <p>告诉我你遇到的问题或想要的功能，我会优先看这些反馈。</p>
+        </div>
+        <a class="feedback-link" href="https://tally.so/r/NpO8al" target="_blank" rel="noopener">提交反馈</a>
+      </div>
     </div>
 
     <div class="page-footer">
@@ -632,6 +674,13 @@
           <div class="faq-a"><div class="faq-a-inner">Yes. You can delete individual tabs from the detail panel, or use "Open All" to restore all tabs in a group at once. Export and import also operate at the group level.</div></div>
         </div>
       </div>
+      <div class="feedback-prompt">
+        <div>
+          <h3>Still need help?</h3>
+          <p>Tell us what happened or what you want next. These notes shape the roadmap.</p>
+        </div>
+        <a class="feedback-link" href="https://tally.so/r/NpO8al" target="_blank" rel="noopener">Send feedback</a>
+      </div>
     </div>
 
     <div class="page-footer">
@@ -649,6 +698,74 @@
     'zh-CN': '让标签井井有条',
     'en': 'Keep tabs organized'
   };
+  var FEEDBACK_FORM_URL = 'https://tally.so/r/NpO8al';
+  var HUBTAB_VERSION = '1.0.2';
+
+  function getBrowserInfo() {
+    var ua = navigator.userAgent;
+    var brands = navigator.userAgentData && navigator.userAgentData.brands;
+    var brand = brands && (
+      brands.find(function(item) { return item.brand === 'Google Chrome'; }) ||
+      brands.find(function(item) { return item.brand === 'Microsoft Edge'; }) ||
+      brands.find(function(item) { return item.brand.indexOf('Not') === -1 && item.brand !== 'Chromium'; }) ||
+      brands.find(function(item) { return item.brand.indexOf('Not') === -1; })
+    );
+    if (brand && brand.brand) {
+      return {
+        browser: brand.brand.replace('Google ', ''),
+        browserVersion: brand.version
+      };
+    }
+
+    var matchers = [
+      ['Edge', /Edg\/([\d.]+)/],
+      ['Firefox', /Firefox\/([\d.]+)/],
+      ['Chrome', /Chrome\/([\d.]+)/],
+      ['Safari', /Version\/([\d.]+).*Safari/]
+    ];
+
+    for (var i = 0; i < matchers.length; i += 1) {
+      var match = ua.match(matchers[i][1]);
+      if (match) return { browser: matchers[i][0], browserVersion: match[1] || '' };
+    }
+
+    return { browser: 'Other', browserVersion: '' };
+  }
+
+  function getOs() {
+    var ua = navigator.userAgent;
+    if (/Windows/i.test(ua)) return 'Windows';
+    if (/Mac OS X|Macintosh/i.test(ua)) return 'macOS';
+    if (/Android/i.test(ua)) return 'Android';
+    if (/iPhone|iPad|iPod/i.test(ua)) return 'iOS';
+    if (/Linux/i.test(ua)) return 'Linux';
+    return 'Other';
+  }
+
+  function buildFeedbackUrl() {
+    var info = getBrowserInfo();
+    var params = new URLSearchParams({
+      source: 'help',
+      version: HUBTAB_VERSION,
+      lang: lang,
+      browser: info.browser,
+      browserVersion: info.browserVersion,
+      os: getOs(),
+      screen: window.screen.width + 'x' + window.screen.height,
+      viewport: window.innerWidth + 'x' + window.innerHeight,
+      dpr: String(window.devicePixelRatio || 1),
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || ''
+    });
+
+    return FEEDBACK_FORM_URL + '?' + params.toString();
+  }
+
+  function updateFeedbackLinks() {
+    var url = buildFeedbackUrl();
+    document.querySelectorAll('.feedback-link').forEach(function(link) {
+      link.setAttribute('href', url);
+    });
+  }
 
   function setLang(l) {
     lang = l;
@@ -663,6 +780,10 @@
 
     var tagline = document.querySelector('[data-i18n="tagline"]');
     if (tagline) tagline.textContent = TAGLINES[l] || TAGLINES['en'];
+    document.querySelectorAll('[data-zh][data-en]').forEach(function(node) {
+      node.textContent = l === 'zh-CN' ? node.getAttribute('data-zh') : node.getAttribute('data-en');
+    });
+    updateFeedbackLinks();
 
     if (window.location.hash) {
       var target = document.querySelector(window.location.hash + '-' + dk);
@@ -680,6 +801,10 @@
       var item = q.parentElement;
       item.classList.toggle('open');
     });
+  });
+
+  document.querySelectorAll('.feedback-link').forEach(function(link) {
+    link.addEventListener('click', updateFeedbackLinks);
   });
 
   setLang(lang);
