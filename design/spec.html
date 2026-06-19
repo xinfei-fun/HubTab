@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <title>HubTab · Material 3 设计规范</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./tokens.css">
+  <link rel="stylesheet" href="./tokens.css?v=20260619-md3">
   <style>
     *, *::before, *::after { box-sizing: border-box; }
 
@@ -15,14 +15,13 @@
         "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       font-synthesis: none;
       text-rendering: optimizeLegibility;
-      scroll-behavior: smooth;
     }
 
     body {
       margin: 0;
       min-width: 320px;
       background: var(--md-sys-color-background);
-      color: var(--md-sys-color-on_surface);
+      color: var(--md-sys-color-on-surface);
       transition: background-color 180ms ease, color 180ms ease;
     }
 
@@ -30,8 +29,8 @@
     button { color: inherit; }
     a { color: inherit; }
     ::selection {
-      background: var(--md-sys-color-primary_container);
-      color: var(--md-sys-color-on_primary_container);
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
     }
 
     .skip-link {
@@ -40,9 +39,9 @@
       top: var(--md-sys-spacing-4);
       z-index: 100;
       padding: 10px 16px;
-      border-radius: var(--md-sys-radius-full);
-      background: var(--md-sys-color-inverse_surface);
-      color: var(--md-sys-color-inverse_on_surface);
+      border-radius: var(--md-sys-shape-corner-full);
+      background: var(--md-sys-color-inverse-surface);
+      color: var(--md-sys-color-inverse-on-surface);
       transform: translateY(-180%);
       transition: transform 160ms ease;
     }
@@ -58,8 +57,8 @@
       width: 272px;
       flex-direction: column;
       padding: 28px 20px 20px;
-      background: var(--md-sys-color-surface_container_low);
-      border-right: 1px solid color-mix(in srgb, var(--md-sys-color-outline_variant) 42%, transparent);
+      background: var(--md-sys-color-surface-container-low);
+      border-right: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 42%, transparent);
       transition: background-color 180ms ease, border-color 180ms ease;
     }
 
@@ -78,7 +77,7 @@
       place-items: center;
       border-radius: 14px;
       background: var(--md-sys-color-primary);
-      color: var(--md-sys-color-on_primary);
+      color: var(--md-sys-color-on-primary);
       font-size: 17px;
       font-weight: 700;
       letter-spacing: -0.04em;
@@ -95,14 +94,14 @@
     .brand-caption {
       display: block;
       margin-top: 2px;
-      color: var(--md-sys-color-on_surface_variant);
+      color: var(--md-sys-color-on-surface-variant);
       font-size: 11px;
       letter-spacing: 0.04em;
     }
 
     .nav-label {
       margin: 8px 12px 8px;
-      color: var(--md-sys-color-on_surface_variant);
+      color: var(--md-sys-color-on-surface-variant);
       font-size: 11px;
       font-weight: 650;
       letter-spacing: 0.08em;
@@ -120,23 +119,20 @@
       align-items: center;
       justify-content: space-between;
       padding: 0 14px;
-      border-radius: var(--md-sys-radius-full);
-      color: var(--md-sys-color-on_surface_variant);
-      font-size: 13px;
-      font-weight: 560;
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 14px;
+      font-weight: 500;
       text-decoration: none;
-      transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
+      transition: color 140ms ease;
     }
 
     .nav a:hover {
-      background: var(--md-sys-color-surface_container);
-      color: var(--md-sys-color-on_surface);
-      transform: translateX(2px);
+      color: var(--md-sys-color-on-surface);
     }
 
     .nav a.active {
-      background: var(--md-sys-color-secondary_container);
-      color: var(--md-sys-color-on_secondary_container);
+      color: var(--md-sys-color-primary);
+      font-weight: 650;
     }
 
     .nav a:focus-visible,
@@ -144,6 +140,12 @@
     [data-copy]:focus-visible {
       outline: 3px solid color-mix(in srgb, var(--md-sys-color-primary) 42%, transparent);
       outline-offset: 2px;
+    }
+
+    .nav-sub {
+      padding-left: 32px !important;
+      font-size: 12px !important;
+      min-height: 40px !important;
     }
 
     .nav-count {
@@ -170,8 +172,8 @@
       gap: 16px;
       padding: 5px 7px 5px 16px;
       border: 0;
-      border-radius: var(--md-sys-radius-full);
-      background: var(--md-sys-color-surface_container_highest);
+      border-radius: var(--md-sys-shape-corner-full);
+      background: var(--md-sys-color-surface-container-highest);
       cursor: pointer;
       transition: background-color 140ms ease, transform 140ms ease;
     }
@@ -182,15 +184,15 @@
       display: flex;
       gap: 2px;
       padding: 3px;
-      border-radius: var(--md-sys-radius-full);
-      background: var(--md-sys-color-surface_container_lowest);
+      border-radius: var(--md-sys-shape-corner-full);
+      background: var(--md-sys-color-surface-container-lowest);
     }
 
     .theme-option {
       min-width: 44px;
       padding: 6px 9px;
-      border-radius: var(--md-sys-radius-full);
-      color: var(--md-sys-color-on_surface_variant);
+      border-radius: var(--md-sys-shape-corner-full);
+      color: var(--md-sys-color-on-surface-variant);
       font-size: 10px;
       font-weight: 650;
       text-align: center;
@@ -198,14 +200,14 @@
 
     .theme-option.active {
       background: var(--md-sys-color-primary);
-      color: var(--md-sys-color-on_primary);
+      color: var(--md-sys-color-on-primary);
     }
 
     .sidebar-meta {
       display: flex;
       justify-content: space-between;
       padding: 0 10px;
-      color: var(--md-sys-color-on_surface_variant);
+      color: var(--md-sys-color-on-surface-variant);
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 10px;
       line-height: 1.5;
@@ -228,7 +230,7 @@
       align-items: end;
       min-height: 360px;
       padding: 54px 0 64px;
-      border-bottom: 1px solid color-mix(in srgb, var(--md-sys-color-outline_variant) 46%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 46%, transparent);
     }
 
     .hero h1 {
@@ -250,7 +252,7 @@
 
     .hero-copy p {
       margin: 0;
-      color: var(--md-sys-color-on_surface_variant);
+      color: var(--md-sys-color-on-surface-variant);
       font-size: 15px;
       line-height: 1.75;
     }
@@ -268,7 +270,7 @@
     }
 
     .hero-facts dt {
-      color: var(--md-sys-color-on_surface_variant);
+      color: var(--md-sys-color-on-surface-variant);
       font-size: 10px;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -284,7 +286,7 @@
     .section {
       scroll-margin-top: 28px;
       padding: 88px 0;
-      border-bottom: 1px solid color-mix(in srgb, var(--md-sys-color-outline_variant) 36%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 36%, transparent);
     }
 
     .section:last-child { border-bottom: 0; }
@@ -308,7 +310,7 @@
     .section-description {
       max-width: 640px;
       margin: 2px 0 0;
-      color: var(--md-sys-color-on_surface_variant);
+      color: var(--md-sys-color-on-surface-variant);
       font-size: 14px;
       line-height: 1.72;
     }
@@ -321,14 +323,11 @@
 
     .palette-group {
       display: grid;
-      grid-template-columns: 132px minmax(0, 1fr);
-      gap: 22px;
-      align-items: stretch;
+      gap: 10px;
     }
 
     .palette-name {
-      padding-top: 13px;
-      color: var(--md-sys-color-on_surface_variant);
+      color: var(--md-sys-color-on-surface-variant);
       font-size: 11px;
       font-weight: 680;
       letter-spacing: 0.07em;
@@ -337,34 +336,42 @@
 
     .palette-strip {
       display: grid;
-      grid-template-columns: repeat(9, minmax(52px, 1fr));
-      overflow: hidden;
-      border-radius: var(--md-sys-radius-lg);
-      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-outline_variant) 28%, transparent);
+      grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
     }
 
     .tone {
-      position: relative;
-      display: flex;
+      display: grid;
       min-width: 0;
-      height: 88px;
-      flex-direction: column;
-      justify-content: flex-end;
-      gap: 3px;
-      padding: 10px;
+      min-height: 76px;
+      align-content: end;
+      gap: 4px;
+      padding: 10px 8px;
       border: 0;
       background: var(--tone-color);
       color: var(--tone-ink);
       cursor: pointer;
       text-align: left;
-      transition: filter 120ms ease, transform 120ms ease;
+      transition: filter 120ms ease;
     }
 
-    .tone:hover { filter: saturate(1.06) brightness(1.03); }
-    .tone:active { transform: scale(0.97); }
+    .tone:hover { filter: saturate(1.06) brightness(1.02); }
+
+    .tone:active { filter: brightness(0.96); }
+
+    .tone-meta {
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+    }
 
     .tone-number { font-size: 11px; font-weight: 720; }
-    .tone-value { font-size: 9px; opacity: 0.76; }
+    .tone-value {
+      overflow: hidden;
+      font-size: 9px;
+      opacity: 0.78;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
 
     .semantic-group + .semantic-group { margin-top: 40px; }
 
@@ -384,7 +391,7 @@
     }
 
     .subhead span {
-      color: var(--md-sys-color-on_surface_variant);
+      color: var(--md-sys-color-on-surface-variant);
       font-size: 10px;
     }
 
@@ -392,6 +399,66 @@
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
+    }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 44%, transparent);
+      border-radius: var(--md-sys-shape-corner-small);
+      overflow: hidden;
+    }
+
+    .role-swatch {
+      display: grid;
+      min-height: 116px;
+      align-content: space-between;
+      gap: 18px;
+      padding: 14px;
+      border: 0;
+      border-right: 1px solid color-mix(in srgb, var(--md-sys-color-shadow) 12%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--md-sys-color-shadow) 12%, transparent);
+      background: var(--role-bg);
+      color: var(--role-fg);
+      cursor: pointer;
+      text-align: left;
+      transition: filter 120ms ease;
+    }
+
+    .role-swatch:hover { filter: saturate(1.04) brightness(1.02); }
+    .role-swatch:active { filter: brightness(0.96); }
+
+    .role-name {
+      display: grid;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 680;
+      line-height: 1.25;
+    }
+
+    .role-on {
+      font-size: 10px;
+      font-weight: 520;
+      opacity: 0.78;
+    }
+
+    .role-value {
+      font-size: 10px;
+      opacity: 0.78;
+    }
+
+    .surface-ladder {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 44%, transparent);
+      border-radius: var(--md-sys-shape-corner-small);
+      overflow: hidden;
+    }
+
+    .supporting-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
     }
 
     .semantic-token {
@@ -402,22 +469,21 @@
       min-height: 60px;
       padding: 10px 14px 10px 10px;
       border: 0;
-      border-radius: var(--md-sys-radius-md);
-      background: var(--md-sys-color-surface_container_low);
+      border-radius: var(--md-sys-shape-corner-medium);
+      background: var(--md-sys-color-surface-container-low);
       cursor: pointer;
       text-align: left;
-      transition: background-color 120ms ease, transform 120ms ease;
+      transition: background-color 120ms ease;
     }
 
     .semantic-token:hover {
-      background: var(--md-sys-color-surface_container);
-      transform: translateY(-1px);
+      background: var(--md-sys-color-surface-container);
     }
 
     .semantic-swatch {
       width: 34px;
       height: 34px;
-      border: 1px solid color-mix(in srgb, var(--md-sys-color-outline_variant) 38%, transparent);
+      border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 38%, transparent);
       border-radius: 11px;
       background: var(--swatch-color);
     }
@@ -431,8 +497,21 @@
     }
 
     .semantic-value {
-      color: var(--md-sys-color-on_surface_variant);
+      color: var(--md-sys-color-on-surface-variant);
       font-size: 9px;
+    }
+
+    .seed-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      margin-left: 6px;
+      border-radius: var(--md-sys-shape-corner-full);
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      font-size: 9px;
+      font-weight: 650;
+      letter-spacing: 0.05em;
+      vertical-align: middle;
     }
 
     .type-groups { display: grid; gap: 54px; }
@@ -453,14 +532,14 @@
       align-items: center;
       min-height: 92px;
       padding: 18px 0;
-      border-top: 1px solid color-mix(in srgb, var(--md-sys-color-outline_variant) 30%, transparent);
+      border-top: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 30%, transparent);
     }
 
     .type-name { font-size: 12px; font-weight: 640; }
 
     .type-sample {
       overflow: hidden;
-      color: var(--md-sys-color-on_surface);
+      color: var(--md-sys-color-on-surface);
       text-overflow: ellipsis;
       white-space: nowrap;
     }
@@ -468,13 +547,13 @@
     .type-meta { display: grid; gap: 7px; }
 
     .type-usage {
-      color: var(--md-sys-color-on_surface_variant);
+      color: var(--md-sys-color-on-surface-variant);
       font-size: 11px;
       line-height: 1.5;
     }
 
     .type-spec {
-      color: var(--md-sys-color-on_surface_variant);
+      color: var(--md-sys-color-on-surface-variant);
       font-size: 9px;
       letter-spacing: 0.02em;
     }
@@ -489,15 +568,15 @@
       min-height: 42px;
       padding: 0 10px;
       border: 0;
-      border-radius: var(--md-sys-radius-sm);
+      border-radius: var(--md-sys-shape-corner-small);
       background: transparent;
       cursor: pointer;
       text-align: left;
     }
 
-    .spacing-row:hover { background: var(--md-sys-color-surface_container_low); }
+    .spacing-row:hover { background: var(--md-sys-color-surface-container-low); }
     .spacing-label, .spacing-value { font-size: 10px; }
-    .spacing-value { color: var(--md-sys-color-on_surface_variant); text-align: right; }
+    .spacing-value { color: var(--md-sys-color-on-surface-variant); text-align: right; }
 
     .spacing-rail {
       display: flex;
@@ -509,7 +588,7 @@
       width: var(--bar-width);
       max-width: 100%;
       height: 6px;
-      border-radius: var(--md-sys-radius-full);
+      border-radius: var(--md-sys-shape-corner-full);
       background: var(--md-sys-color-primary);
     }
 
@@ -526,15 +605,15 @@
       gap: 22px;
       padding: 24px;
       border: 0;
-      border-radius: var(--md-sys-radius-lg);
-      background: var(--md-sys-color-surface_container_low);
+      border-radius: var(--md-sys-shape-corner-large);
+      background: var(--md-sys-color-surface-container-low);
       cursor: pointer;
       text-align: left;
       transition: background-color 140ms ease, transform 140ms ease;
     }
 
     .radius-card:hover {
-      background: var(--md-sys-color-surface_container);
+      background: var(--md-sys-color-surface-container);
       transform: translateY(-2px);
     }
 
@@ -542,15 +621,15 @@
       width: 84px;
       height: 84px;
       border-radius: var(--sample-radius);
-      background: var(--md-sys-color-primary_container);
-      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on_primary_container) 12%, transparent);
+      background: var(--md-sys-color-primary-container);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-primary-container) 12%, transparent);
     }
 
     .radius-card strong { display: block; font-size: 13px; }
     .radius-card small {
       display: block;
       margin-top: 4px;
-      color: var(--md-sys-color-on_surface_variant);
+      color: var(--md-sys-color-on-surface-variant);
       font-size: 10px;
       line-height: 1.45;
     }
@@ -569,8 +648,8 @@
       gap: 24px;
       padding: 22px;
       border: 0;
-      border-radius: var(--md-sys-radius-lg);
-      background: var(--md-sys-color-surface_container_lowest);
+      border-radius: var(--md-sys-shape-corner-large);
+      background: var(--md-sys-color-surface-container-lowest);
       box-shadow: var(--sample-shadow);
       cursor: pointer;
       text-align: left;
@@ -580,7 +659,7 @@
     .elevation-card:hover { transform: translateY(-4px); }
     .elevation-level { color: var(--md-sys-color-primary); font-size: 10px; font-weight: 720; }
     .elevation-name { display: block; margin-top: 8px; font-size: 15px; font-weight: 620; }
-    .elevation-card small { color: var(--md-sys-color-on_surface_variant); font-size: 10px; line-height: 1.45; }
+    .elevation-card small { color: var(--md-sys-color-on-surface-variant); font-size: 10px; line-height: 1.45; }
 
     .toast {
       position: fixed;
@@ -589,9 +668,9 @@
       z-index: 50;
       max-width: calc(100vw - 32px);
       padding: 12px 18px;
-      border-radius: var(--md-sys-radius-full);
-      background: var(--md-sys-color-inverse_surface);
-      color: var(--md-sys-color-inverse_on_surface);
+      border-radius: var(--md-sys-shape-corner-full);
+      background: var(--md-sys-color-inverse-surface);
+      color: var(--md-sys-color-inverse-on-surface);
       box-shadow: var(--md-sys-elevation-level-3);
       font-size: 11px;
       opacity: 0;
@@ -606,10 +685,11 @@
       .sidebar { width: 224px; }
       .main { margin-left: 224px; padding-inline: 32px; }
       .semantic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .role-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .surface-ladder { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .supporting-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .type-row { grid-template-columns: 100px minmax(0, 1fr) 150px; gap: 20px; }
-      .palette-group { grid-template-columns: 96px minmax(0, 1fr); gap: 16px; }
       .tone { padding: 8px 6px; }
-      .tone-value { display: none; }
     }
 
     @media (max-width: 780px) {
@@ -620,7 +700,7 @@
         height: auto;
         padding: 10px 12px;
         border-right: 0;
-        border-bottom: 1px solid color-mix(in srgb, var(--md-sys-color-outline_variant) 42%, transparent);
+        border-bottom: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 42%, transparent);
       }
 
       .brand { display: none; }
@@ -632,16 +712,18 @@
       .nav { display: flex; gap: 2px; overflow-x: auto; padding-right: 100px; scrollbar-width: none; }
       .nav::-webkit-scrollbar { display: none; }
       .nav a { min-height: 40px; flex: none; padding: 0 13px; font-size: 11px; }
+      .nav-sub { padding-left: 20px !important; }
       .nav-count { display: none; }
       .main { margin-left: 0; padding: 0 20px 80px; }
       .hero { grid-template-columns: 1fr; min-height: auto; gap: 36px; padding: 72px 0 48px; }
       .hero h1 { font-size: clamp(46px, 14vw, 68px); }
       .section { padding: 64px 0; }
       .section-head { grid-template-columns: 1fr; gap: 14px; margin-bottom: 32px; }
-      .palette-group { grid-template-columns: 1fr; gap: 8px; }
-      .palette-name { padding-top: 0; }
-      .palette-strip { overflow-x: auto; grid-template-columns: repeat(9, minmax(70px, 1fr)); }
+      .palette-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tone { min-height: 72px; }
       .semantic-grid { grid-template-columns: 1fr; }
+      .role-grid, .surface-ladder, .supporting-grid { grid-template-columns: 1fr; }
+      .role-swatch { min-height: 88px; }
       .type-row { grid-template-columns: 84px minmax(0, 1fr); gap: 16px; }
       .type-meta { display: none; }
       .radius-grid, .elevation-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -677,12 +759,13 @@
 
       <p class="nav-label">Foundations</p>
       <nav class="nav" id="navigation">
-        <a href="#palette">调色板 <span class="nav-count">54</span></a>
-        <a href="#semantic">语义色 <span class="nav-count" id="semanticCount">—</span></a>
-        <a href="#typography">字阶 <span class="nav-count">15</span></a>
-        <a href="#spacing">间距 <span class="nav-count">9</span></a>
-        <a href="#radius">圆角 <span class="nav-count">6</span></a>
-        <a href="#elevation">阴影 <span class="nav-count">6</span></a>
+        <a href="#palette">Color</a>
+        <a href="#palette" class="nav-sub">Palette <span class="nav-count">96</span></a>
+        <a href="#semantic" class="nav-sub">Semantic <span class="nav-count" id="semanticCount">—</span></a>
+        <a href="#typography">Typography <span class="nav-count">15</span></a>
+        <a href="#spacing">Spacing <span class="nav-count">9</span></a>
+        <a href="#radius">Radius <span class="nav-count">10</span></a>
+        <a href="#elevation">Elevation <span class="nav-count">6</span></a>
       </nav>
 
       <div class="sidebar-footer">
@@ -716,8 +799,8 @@
 
         <section class="section" id="palette" aria-labelledby="paletteTitle">
           <div class="section-head">
-            <h2 class="section-title" id="paletteTitle">调色板</h2>
-            <p class="section-description">6 组色调由种子色 <span class="mono">#0044A0</span> 通过 M3 HCT 色彩模型派生。连续色带强调色调关系；点击任一色块即可复制 Hex 值。</p>
+            <h2 class="section-title" id="paletteTitle">色板</h2>
+            <p class="section-description">6 组色调由种子色 <span class="mono">#0044A0</span> 通过 M3 HCT 色彩模型派生，并展示 0–100 的关键 tone。连续色带强调色调关系；点击任一色块即可复制 Hex 值。</p>
           </div>
           <div class="palette-list" id="paletteContent"></div>
         </section>
@@ -841,8 +924,8 @@
 
     function renderPalettes() {
       const groups = new Map();
-      for (const name of namesWith('--palette-')) {
-        const match = name.match(/^--palette-(.+)-(\d+)$/);
+      for (const name of namesWith('--md-ref-palette-')) {
+        const match = name.match(/^--md-ref-palette-(.+?)(\d+)$/);
         if (!match) continue;
         if (!groups.has(match[1])) groups.set(match[1], []);
         groups.get(match[1]).push({ tone: Number(match[2]), value: cssValue(name) });
@@ -852,61 +935,121 @@
       document.getElementById('paletteContent').innerHTML = order
         .filter((name) => groups.has(name))
         .map((name) => {
-          const tones = groups.get(name).sort((a, b) => a.tone - b.tone);
+          const tones = groups.get(name).sort((a, b) => b.tone - a.tone);
           return `<div class="palette-group">
             <div class="palette-name">${escapeHtml(name.replaceAll('-', ' '))}</div>
             <div class="palette-strip">
               ${tones.map(({ tone, value }) => `<button class="tone" type="button" data-copy="${escapeHtml(value.toUpperCase())}" style="--tone-color:${value};--tone-ink:${textColorFor(value)}" aria-label="复制 ${name} ${tone} ${value}">
-                <span class="tone-number">${tone}</span>
-                <span class="tone-value mono">${escapeHtml(value.toUpperCase())}</span>
+                <span class="tone-meta">
+                  <span class="tone-number">${tone}</span>
+                  <span class="tone-value mono">${escapeHtml(value.toUpperCase())}</span>
+                </span>
               </button>`).join('')}
             </div>
           </div>`;
         }).join('');
     }
 
-    const semanticGroups = [
-      ['Surface / 表面', /background|surface(?!_tint)/],
-      ['Primary / 主色', /primary/],
-      ['Secondary / 辅助色', /secondary/],
-      ['Tertiary / 点缀色', /tertiary/],
-      ['Error / 错误色', /error/],
-      ['Outline & Inverse / 边界与反色', /outline|inverse/],
-      ['Shadow / 遮罩', /shadow|scrim/]
+    const semanticSections = [
+      {
+        label: 'Core roles',
+        kind: 'roles',
+        roles: [
+          ['primary', 'on-primary'],
+          ['primary-container', 'on-primary-container'],
+          ['secondary', 'on-secondary'],
+          ['secondary-container', 'on-secondary-container'],
+          ['tertiary', 'on-tertiary'],
+          ['tertiary-container', 'on-tertiary-container'],
+          ['error', 'on-error'],
+          ['error-container', 'on-error-container'],
+        ],
+        seed: 'primary',
+      },
+      {
+        label: 'Surfaces',
+        kind: 'surfaces',
+        roles: [
+          ['background', 'on-background'],
+          ['surface', 'on-surface'],
+          ['surface-container-lowest', 'on-surface'],
+          ['surface-container-low', 'on-surface'],
+          ['surface-container', 'on-surface'],
+          ['surface-container-high', 'on-surface'],
+          ['surface-container-highest', 'on-surface'],
+          ['surface-variant', 'on-surface-variant'],
+        ],
+        tokens: ['surface-dim', 'surface-bright', 'surface-tint'],
+      },
+      {
+        label: 'Supporting roles',
+        kind: 'supporting',
+        roles: [
+          ['inverse-surface', 'inverse-on-surface'],
+          ['primary-fixed', 'on-primary-fixed'],
+          ['primary-fixed-dim', 'on-primary-fixed-variant'],
+          ['secondary-fixed', 'on-secondary-fixed'],
+          ['secondary-fixed-dim', 'on-secondary-fixed-variant'],
+          ['tertiary-fixed', 'on-tertiary-fixed'],
+          ['tertiary-fixed-dim', 'on-tertiary-fixed-variant'],
+        ],
+        tokens: ['inverse-primary', 'outline', 'outline-variant', 'shadow', 'scrim'],
+      }
     ];
 
-    function renderSemantic() {
-      const available = namesWith('--md-sys-color-');
-      const used = new Set();
-      const sections = [];
+    function renderRoleSwatches(section) {
+      const roles = section.roles.map(([backgroundName, foregroundName]) => {
+        const backgroundHex = cssValue(`--md-sys-color-${backgroundName}`);
+        const foregroundHex = cssValue(`--md-sys-color-${foregroundName}`);
+        const isSeed = section.seed === backgroundName;
+        return `<button class="role-swatch" type="button" data-copy="${escapeHtml(backgroundHex.toUpperCase())}" style="--role-bg:${backgroundHex};--role-fg:${foregroundHex}" aria-label="${backgroundName} ${backgroundHex}, ${foregroundName} ${foregroundHex}">
+          <span class="role-name mono">
+            <span>${escapeHtml(backgroundName)}${isSeed ? '<span class="seed-badge">seed</span>' : ''}</span>
+            <span class="role-on">${escapeHtml(foregroundName)}</span>
+          </span>
+          <span class="role-value mono">${escapeHtml(backgroundHex.toUpperCase())}</span>
+        </button>`;
+      }).join('');
 
-      for (const [label, matcher] of semanticGroups) {
-        const matches = available.filter((name) => !used.has(name) && matcher.test(name.replace('--md-sys-color-', '')));
-        if (!matches.length) continue;
-        matches.forEach((name) => used.add(name));
-        sections.push([label, matches]);
+      const className = section.kind === 'surfaces'
+        ? 'surface-ladder'
+        : section.kind === 'supporting'
+          ? 'supporting-grid'
+          : 'role-grid';
+      return `<div class="${className}">${roles}</div>`;
+    }
+
+    function renderTokenGrid(section) {
+      const tokens = section.tokens.map(name => {
+        const hex = cssValue(`--md-sys-color-${name}`);
+        const isSeed = section.seed === name;
+        return `<button class="semantic-token" type="button" data-copy="${escapeHtml(hex.toUpperCase())}" aria-label="${name} ${hex}">
+          <span class="semantic-swatch" style="--swatch-color:${hex}"></span>
+          <span class="semantic-name mono">${escapeHtml(name)}${isSeed ? '<span class="seed-badge">seed</span>' : ''}</span>
+          <span class="semantic-value mono">${escapeHtml(hex.toUpperCase())}</span>
+        </button>`;
+      }).join('');
+
+      return `<div class="semantic-grid">${tokens}</div>`;
+    }
+
+    function renderSemantic() {
+      const sections = [];
+      let totalTokens = 0;
+
+      for (const section of semanticSections) {
+        const pairCount = section.roles ? section.roles.length * 2 : 0;
+        const tokenCount = section.tokens ? section.tokens.length : 0;
+        sections.push(`<div class="semantic-group">
+          <div class="subhead"><h3>${section.label}</h3><span class="mono">${pairCount + tokenCount} tokens</span></div>
+          ${section.roles ? renderRoleSwatches(section) : ''}
+          ${section.tokens ? `<div style="${section.roles ? 'margin-top:12px' : ''}">${renderTokenGrid(section)}</div>` : ''}
+        </div>`);
+        totalTokens += pairCount + tokenCount;
       }
 
-      const remaining = available.filter((name) => !used.has(name));
-      if (remaining.length) sections.push(['Other / 其他', remaining]);
-
-      document.getElementById('semanticContent').innerHTML = sections.map(([label, names]) => `
-        <div class="semantic-group">
-          <div class="subhead"><h3>${label}</h3><span class="mono">${names.length} tokens</span></div>
-          <div class="semantic-grid">
-            ${names.map((name) => {
-              const value = cssValue(name);
-              const shortName = name.replace('--md-sys-color-', '');
-              return `<button class="semantic-token" type="button" data-copy="${escapeHtml(value.toUpperCase())}" aria-label="复制 ${shortName} ${value}">
-                <span class="semantic-swatch" style="--swatch-color:${value}"></span>
-                <span class="semantic-name mono">${escapeHtml(shortName)}</span>
-                <span class="semantic-value mono">${escapeHtml(value.toUpperCase())}</span>
-              </button>`;
-            }).join('')}
-          </div>
-        </div>`).join('');
-
-      document.getElementById('semanticCount').textContent = available.length;
+      document.getElementById('semanticContent').innerHTML = sections.join('');
+      document.getElementById('semanticCount').textContent = totalTokens;
     }
 
     const typeMeta = {
@@ -945,7 +1088,7 @@
             const size = cssValue(`${base}size`);
             const weight = cssValue(`${base}weight`);
             const lineHeight = cssValue(`${base}line-height`);
-            const spacing = cssValue(`${base}letter-spacing`);
+            const spacing = cssValue(`${base}tracking`);
             const [cn, sample, usage] = typeMeta[name];
             return `<div class="type-row">
               <span class="type-name">${cn}</span>
@@ -977,13 +1120,21 @@
     }
 
     const radiusUsage = {
-      xs: '复选框、紧凑输入框', sm: '按钮、Tab、小型卡片', md: '标准卡片、提示条',
-      lg: '对话框、抽屉', xl: '大面板、宽幅容器', full: '胶囊按钮、头像与 Chip'
+      none: '无圆角的分隔与贴边结构',
+      'extra-small': '复选框、紧凑输入框',
+      small: '按钮、Tab、小型卡片',
+      medium: '标准卡片、提示条',
+      large: '导航抽屉、FAB、较大容器',
+      'large-increased': '强调型大容器',
+      'extra-large': '对话框、Bottom Sheet',
+      'extra-large-increased': '更舒展的浮层',
+      'extra-extra-large': 'Expressive 大型容器',
+      full: '胶囊按钮、头像与 Chip'
     };
 
     function renderRadius() {
-      const items = namesWith('--md-sys-radius-')
-        .map((name) => ({ key: name.replace('--md-sys-radius-', ''), value: cssValue(name) }))
+      const items = namesWith('--md-sys-shape-corner-')
+        .map((name) => ({ key: name.replace('--md-sys-shape-corner-', ''), value: cssValue(name) }))
         .sort((a, b) => parseFloat(a.value) - parseFloat(b.value));
 
       document.getElementById('radiusContent').innerHTML = items.map((item) => `
@@ -1053,6 +1204,7 @@
 
     const sections = [...document.querySelectorAll('.section[id]')];
     const navLinks = [...document.querySelectorAll('.nav a')];
+
     const observer = new IntersectionObserver((entries) => {
       const visible = entries
         .filter((entry) => entry.isIntersecting)
