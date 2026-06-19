@@ -1,0 +1,1075 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>HubTab · Material 3 设计规范</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./tokens.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--md-sys-color-background);
+      color: var(--md-sys-color-on_surface);
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+    a { color: inherit; }
+    ::selection {
+      background: var(--md-sys-color-primary_container);
+      color: var(--md-sys-color-on_primary_container);
+    }
+
+    .skip-link {
+      position: fixed;
+      left: var(--md-sys-spacing-4);
+      top: var(--md-sys-spacing-4);
+      z-index: 100;
+      padding: 10px 16px;
+      border-radius: var(--md-sys-radius-full);
+      background: var(--md-sys-color-inverse_surface);
+      color: var(--md-sys-color-inverse_on_surface);
+      transform: translateY(-180%);
+      transition: transform 160ms ease;
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    .shell { min-height: 100vh; }
+
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 20;
+      display: flex;
+      width: 272px;
+      flex-direction: column;
+      padding: 28px 20px 20px;
+      background: var(--md-sys-color-surface_container_low);
+      border-right: 1px solid color-mix(in srgb, var(--md-sys-color-outline_variant) 42%, transparent);
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .brand {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px 24px;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      border-radius: 14px;
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on_primary);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      box-shadow: var(--md-sys-elevation-level-1);
+    }
+
+    .brand-name {
+      display: block;
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-caption {
+      display: block;
+      margin-top: 2px;
+      color: var(--md-sys-color-on_surface_variant);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+    }
+
+    .nav-label {
+      margin: 8px 12px 8px;
+      color: var(--md-sys-color-on_surface_variant);
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .nav {
+      display: grid;
+      gap: 3px;
+    }
+
+    .nav a {
+      display: flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      border-radius: var(--md-sys-radius-full);
+      color: var(--md-sys-color-on_surface_variant);
+      font-size: 13px;
+      font-weight: 560;
+      text-decoration: none;
+      transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
+    }
+
+    .nav a:hover {
+      background: var(--md-sys-color-surface_container);
+      color: var(--md-sys-color-on_surface);
+      transform: translateX(2px);
+    }
+
+    .nav a.active {
+      background: var(--md-sys-color-secondary_container);
+      color: var(--md-sys-color-on_secondary_container);
+    }
+
+    .nav a:focus-visible,
+    .theme-toggle:focus-visible,
+    [data-copy]:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--md-sys-color-primary) 42%, transparent);
+      outline-offset: 2px;
+    }
+
+    .nav-count {
+      min-width: 24px;
+      color: currentColor;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10px;
+      opacity: 0.58;
+      text-align: right;
+    }
+
+    .sidebar-footer {
+      display: grid;
+      gap: 12px;
+      margin-top: auto;
+      padding-top: 24px;
+    }
+
+    .theme-toggle {
+      display: flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 5px 7px 5px 16px;
+      border: 0;
+      border-radius: var(--md-sys-radius-full);
+      background: var(--md-sys-color-surface_container_highest);
+      cursor: pointer;
+      transition: background-color 140ms ease, transform 140ms ease;
+    }
+
+    .theme-toggle:hover { transform: translateY(-1px); }
+
+    .theme-track {
+      display: flex;
+      gap: 2px;
+      padding: 3px;
+      border-radius: var(--md-sys-radius-full);
+      background: var(--md-sys-color-surface_container_lowest);
+    }
+
+    .theme-option {
+      min-width: 44px;
+      padding: 6px 9px;
+      border-radius: var(--md-sys-radius-full);
+      color: var(--md-sys-color-on_surface_variant);
+      font-size: 10px;
+      font-weight: 650;
+      text-align: center;
+    }
+
+    .theme-option.active {
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on_primary);
+    }
+
+    .sidebar-meta {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 10px;
+      color: var(--md-sys-color-on_surface_variant);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    .main {
+      margin-left: 272px;
+      padding: 40px clamp(32px, 5vw, 80px) 120px;
+    }
+
+    .content {
+      width: min(100%, 1240px);
+      margin: 0 auto;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.7fr);
+      gap: clamp(40px, 7vw, 96px);
+      align-items: end;
+      min-height: 360px;
+      padding: 54px 0 64px;
+      border-bottom: 1px solid color-mix(in srgb, var(--md-sys-color-outline_variant) 46%, transparent);
+    }
+
+    .hero h1 {
+      max-width: 760px;
+      margin: 0;
+      font-size: clamp(48px, 6vw, 80px);
+      font-weight: 430;
+      letter-spacing: -0.052em;
+      line-height: 0.98;
+    }
+
+    .hero h1 span { color: var(--md-sys-color-primary); }
+
+    .hero-copy {
+      display: grid;
+      gap: 24px;
+      padding-bottom: 3px;
+    }
+
+    .hero-copy p {
+      margin: 0;
+      color: var(--md-sys-color-on_surface_variant);
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    .hero-facts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 0;
+    }
+
+    .hero-facts div {
+      padding-top: 12px;
+      border-top: 2px solid var(--md-sys-color-primary);
+    }
+
+    .hero-facts dt {
+      color: var(--md-sys-color-on_surface_variant);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .hero-facts dd {
+      margin: 5px 0 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 650;
+    }
+
+    .section {
+      scroll-margin-top: 28px;
+      padding: 88px 0;
+      border-bottom: 1px solid color-mix(in srgb, var(--md-sys-color-outline_variant) 36%, transparent);
+    }
+
+    .section:last-child { border-bottom: 0; }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(180px, 0.7fr) minmax(320px, 1.3fr);
+      gap: 40px;
+      align-items: start;
+      margin-bottom: 44px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: clamp(26px, 3vw, 38px);
+      font-weight: 520;
+      letter-spacing: -0.035em;
+      line-height: 1.12;
+    }
+
+    .section-description {
+      max-width: 640px;
+      margin: 2px 0 0;
+      color: var(--md-sys-color-on_surface_variant);
+      font-size: 14px;
+      line-height: 1.72;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .palette-list { display: grid; gap: 30px; }
+
+    .palette-group {
+      display: grid;
+      grid-template-columns: 132px minmax(0, 1fr);
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .palette-name {
+      padding-top: 13px;
+      color: var(--md-sys-color-on_surface_variant);
+      font-size: 11px;
+      font-weight: 680;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .palette-strip {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(52px, 1fr));
+      overflow: hidden;
+      border-radius: var(--md-sys-radius-lg);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-outline_variant) 28%, transparent);
+    }
+
+    .tone {
+      position: relative;
+      display: flex;
+      min-width: 0;
+      height: 88px;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 3px;
+      padding: 10px;
+      border: 0;
+      background: var(--tone-color);
+      color: var(--tone-ink);
+      cursor: pointer;
+      text-align: left;
+      transition: filter 120ms ease, transform 120ms ease;
+    }
+
+    .tone:hover { filter: saturate(1.06) brightness(1.03); }
+    .tone:active { transform: scale(0.97); }
+
+    .tone-number { font-size: 11px; font-weight: 720; }
+    .tone-value { font-size: 9px; opacity: 0.76; }
+
+    .semantic-group + .semantic-group { margin-top: 40px; }
+
+    .subhead {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 14px;
+    }
+
+    .subhead h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 680;
+      letter-spacing: -0.01em;
+    }
+
+    .subhead span {
+      color: var(--md-sys-color-on_surface_variant);
+      font-size: 10px;
+    }
+
+    .semantic-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .semantic-token {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      min-height: 60px;
+      padding: 10px 14px 10px 10px;
+      border: 0;
+      border-radius: var(--md-sys-radius-md);
+      background: var(--md-sys-color-surface_container_low);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 120ms ease, transform 120ms ease;
+    }
+
+    .semantic-token:hover {
+      background: var(--md-sys-color-surface_container);
+      transform: translateY(-1px);
+    }
+
+    .semantic-swatch {
+      width: 34px;
+      height: 34px;
+      border: 1px solid color-mix(in srgb, var(--md-sys-color-outline_variant) 38%, transparent);
+      border-radius: 11px;
+      background: var(--swatch-color);
+    }
+
+    .semantic-name {
+      overflow: hidden;
+      font-size: 11px;
+      font-weight: 610;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .semantic-value {
+      color: var(--md-sys-color-on_surface_variant);
+      font-size: 9px;
+    }
+
+    .type-groups { display: grid; gap: 54px; }
+
+    .type-group-label {
+      margin: 0 0 12px;
+      color: var(--md-sys-color-primary);
+      font-size: 11px;
+      font-weight: 720;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .type-row {
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr) 210px;
+      gap: 28px;
+      align-items: center;
+      min-height: 92px;
+      padding: 18px 0;
+      border-top: 1px solid color-mix(in srgb, var(--md-sys-color-outline_variant) 30%, transparent);
+    }
+
+    .type-name { font-size: 12px; font-weight: 640; }
+
+    .type-sample {
+      overflow: hidden;
+      color: var(--md-sys-color-on_surface);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .type-meta { display: grid; gap: 7px; }
+
+    .type-usage {
+      color: var(--md-sys-color-on_surface_variant);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .type-spec {
+      color: var(--md-sys-color-on_surface_variant);
+      font-size: 9px;
+      letter-spacing: 0.02em;
+    }
+
+    .spacing-list { display: grid; gap: 10px; }
+
+    .spacing-row {
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr) 54px;
+      gap: 20px;
+      align-items: center;
+      min-height: 42px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: var(--md-sys-radius-sm);
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .spacing-row:hover { background: var(--md-sys-color-surface_container_low); }
+    .spacing-label, .spacing-value { font-size: 10px; }
+    .spacing-value { color: var(--md-sys-color-on_surface_variant); text-align: right; }
+
+    .spacing-rail {
+      display: flex;
+      height: 18px;
+      align-items: center;
+    }
+
+    .spacing-bar {
+      width: var(--bar-width);
+      max-width: 100%;
+      height: 6px;
+      border-radius: var(--md-sys-radius-full);
+      background: var(--md-sys-color-primary);
+    }
+
+    .radius-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .radius-card {
+      display: grid;
+      min-height: 180px;
+      grid-template-rows: 1fr auto;
+      gap: 22px;
+      padding: 24px;
+      border: 0;
+      border-radius: var(--md-sys-radius-lg);
+      background: var(--md-sys-color-surface_container_low);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 140ms ease, transform 140ms ease;
+    }
+
+    .radius-card:hover {
+      background: var(--md-sys-color-surface_container);
+      transform: translateY(-2px);
+    }
+
+    .radius-shape {
+      width: 84px;
+      height: 84px;
+      border-radius: var(--sample-radius);
+      background: var(--md-sys-color-primary_container);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on_primary_container) 12%, transparent);
+    }
+
+    .radius-card strong { display: block; font-size: 13px; }
+    .radius-card small {
+      display: block;
+      margin-top: 4px;
+      color: var(--md-sys-color-on_surface_variant);
+      font-size: 10px;
+      line-height: 1.45;
+    }
+
+    .elevation-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px 18px;
+      padding: 18px 8px 8px;
+    }
+
+    .elevation-card {
+      display: grid;
+      min-height: 174px;
+      align-content: space-between;
+      gap: 24px;
+      padding: 22px;
+      border: 0;
+      border-radius: var(--md-sys-radius-lg);
+      background: var(--md-sys-color-surface_container_lowest);
+      box-shadow: var(--sample-shadow);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 140ms ease;
+    }
+
+    .elevation-card:hover { transform: translateY(-4px); }
+    .elevation-level { color: var(--md-sys-color-primary); font-size: 10px; font-weight: 720; }
+    .elevation-name { display: block; margin-top: 8px; font-size: 15px; font-weight: 620; }
+    .elevation-card small { color: var(--md-sys-color-on_surface_variant); font-size: 10px; line-height: 1.45; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      z-index: 50;
+      max-width: calc(100vw - 32px);
+      padding: 12px 18px;
+      border-radius: var(--md-sys-radius-full);
+      background: var(--md-sys-color-inverse_surface);
+      color: var(--md-sys-color-inverse_on_surface);
+      box-shadow: var(--md-sys-elevation-level-3);
+      font-size: 11px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 16px);
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 1080px) {
+      .sidebar { width: 224px; }
+      .main { margin-left: 224px; padding-inline: 32px; }
+      .semantic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .type-row { grid-template-columns: 100px minmax(0, 1fr) 150px; gap: 20px; }
+      .palette-group { grid-template-columns: 96px minmax(0, 1fr); gap: 16px; }
+      .tone { padding: 8px 6px; }
+      .tone-value { display: none; }
+    }
+
+    @media (max-width: 780px) {
+      .sidebar {
+        position: sticky;
+        top: 0;
+        width: 100%;
+        height: auto;
+        padding: 10px 12px;
+        border-right: 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--md-sys-color-outline_variant) 42%, transparent);
+      }
+
+      .brand { display: none; }
+      .nav-label, .sidebar-meta { display: none; }
+      .sidebar-footer { position: absolute; top: 9px; right: 12px; margin: 0; padding: 0; }
+      .theme-toggle { min-height: 40px; padding: 4px; }
+      .theme-toggle > span:first-child { display: none; }
+      .theme-option { min-width: 36px; padding: 5px 7px; }
+      .nav { display: flex; gap: 2px; overflow-x: auto; padding-right: 100px; scrollbar-width: none; }
+      .nav::-webkit-scrollbar { display: none; }
+      .nav a { min-height: 40px; flex: none; padding: 0 13px; font-size: 11px; }
+      .nav-count { display: none; }
+      .main { margin-left: 0; padding: 0 20px 80px; }
+      .hero { grid-template-columns: 1fr; min-height: auto; gap: 36px; padding: 72px 0 48px; }
+      .hero h1 { font-size: clamp(46px, 14vw, 68px); }
+      .section { padding: 64px 0; }
+      .section-head { grid-template-columns: 1fr; gap: 14px; margin-bottom: 32px; }
+      .palette-group { grid-template-columns: 1fr; gap: 8px; }
+      .palette-name { padding-top: 0; }
+      .palette-strip { overflow-x: auto; grid-template-columns: repeat(9, minmax(70px, 1fr)); }
+      .semantic-grid { grid-template-columns: 1fr; }
+      .type-row { grid-template-columns: 84px minmax(0, 1fr); gap: 16px; }
+      .type-meta { display: none; }
+      .radius-grid, .elevation-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 500px) {
+      .main { padding-inline: 16px; }
+      .hero-facts { grid-template-columns: 1fr; }
+      .hero-facts div { display: flex; align-items: baseline; justify-content: space-between; }
+      .type-row { grid-template-columns: 1fr; gap: 10px; min-height: 0; }
+      .type-sample { white-space: normal; }
+      .radius-grid, .elevation-grid { grid-template-columns: 1fr; }
+      .radius-card { min-height: 150px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#content">跳到主要内容</a>
+
+  <div class="shell">
+    <aside class="sidebar" aria-label="设计规范导航">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">HT</div>
+        <div>
+          <span class="brand-name">HubTab</span>
+          <span class="brand-caption">Material 3 system</span>
+        </div>
+      </div>
+
+      <p class="nav-label">Foundations</p>
+      <nav class="nav" id="navigation">
+        <a href="#palette">调色板 <span class="nav-count">54</span></a>
+        <a href="#semantic">语义色 <span class="nav-count" id="semanticCount">—</span></a>
+        <a href="#typography">字阶 <span class="nav-count">15</span></a>
+        <a href="#spacing">间距 <span class="nav-count">9</span></a>
+        <a href="#radius">圆角 <span class="nav-count">6</span></a>
+        <a href="#elevation">阴影 <span class="nav-count">6</span></a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换亮暗主题">
+          <span>显示模式</span>
+          <span class="theme-track" aria-hidden="true">
+            <span class="theme-option" data-theme-option="light">浅色</span>
+            <span class="theme-option" data-theme-option="dark">深色</span>
+          </span>
+        </button>
+        <div class="sidebar-meta">
+          <span>#0044A0</span>
+          <span><span id="tokenCount">—</span> tokens</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main" id="content">
+      <div class="content">
+        <header class="hero">
+          <h1>清晰、安静，<br><span>有秩序。</span></h1>
+          <div class="hero-copy">
+            <p>HubTab 的 Material 3 视觉基础。以品牌蓝为核心，建立可预测的色彩、字阶、间距与层级，让收纳和阅读始终保持轻盈。</p>
+            <dl class="hero-facts">
+              <div><dt>Seed</dt><dd>#0044A0</dd></div>
+              <div><dt>Grid</dt><dd>4px</dd></div>
+              <div><dt>Modes</dt><dd>Light / Dark</dd></div>
+            </dl>
+          </div>
+        </header>
+
+        <section class="section" id="palette" aria-labelledby="paletteTitle">
+          <div class="section-head">
+            <h2 class="section-title" id="paletteTitle">调色板</h2>
+            <p class="section-description">6 组色调由种子色 <span class="mono">#0044A0</span> 通过 M3 HCT 色彩模型派生。连续色带强调色调关系；点击任一色块即可复制 Hex 值。</p>
+          </div>
+          <div class="palette-list" id="paletteContent"></div>
+        </section>
+
+        <section class="section" id="semantic" aria-labelledby="semanticTitle">
+          <div class="section-head">
+            <h2 class="section-title" id="semanticTitle">语义色</h2>
+            <p class="section-description">语义色不描述颜色本身，而描述颜色在界面中的职责。切换亮暗模式时，名称保持不变，实际色值随主题自动更新。</p>
+          </div>
+          <div id="semanticContent"></div>
+        </section>
+
+        <section class="section" id="typography" aria-labelledby="typographyTitle">
+          <div class="section-head">
+            <h2 class="section-title" id="typographyTitle">字阶</h2>
+            <p class="section-description">完整的 M3 Type Scale，覆盖展示、标题、标签与正文。中文系统字体优先，保证扩展页面在不同系统上的稳定性与可读性。</p>
+          </div>
+          <div class="type-groups" id="typeContent"></div>
+        </section>
+
+        <section class="section" id="spacing" aria-labelledby="spacingTitle">
+          <div class="section-head">
+            <h2 class="section-title" id="spacingTitle">间距</h2>
+            <p class="section-description">以 4px 为最小单位，形成从局部元素到页面布局的统一节奏。长度按实际比例展示，点击可复制 CSS 值。</p>
+          </div>
+          <div class="spacing-list" id="spacingContent"></div>
+        </section>
+
+        <section class="section" id="radius" aria-labelledby="radiusTitle">
+          <div class="section-head">
+            <h2 class="section-title" id="radiusTitle">圆角</h2>
+            <p class="section-description">圆角表达组件的亲和度与容器层级。小控件保持克制，较大的浮层和面板使用更舒展的轮廓。</p>
+          </div>
+          <div class="radius-grid" id="radiusContent"></div>
+        </section>
+
+        <section class="section" id="elevation" aria-labelledby="elevationTitle">
+          <div class="section-head">
+            <h2 class="section-title" id="elevationTitle">阴影层级</h2>
+            <p class="section-description">Elevation 只在需要表达真实层级关系时出现。从静态表面到临时通知，阴影强度随组件离开基底的距离递增。</p>
+          </div>
+          <div class="elevation-grid" id="elevationContent"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const root = document.documentElement;
+    const tokenNames = new Set();
+    let toastTimer;
+
+    function collectRuleTokens(ruleList) {
+      for (const rule of ruleList) {
+        if (rule.cssRules) collectRuleTokens(rule.cssRules);
+        if (!rule.style) continue;
+        for (const property of rule.style) {
+          if (property.startsWith('--')) tokenNames.add(property);
+        }
+      }
+    }
+
+    function discoverTokens() {
+      tokenNames.clear();
+      for (const sheet of document.styleSheets) {
+        try { collectRuleTokens(sheet.cssRules); } catch (_) {}
+      }
+      return [...tokenNames].sort();
+    }
+
+    function cssValue(name) {
+      return getComputedStyle(root).getPropertyValue(name).trim();
+    }
+
+    function namesWith(prefix) {
+      return [...tokenNames].filter((name) => name.startsWith(prefix));
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;');
+    }
+
+    function textColorFor(hex) {
+      const value = hex.replace('#', '');
+      const red = parseInt(value.slice(0, 2), 16);
+      const green = parseInt(value.slice(2, 4), 16);
+      const blue = parseInt(value.slice(4, 6), 16);
+      const luminance = (0.299 * red + 0.587 * green + 0.114 * blue) / 255;
+      return luminance > 0.58 ? '#111827' : '#ffffff';
+    }
+
+    async function copyValue(value) {
+      try {
+        await navigator.clipboard.writeText(value);
+      } catch (_) {
+        const input = document.createElement('textarea');
+        input.value = value;
+        input.style.position = 'fixed';
+        input.style.opacity = '0';
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand('copy');
+        input.remove();
+      }
+      showToast(`已复制 ${value}`);
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1500);
+    }
+
+    function renderPalettes() {
+      const groups = new Map();
+      for (const name of namesWith('--palette-')) {
+        const match = name.match(/^--palette-(.+)-(\d+)$/);
+        if (!match) continue;
+        if (!groups.has(match[1])) groups.set(match[1], []);
+        groups.get(match[1]).push({ tone: Number(match[2]), value: cssValue(name) });
+      }
+
+      const order = ['primary', 'secondary', 'tertiary', 'neutral', 'neutral-variant', 'error'];
+      document.getElementById('paletteContent').innerHTML = order
+        .filter((name) => groups.has(name))
+        .map((name) => {
+          const tones = groups.get(name).sort((a, b) => a.tone - b.tone);
+          return `<div class="palette-group">
+            <div class="palette-name">${escapeHtml(name.replaceAll('-', ' '))}</div>
+            <div class="palette-strip">
+              ${tones.map(({ tone, value }) => `<button class="tone" type="button" data-copy="${escapeHtml(value.toUpperCase())}" style="--tone-color:${value};--tone-ink:${textColorFor(value)}" aria-label="复制 ${name} ${tone} ${value}">
+                <span class="tone-number">${tone}</span>
+                <span class="tone-value mono">${escapeHtml(value.toUpperCase())}</span>
+              </button>`).join('')}
+            </div>
+          </div>`;
+        }).join('');
+    }
+
+    const semanticGroups = [
+      ['Surface / 表面', /background|surface(?!_tint)/],
+      ['Primary / 主色', /primary/],
+      ['Secondary / 辅助色', /secondary/],
+      ['Tertiary / 点缀色', /tertiary/],
+      ['Error / 错误色', /error/],
+      ['Outline & Inverse / 边界与反色', /outline|inverse/],
+      ['Shadow / 遮罩', /shadow|scrim/]
+    ];
+
+    function renderSemantic() {
+      const available = namesWith('--md-sys-color-');
+      const used = new Set();
+      const sections = [];
+
+      for (const [label, matcher] of semanticGroups) {
+        const matches = available.filter((name) => !used.has(name) && matcher.test(name.replace('--md-sys-color-', '')));
+        if (!matches.length) continue;
+        matches.forEach((name) => used.add(name));
+        sections.push([label, matches]);
+      }
+
+      const remaining = available.filter((name) => !used.has(name));
+      if (remaining.length) sections.push(['Other / 其他', remaining]);
+
+      document.getElementById('semanticContent').innerHTML = sections.map(([label, names]) => `
+        <div class="semantic-group">
+          <div class="subhead"><h3>${label}</h3><span class="mono">${names.length} tokens</span></div>
+          <div class="semantic-grid">
+            ${names.map((name) => {
+              const value = cssValue(name);
+              const shortName = name.replace('--md-sys-color-', '');
+              return `<button class="semantic-token" type="button" data-copy="${escapeHtml(value.toUpperCase())}" aria-label="复制 ${shortName} ${value}">
+                <span class="semantic-swatch" style="--swatch-color:${value}"></span>
+                <span class="semantic-name mono">${escapeHtml(shortName)}</span>
+                <span class="semantic-value mono">${escapeHtml(value.toUpperCase())}</span>
+              </button>`;
+            }).join('')}
+          </div>
+        </div>`).join('');
+
+      document.getElementById('semanticCount').textContent = available.length;
+    }
+
+    const typeMeta = {
+      'display-large': ['展示体 · 大', '山高月小', '品牌标识与着陆页主标题'],
+      'display-medium': ['展示体 · 中', '水落石出', '次级品牌标语、活动大标题'],
+      'display-small': ['展示体 · 小', '清风徐来', '页面级大标题、独立推广位'],
+      'headline-large': ['标题体 · 大', '设计驱动产品进化', '内容页主标题、文档章标题'],
+      'headline-medium': ['标题体 · 中', '构建一致的视觉语言', '分区标题、卡片组标题'],
+      'headline-small': ['标题体 · 小', '从 Token 到界面的完整路径', '子分区标题、列表组标题'],
+      'title-large': ['标题 · 大', '色彩语义与交互状态规范', '对话框、侧边抽屉标题'],
+      'title-medium': ['标题 · 中', '组件变体与布局行为', '卡片标题、列表项标题'],
+      'title-small': ['标题 · 小', '间距、圆角与阴影层级', '辅助标题、分组小标题'],
+      'label-large': ['标签 · 大', '确认提交', '大按钮、Tab 标签'],
+      'label-medium': ['标签 · 中', '保存草稿', '标准按钮、输入框标签'],
+      'label-small': ['标签 · 小', '删除', '小按钮、辅助标签'],
+      'body-large': ['正文 · 大', '正文承载界面中最重要的信息，清楚比装饰更重要。', '正文段落、长文本内容'],
+      'body-medium': ['正文 · 中', '让信息结构保持清晰，让操作始终可以预测。', '列表内容、卡片正文'],
+      'body-small': ['正文 · 小', '辅助说明、脚注、时间戳等小字场景。', '辅助说明、脚注与时间戳']
+    };
+
+    const typeCategories = [
+      ['Display', 'display'],
+      ['Headline', 'headline'],
+      ['Title', 'title'],
+      ['Label', 'label'],
+      ['Body', 'body']
+    ];
+
+    function renderTypography() {
+      document.getElementById('typeContent').innerHTML = typeCategories.map(([label, prefix]) => {
+        const entries = Object.keys(typeMeta).filter((name) => name.startsWith(prefix));
+        return `<div class="type-group">
+          <p class="type-group-label">${label}</p>
+          ${entries.map((name) => {
+            const base = `--md-sys-typescale-${name}-`;
+            const size = cssValue(`${base}size`);
+            const weight = cssValue(`${base}weight`);
+            const lineHeight = cssValue(`${base}line-height`);
+            const spacing = cssValue(`${base}letter-spacing`);
+            const [cn, sample, usage] = typeMeta[name];
+            return `<div class="type-row">
+              <span class="type-name">${cn}</span>
+              <span class="type-sample" style="font-size:${size};font-weight:${weight};line-height:${lineHeight};letter-spacing:${spacing}">${sample}</span>
+              <span class="type-meta">
+                <span class="type-usage">${usage}</span>
+                <span class="type-spec mono">${size} / ${weight} / ${lineHeight}</span>
+              </span>
+            </div>`;
+          }).join('')}
+        </div>`;
+      }).join('');
+    }
+
+    function renderSpacing() {
+      const items = namesWith('--md-sys-spacing-')
+        .map((name) => ({ name, key: name.replace('--md-sys-spacing-', ''), value: cssValue(name) }))
+        .sort((a, b) => parseFloat(a.value) - parseFloat(b.value));
+      const max = Math.max(...items.map((item) => parseFloat(item.value)));
+
+      document.getElementById('spacingContent').innerHTML = items.map((item) => {
+        const width = `${Math.max(2, (parseFloat(item.value) / max) * 100)}%`;
+        return `<button class="spacing-row" type="button" data-copy="${item.value}" aria-label="复制 spacing ${item.key} ${item.value}">
+          <span class="spacing-label mono">${item.key}</span>
+          <span class="spacing-rail"><span class="spacing-bar" style="--bar-width:${width}"></span></span>
+          <span class="spacing-value mono">${item.value}</span>
+        </button>`;
+      }).join('');
+    }
+
+    const radiusUsage = {
+      xs: '复选框、紧凑输入框', sm: '按钮、Tab、小型卡片', md: '标准卡片、提示条',
+      lg: '对话框、抽屉', xl: '大面板、宽幅容器', full: '胶囊按钮、头像与 Chip'
+    };
+
+    function renderRadius() {
+      const items = namesWith('--md-sys-radius-')
+        .map((name) => ({ key: name.replace('--md-sys-radius-', ''), value: cssValue(name) }))
+        .sort((a, b) => parseFloat(a.value) - parseFloat(b.value));
+
+      document.getElementById('radiusContent').innerHTML = items.map((item) => `
+        <button class="radius-card" type="button" data-copy="${item.value}" aria-label="复制 radius ${item.key} ${item.value}">
+          <span class="radius-shape" style="--sample-radius:${item.value}"></span>
+          <span><strong>${item.key} · ${item.value}</strong><small>${radiusUsage[item.key] || ''}</small></span>
+        </button>`).join('');
+    }
+
+    const elevationMeta = {
+      0: ['基底', '输入框、表格行、文本区域'],
+      1: ['轻微浮起', '标准卡片与固定导航'],
+      2: ['中等浮起', 'Tooltip 与浮动操作'],
+      3: ['明显浮起', '菜单、对话框与导航抽屉'],
+      4: ['高层浮起', '侧边抽屉与 Bottom Sheet'],
+      5: ['临时最高层', '通知、Snackbar 与紧急状态']
+    };
+
+    function renderElevation() {
+      const items = namesWith('--md-sys-elevation-level-')
+        .map((name) => ({ key: name.replace('--md-sys-elevation-level-', ''), value: cssValue(name) }))
+        .sort((a, b) => Number(a.key) - Number(b.key));
+
+      document.getElementById('elevationContent').innerHTML = items.map((item) => {
+        const [name, usage] = elevationMeta[item.key];
+        return `<button class="elevation-card" type="button" data-copy="${escapeHtml(item.value)}" style="--sample-shadow:${item.value}" aria-label="复制 elevation level ${item.key}">
+          <span><span class="elevation-level mono">LEVEL ${item.key}</span><span class="elevation-name">${name}</span></span>
+          <small>${usage}</small>
+        </button>`;
+      }).join('');
+    }
+
+    function updateThemeControl() {
+      const dark = root.dataset.theme === 'dark';
+      document.querySelectorAll('[data-theme-option]').forEach((option) => {
+        option.classList.toggle('active', option.dataset.themeOption === (dark ? 'dark' : 'light'));
+      });
+      document.getElementById('themeToggle').setAttribute('aria-pressed', String(dark));
+    }
+
+    function renderAll() {
+      discoverTokens();
+      renderPalettes();
+      renderSemantic();
+      renderTypography();
+      renderSpacing();
+      renderRadius();
+      renderElevation();
+      document.getElementById('tokenCount').textContent = tokenNames.size;
+    }
+
+    function setTheme(theme) {
+      root.dataset.theme = theme;
+      localStorage.setItem('hubtab-spec-theme', theme);
+      updateThemeControl();
+      renderSemantic();
+    }
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+    });
+
+    document.addEventListener('click', (event) => {
+      const target = event.target.closest('[data-copy]');
+      if (target) copyValue(target.dataset.copy);
+    });
+
+    const sections = [...document.querySelectorAll('.section[id]')];
+    const navLinks = [...document.querySelectorAll('.nav a')];
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (!visible) return;
+      navLinks.forEach((link) => link.classList.toggle('active', link.hash === `#${visible.target.id}`));
+    }, { rootMargin: '-20% 0px -65% 0px', threshold: [0, 0.1, 0.4] });
+    sections.forEach((section) => observer.observe(section));
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem('hubtab-spec-theme');
+      const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      root.dataset.theme = savedTheme || (systemDark ? 'dark' : 'light');
+      renderAll();
+      updateThemeControl();
+      if (navLinks[0]) navLinks[0].classList.add('active');
+    });
+  </script>
+</body>
+</html>
