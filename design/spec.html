@@ -665,6 +665,16 @@
       font-family: inherit;
     }
 
+    .overlay-token--flush {
+      padding: 0;
+    }
+
+    .overlay-token-body {
+      display: grid;
+      gap: 10px;
+      padding: 0 12px 12px;
+    }
+
     .overlay-preview {
       min-height: 92px;
       background: var(--md-sys-color-surface-container);
@@ -680,15 +690,7 @@
     }
 
     .overlay-preview--scrim {
-      position: relative;
-      overflow: hidden;
-    }
-
-    .overlay-preview--scrim::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: color-mix(in srgb, var(--md-sys-color-scrim) 42%, transparent);
+      background: var(--md-sys-color-scrim);
     }
 
     .overlay-token-name {
@@ -1375,11 +1377,13 @@
           <span class="overlay-token-value mono">${escapeHtml(shadow.toUpperCase())}</span>
           <span class="outline-token-value">${escapeHtml(toolNotes.shadow)}</span>
         </button>
-        <button class="overlay-token" type="button" data-copy="${escapeHtml(scrim.toUpperCase())}" aria-label="复制 scrim ${scrim}">
+        <button class="overlay-token overlay-token--flush" type="button" data-copy="${escapeHtml(scrim.toUpperCase())}" aria-label="复制 scrim ${scrim}">
           <span class="overlay-preview overlay-preview--scrim" aria-hidden="true"></span>
-          <span class="overlay-token-name mono">scrim</span>
-          <span class="overlay-token-value mono">${escapeHtml(scrim.toUpperCase())}</span>
-          <span class="outline-token-value">${escapeHtml(toolNotes.scrim)}</span>
+          <span class="overlay-token-body">
+            <span class="overlay-token-name mono">scrim</span>
+            <span class="overlay-token-value mono">${escapeHtml(scrim.toUpperCase())}</span>
+            <span class="outline-token-value">${escapeHtml(toolNotes.scrim)}</span>
+          </span>
         </button>
       </div>`;
     }
