@@ -612,6 +612,95 @@
       font-size: 10px;
     }
 
+    .inverse-composite {
+      display: grid;
+      grid-template-rows: minmax(132px, 1fr) minmax(64px, auto);
+      min-height: 210px;
+    }
+
+    .inverse-main {
+      display: grid;
+      align-content: space-between;
+      gap: 14px;
+      padding: 16px;
+      border: 0;
+      background: var(--md-sys-color-inverse-surface);
+      color: var(--md-sys-color-inverse-on-surface);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .inverse-secondary-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .inverse-secondary {
+      display: grid;
+      align-content: space-between;
+      gap: 10px;
+      min-width: 0;
+      min-height: 64px;
+      padding: 12px;
+      border: 0;
+      background: var(--inverse-secondary-bg);
+      color: var(--inverse-secondary-fg);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .overlay-token {
+      display: grid;
+      min-height: 210px;
+      align-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border: 0;
+      background: var(--md-sys-color-surface-container-lowest);
+      color: var(--md-sys-color-on-surface);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .overlay-preview {
+      min-height: 92px;
+      background: var(--md-sys-color-surface-container);
+    }
+
+    .overlay-preview--shadow {
+      width: 58px;
+      height: 58px;
+      min-height: 0;
+      margin: 18px auto 0;
+      background: var(--md-sys-color-surface-container-lowest);
+      box-shadow: 0 18px 28px color-mix(in srgb, var(--md-sys-color-shadow) 28%, transparent);
+    }
+
+    .overlay-preview--scrim {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .overlay-preview--scrim::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: color-mix(in srgb, var(--md-sys-color-scrim) 42%, transparent);
+    }
+
+    .overlay-token-name {
+      font-size: 11px;
+      font-weight: 680;
+    }
+
+    .overlay-token-value {
+      font-size: 10px;
+      opacity: 0.78;
+    }
+
     .semantic-token {
       display: grid;
       grid-template-columns: 34px minmax(0, 1fr) auto;
@@ -841,6 +930,7 @@
       .role-pair--status-container { margin-left: 0; }
       .content-color-grid { grid-template-columns: 1fr; }
       .outline-grid { grid-template-columns: 1fr; }
+      .inverse-secondary-row { grid-template-columns: 1fr; }
       .role-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .surface-ladder { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .supporting-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1162,26 +1252,14 @@
         ],
       },
       {
-        label: 'Outlines',
-        kind: 'outlines',
-        tokens: [
-          'outline',
-          'outline-variant',
-        ],
+        label: 'Inverse colors',
+        kind: 'inverse-colors',
+        tokens: ['inverse-surface', 'inverse-on-surface', 'inverse-primary'],
       },
       {
-        label: 'Supporting roles',
-        kind: 'supporting',
-        roles: [
-          ['inverse-surface', 'inverse-on-surface'],
-          ['primary-fixed', 'on-primary-fixed'],
-          ['primary-fixed-dim', 'on-primary-fixed-variant'],
-          ['secondary-fixed', 'on-secondary-fixed'],
-          ['secondary-fixed-dim', 'on-secondary-fixed-variant'],
-          ['tertiary-fixed', 'on-tertiary-fixed'],
-          ['tertiary-fixed-dim', 'on-tertiary-fixed-variant'],
-        ],
-        tokens: ['inverse-primary', 'shadow', 'scrim'],
+        label: 'Outlines & tools',
+        kind: 'outlines-tools',
+        tokens: ['outline', 'outline-variant', 'shadow', 'scrim'],
       }
     ];
 
@@ -1258,6 +1336,11 @@
       'outline-variant': '弱分割线',
     };
 
+    const toolNotes = {
+      shadow: '阴影源色；M3 主要用表面层级表达分层，不建议把它当作常规边界。',
+      scrim: '遮罩源色；用于对话框、抽屉等覆盖层背后的压暗区域。',
+    };
+
     function renderOutlines(section) {
       const items = section.tokens.map((name) => {
         const hex = cssValue(`--md-sys-color-${name}`);
@@ -1269,6 +1352,58 @@
       }).join('');
 
       return `<div class="outline-grid">${items}</div>`;
+    }
+
+    function renderOutlinesTools() {
+      const outlines = ['outline', 'outline-variant'];
+      const outlineItems = outlines.map((name) => {
+        const hex = cssValue(`--md-sys-color-${name}`);
+        return `<button class="outline-token" type="button" data-copy="${escapeHtml(hex.toUpperCase())}" style="--outline-color:${hex}" aria-label="复制 ${name} ${hex}">
+          <span class="outline-token-name mono">${escapeHtml(name)}</span>
+          <span class="outline-token-sample">${escapeHtml(outlineSamples[name])}</span>
+          <span class="outline-token-value mono">${escapeHtml(hex.toUpperCase())}</span>
+        </button>`;
+      }).join('');
+      const shadow = cssValue('--md-sys-color-shadow');
+      const scrim = cssValue('--md-sys-color-scrim');
+
+      return `<div class="outline-grid">
+        ${outlineItems}
+        <button class="overlay-token" type="button" data-copy="${escapeHtml(shadow.toUpperCase())}" aria-label="复制 shadow ${shadow}">
+          <span class="overlay-preview overlay-preview--shadow" aria-hidden="true"></span>
+          <span class="overlay-token-name mono">shadow</span>
+          <span class="overlay-token-value mono">${escapeHtml(shadow.toUpperCase())}</span>
+          <span class="outline-token-value">${escapeHtml(toolNotes.shadow)}</span>
+        </button>
+        <button class="overlay-token" type="button" data-copy="${escapeHtml(scrim.toUpperCase())}" aria-label="复制 scrim ${scrim}">
+          <span class="overlay-preview overlay-preview--scrim" aria-hidden="true"></span>
+          <span class="overlay-token-name mono">scrim</span>
+          <span class="overlay-token-value mono">${escapeHtml(scrim.toUpperCase())}</span>
+          <span class="outline-token-value">${escapeHtml(toolNotes.scrim)}</span>
+        </button>
+      </div>`;
+    }
+
+    function renderInverseColors() {
+      const inverseSurface = cssValue('--md-sys-color-inverse-surface');
+      const inverseOnSurface = cssValue('--md-sys-color-inverse-on-surface');
+      const inversePrimary = cssValue('--md-sys-color-inverse-primary');
+      return `<div class="inverse-composite">
+        <button class="inverse-main" type="button" data-copy="${escapeHtml(inverseSurface.toUpperCase())}" aria-label="复制 inverse-surface ${inverseSurface}">
+          <span class="overlay-token-name mono">inverse-surface</span>
+          <span class="overlay-token-value mono">${escapeHtml(inverseSurface.toUpperCase())}</span>
+        </button>
+        <span class="inverse-secondary-row">
+          <button class="inverse-secondary" type="button" data-copy="${escapeHtml(inverseOnSurface.toUpperCase())}" style="--inverse-secondary-bg:${inverseOnSurface};--inverse-secondary-fg:${textColorFor(inverseOnSurface)}" aria-label="复制 inverse-on-surface ${inverseOnSurface}">
+            <span class="overlay-token-name mono">inverse-on-surface</span>
+            <span class="overlay-token-value mono">${escapeHtml(inverseOnSurface.toUpperCase())}</span>
+          </button>
+          <button class="inverse-secondary" type="button" data-copy="${escapeHtml(inversePrimary.toUpperCase())}" style="--inverse-secondary-bg:${inversePrimary};--inverse-secondary-fg:${textColorFor(inversePrimary)}" aria-label="复制 inverse-primary ${inversePrimary}">
+            <span class="overlay-token-name mono">inverse-primary</span>
+            <span class="overlay-token-value mono">${escapeHtml(inversePrimary.toUpperCase())}</span>
+          </button>
+        </span>
+      </div>`;
     }
 
     function renderTokenGrid(section) {
@@ -1298,8 +1433,10 @@
           ${section.kind === 'surfaces' || section.kind === 'surface-variants' ? renderSurfaceLadder(section) : ''}
           ${section.kind === 'content-colors' ? renderContentColors(section) : ''}
           ${section.kind === 'outlines' ? renderOutlines(section) : ''}
+          ${section.kind === 'inverse-colors' ? renderInverseColors(section) : ''}
+          ${section.kind === 'outlines-tools' ? renderOutlinesTools(section) : ''}
           ${section.roles ? renderRoleSwatches(section) : ''}
-          ${section.tokens && section.kind !== 'surfaces' && section.kind !== 'surface-variants' && section.kind !== 'content-colors' && section.kind !== 'outlines' ? `<div style="${section.roles ? 'margin-top:12px' : ''}">${renderTokenGrid(section)}</div>` : ''}
+          ${section.tokens && section.kind !== 'surfaces' && section.kind !== 'surface-variants' && section.kind !== 'content-colors' && section.kind !== 'outlines' && section.kind !== 'inverse-colors' && section.kind !== 'outlines-tools' ? `<div style="${section.roles ? 'margin-top:12px' : ''}">${renderTokenGrid(section)}</div>` : ''}
         </div>`);
         totalTokens += totalCount;
       }
