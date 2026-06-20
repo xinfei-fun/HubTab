@@ -501,9 +501,33 @@
     .surface-ladder {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
-      border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 44%, transparent);
-      border-radius: var(--md-sys-shape-corner-small);
-      overflow: hidden;
+      gap: 0;
+    }
+
+    .surface-step {
+      display: grid;
+      min-height: 112px;
+      align-content: space-between;
+      gap: 8px;
+      padding: 12px;
+      border: 0;
+      background: var(--surface-bg);
+      color: var(--surface-ink);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .surface-step-name {
+      overflow-wrap: anywhere;
+      font-size: 12px;
+      font-weight: 680;
+      line-height: 1.25;
+    }
+
+    .surface-step-value {
+      font-size: 10px;
+      opacity: 0.78;
     }
 
     .supporting-grid {
@@ -1030,19 +1054,16 @@
         ],
       },
       {
-        label: 'Surfaces',
+        label: 'Surface ladder',
         kind: 'surfaces',
-        roles: [
-          ['background', 'on-background'],
-          ['surface', 'on-surface'],
-          ['surface-container-lowest', 'on-surface'],
-          ['surface-container-low', 'on-surface'],
-          ['surface-container', 'on-surface'],
-          ['surface-container-high', 'on-surface'],
-          ['surface-container-highest', 'on-surface'],
-          ['surface-variant', 'on-surface-variant'],
+        tokens: [
+          'surface',
+          'surface-container-lowest',
+          'surface-container-low',
+          'surface-container',
+          'surface-container-high',
+          'surface-container-highest',
         ],
-        tokens: ['surface-dim', 'surface-bright', 'surface-tint'],
       },
       {
         label: 'Supporting roles',
@@ -1090,14 +1111,24 @@
         </button>`;
       }).join('');
 
-      const className = section.kind === 'surfaces'
-        ? 'surface-ladder'
-        : section.kind === 'supporting'
+      const className = section.kind === 'supporting'
           ? 'supporting-grid'
-          : section.kind === 'role-pairs'
+          : section.kind === 'role-pairs' || section.kind === 'surfaces'
             ? 'role-pair-grid'
           : 'role-grid';
       return `<div class="${className}">${roles}</div>`;
+    }
+
+    function renderSurfaceLadder(section) {
+      const steps = section.tokens.map((name) => {
+        const hex = cssValue(`--md-sys-color-${name}`);
+        return `<button class="surface-step" type="button" data-copy="${escapeHtml(hex.toUpperCase())}" style="--surface-bg:${hex};--surface-ink:${textColorFor(hex)}" aria-label="复制 ${name} ${hex}">
+          <span class="surface-step-name mono">${escapeHtml(name)}</span>
+          <span class="surface-step-value mono">${escapeHtml(hex.toUpperCase())}</span>
+        </button>`;
+      }).join('');
+
+      return `<div class="surface-ladder">${steps}</div>`;
     }
 
     function renderTokenGrid(section) {
@@ -1121,12 +1152,14 @@
       for (const section of semanticSections) {
         const pairCount = section.roles ? section.roles.length * 2 : 0;
         const tokenCount = section.tokens ? section.tokens.length : 0;
+        const totalCount = section.kind === 'surfaces' ? tokenCount : pairCount + tokenCount;
         sections.push(`<div class="semantic-group">
-          <div class="subhead"><h3>${section.label}</h3><span class="mono">${pairCount + tokenCount} tokens</span></div>
+          <div class="subhead"><h3>${section.label}</h3><span class="mono">${totalCount} tokens</span></div>
+          ${section.kind === 'surfaces' ? renderSurfaceLadder(section) : ''}
           ${section.roles ? renderRoleSwatches(section) : ''}
-          ${section.tokens ? `<div style="${section.roles ? 'margin-top:12px' : ''}">${renderTokenGrid(section)}</div>` : ''}
+          ${section.tokens && section.kind !== 'surfaces' ? `<div style="${section.roles ? 'margin-top:12px' : ''}">${renderTokenGrid(section)}</div>` : ''}
         </div>`);
-        totalTokens += pairCount + tokenCount;
+        totalTokens += totalCount;
       }
 
       document.getElementById('semanticContent').innerHTML = sections.join('');
