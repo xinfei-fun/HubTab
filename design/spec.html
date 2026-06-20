@@ -351,12 +351,7 @@
       color: var(--tone-ink);
       cursor: pointer;
       text-align: left;
-      transition: filter 120ms ease;
     }
-
-    .tone:hover { filter: saturate(1.06) brightness(1.02); }
-
-    .tone:active { filter: brightness(0.96); }
 
     .tone-meta {
       display: grid;
@@ -422,11 +417,7 @@
       color: var(--role-fg);
       cursor: pointer;
       text-align: left;
-      transition: filter 120ms ease;
     }
-
-    .role-swatch:hover { filter: saturate(1.04) brightness(1.02); }
-    .role-swatch:active { filter: brightness(0.96); }
 
     .role-pair-grid {
       display: grid;
@@ -443,11 +434,7 @@
       border: 0;
       background: transparent;
       text-align: left;
-      transition: filter 120ms ease;
     }
-
-    .role-pair:hover { filter: saturate(1.04) brightness(1.02); }
-    .role-pair:active { filter: brightness(0.96); }
 
     .role-pair--status,
     .role-pair--status-container {
@@ -455,11 +442,14 @@
     }
 
     .role-pair-block {
+      appearance: none;
       display: grid;
       align-content: space-between;
       gap: 10px;
       min-width: 0;
       padding: 12px;
+      border: 0;
+      border-radius: 0;
       background: var(--block-bg);
       color: var(--block-fg);
       cursor: pointer;
@@ -703,6 +693,89 @@
       opacity: 0.78;
     }
 
+    .state-layer-demo {
+      display: grid;
+      grid-template-columns: 180px minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .state-layer-controls {
+      display: grid;
+      gap: 0;
+      align-self: start;
+      background: var(--md-sys-color-surface-container-lowest);
+    }
+
+    .state-layer-control {
+      appearance: none;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 12px;
+      border: 0;
+      border-left: 3px solid transparent;
+      background: transparent;
+      color: var(--md-sys-color-on-surface);
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+    }
+
+    .state-layer-control.active {
+      border-left-color: var(--md-sys-color-primary);
+      background: var(--md-sys-color-surface-container);
+      color: var(--md-sys-color-primary);
+    }
+
+    .state-layer-state {
+      font-size: 12px;
+      font-weight: 680;
+    }
+
+    .state-layer-opacity {
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 10px;
+    }
+
+    .state-layer-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .state-layer-preview {
+      display: grid;
+      min-height: 176px;
+      align-content: space-between;
+      gap: 18px;
+      padding: 16px;
+      border: 0;
+      background: var(--state-base);
+      color: var(--state-ink);
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+    }
+
+    .state-layer-preview.has-layer {
+      background: color-mix(in srgb, var(--state-layer-color) var(--state-layer-opacity), var(--state-base));
+    }
+
+    .state-layer-preview-name {
+      font-size: 12px;
+      font-weight: 680;
+    }
+
+    .state-layer-preview-meta {
+      display: grid;
+      gap: 4px;
+      font-size: 10px;
+      line-height: 1.35;
+      opacity: 0.78;
+    }
+
     .semantic-token {
       display: grid;
       grid-template-columns: 34px minmax(0, 1fr) auto;
@@ -715,11 +788,6 @@
       background: var(--md-sys-color-surface-container-low);
       cursor: pointer;
       text-align: left;
-      transition: background-color 120ms ease;
-    }
-
-    .semantic-token:hover {
-      background: var(--md-sys-color-surface-container);
     }
 
     .semantic-swatch {
@@ -933,6 +1001,17 @@
       .content-color-grid { grid-template-columns: 1fr; }
       .outline-grid { grid-template-columns: 1fr; }
       .inverse-secondary-row { grid-template-columns: 1fr; }
+      .state-layer-demo { grid-template-columns: 1fr; }
+      .state-layer-controls { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .state-layer-control {
+        grid-template-columns: 1fr;
+        gap: 2px;
+        align-content: center;
+        border-left: 0;
+        border-top: 3px solid transparent;
+      }
+      .state-layer-control.active { border-top-color: var(--md-sys-color-primary); }
+      .state-layer-preview-grid { grid-template-columns: 1fr; }
       .role-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .surface-ladder { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .supporting-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1262,6 +1341,10 @@
         label: 'Outlines & tools',
         kind: 'outlines-tools',
         tokens: ['outline', 'outline-variant', 'shadow', 'scrim'],
+      },
+      {
+        label: 'State layers',
+        kind: 'state-layers',
       }
     ];
 
@@ -1410,6 +1493,55 @@
       </div>`;
     }
 
+    const stateLayerStates = [
+      ['normal', '0%'],
+      ['hover', '8%'],
+      ['focus', '10%'],
+      ['pressed', '10%'],
+      ['dragged', '16%'],
+    ];
+
+    const stateLayerSamples = [
+      ['primary', '--md-sys-color-primary', '--md-sys-color-on-primary'],
+      ['container', '--md-sys-color-primary-container', '--md-sys-color-on-primary-container'],
+      ['surface', '--md-sys-color-surface', '--md-sys-color-on-surface'],
+    ];
+
+    let activeStateLayer = 'normal';
+
+    function stateLayerCss(baseToken, layerToken, opacity) {
+      if (opacity === '0%') return `background-color: var(${baseToken});`;
+      return `background-color: color-mix(in srgb, var(${layerToken}) ${opacity}, var(${baseToken}));`;
+    }
+
+    function renderStateLayers() {
+      const active = stateLayerStates.find(([name]) => name === activeStateLayer) || stateLayerStates[0];
+      const [, opacity] = active;
+      const controls = stateLayerStates.map(([name, stateOpacity]) => `
+        <button class="state-layer-control${name === activeStateLayer ? ' active' : ''}" type="button" data-state-layer="${name}" aria-pressed="${name === activeStateLayer}">
+          <span class="state-layer-state mono">${name}</span>
+          <span class="state-layer-opacity mono">${stateOpacity}</span>
+        </button>`).join('');
+
+      const previews = stateLayerSamples.map(([name, baseToken, layerToken]) => {
+        const base = cssValue(baseToken);
+        const layer = cssValue(layerToken);
+        const css = stateLayerCss(baseToken, layerToken, opacity);
+        return `<button class="state-layer-preview${opacity === '0%' ? '' : ' has-layer'}" type="button" data-copy="${escapeHtml(css)}" style="--state-base:${base};--state-ink:${layer};--state-layer-color:${layer};--state-layer-opacity:${opacity}" aria-label="复制 ${name} ${activeStateLayer} state layer CSS">
+          <span class="state-layer-preview-name mono">${escapeHtml(name)}</span>
+          <span class="state-layer-preview-meta mono">
+            <span>${escapeHtml(activeStateLayer)} · ${escapeHtml(opacity)}</span>
+            <span>${escapeHtml(css)}</span>
+          </span>
+        </button>`;
+      }).join('');
+
+      return `<div class="state-layer-demo">
+        <div class="state-layer-controls" role="group" aria-label="State layer states">${controls}</div>
+        <div class="state-layer-preview-grid">${previews}</div>
+      </div>`;
+    }
+
     function renderTokenGrid(section) {
       const tokens = section.tokens.map(name => {
         const hex = cssValue(`--md-sys-color-${name}`);
@@ -1431,18 +1563,19 @@
       for (const section of semanticSections) {
         const pairCount = section.roles ? section.roles.length * 2 : 0;
         const tokenCount = section.tokens ? section.tokens.length : 0;
-        const totalCount = section.kind === 'surfaces' ? tokenCount : pairCount + tokenCount;
+        const totalCount = section.kind === 'surfaces' ? tokenCount : section.kind === 'state-layers' ? stateLayerStates.length : pairCount + tokenCount;
         sections.push(`<div class="semantic-group">
-          <div class="subhead"><h3>${section.label}</h3><span class="mono">${totalCount} tokens</span></div>
+          <div class="subhead"><h3>${section.label}</h3><span class="mono">${section.kind === 'state-layers' ? `${totalCount} states` : `${totalCount} tokens`}</span></div>
           ${section.kind === 'surfaces' || section.kind === 'surface-variants' ? renderSurfaceLadder(section) : ''}
           ${section.kind === 'content-colors' ? renderContentColors(section) : ''}
           ${section.kind === 'outlines' ? renderOutlines(section) : ''}
           ${section.kind === 'inverse-colors' ? renderInverseColors(section) : ''}
           ${section.kind === 'outlines-tools' ? renderOutlinesTools(section) : ''}
+          ${section.kind === 'state-layers' ? renderStateLayers(section) : ''}
           ${section.roles ? renderRoleSwatches(section) : ''}
-          ${section.tokens && section.kind !== 'surfaces' && section.kind !== 'surface-variants' && section.kind !== 'content-colors' && section.kind !== 'outlines' && section.kind !== 'inverse-colors' && section.kind !== 'outlines-tools' ? `<div style="${section.roles ? 'margin-top:12px' : ''}">${renderTokenGrid(section)}</div>` : ''}
+          ${section.tokens && section.kind !== 'surfaces' && section.kind !== 'surface-variants' && section.kind !== 'content-colors' && section.kind !== 'outlines' && section.kind !== 'inverse-colors' && section.kind !== 'outlines-tools' && section.kind !== 'state-layers' ? `<div style="${section.roles ? 'margin-top:12px' : ''}">${renderTokenGrid(section)}</div>` : ''}
         </div>`);
-        totalTokens += totalCount;
+        if (section.kind !== 'state-layers') totalTokens += totalCount;
       }
 
       document.getElementById('semanticContent').innerHTML = sections.join('');
@@ -1595,6 +1728,13 @@
     });
 
     document.addEventListener('click', (event) => {
+      const stateControl = event.target.closest('[data-state-layer]');
+      if (stateControl) {
+        activeStateLayer = stateControl.dataset.stateLayer;
+        renderSemantic();
+        return;
+      }
+
       const target = event.target.closest('[data-copy]');
       if (target) copyValue(target.dataset.copy);
     });
