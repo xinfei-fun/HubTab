@@ -428,6 +428,56 @@
     .role-swatch:hover { filter: saturate(1.04) brightness(1.02); }
     .role-swatch:active { filter: brightness(0.96); }
 
+    .role-pair-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 0.9fr);
+      gap: 12px;
+    }
+
+    .role-pair {
+      display: grid;
+      min-width: 0;
+      grid-template-rows: minmax(104px, 1fr) minmax(54px, auto);
+      min-height: 148px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      transition: filter 120ms ease;
+    }
+
+    .role-pair:hover { filter: saturate(1.04) brightness(1.02); }
+    .role-pair:active { filter: brightness(0.96); }
+
+    .role-pair--status {
+      margin-left: 12px;
+    }
+
+    .role-pair-block {
+      display: grid;
+      align-content: space-between;
+      gap: 10px;
+      min-width: 0;
+      padding: 12px;
+      background: var(--block-bg);
+      color: var(--block-fg);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .role-pair-name {
+      overflow-wrap: anywhere;
+      font-size: 12px;
+      font-weight: 680;
+      line-height: 1.25;
+    }
+
+    .role-pair-value {
+      font-size: 10px;
+      opacity: 0.78;
+    }
+
     .role-name {
       display: grid;
       gap: 4px;
@@ -685,6 +735,8 @@
       .sidebar { width: 224px; }
       .main { margin-left: 224px; padding-inline: 32px; }
       .semantic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .role-pair-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .role-pair--status { margin-left: 0; }
       .role-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .surface-ladder { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .supporting-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -722,6 +774,8 @@
       .palette-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .tone { min-height: 72px; }
       .semantic-grid { grid-template-columns: 1fr; }
+      .role-pair-grid { grid-template-columns: 1fr; }
+      .role-pair--status { margin-left: 0; }
       .role-grid, .surface-ladder, .supporting-grid { grid-template-columns: 1fr; }
       .role-swatch { min-height: 88px; }
       .type-row { grid-template-columns: 84px minmax(0, 1fr); gap: 16px; }
@@ -952,19 +1006,25 @@
 
     const semanticSections = [
       {
-        label: 'Core roles',
-        kind: 'roles',
+        label: 'Role colors',
+        kind: 'role-pairs',
         roles: [
           ['primary', 'on-primary'],
-          ['primary-container', 'on-primary-container'],
           ['secondary', 'on-secondary'],
-          ['secondary-container', 'on-secondary-container'],
           ['tertiary', 'on-tertiary'],
-          ['tertiary-container', 'on-tertiary-container'],
           ['error', 'on-error'],
-          ['error-container', 'on-error-container'],
         ],
         seed: 'primary',
+      },
+      {
+        label: 'Container roles',
+        kind: 'role-pairs',
+        roles: [
+          ['primary-container', 'on-primary-container'],
+          ['secondary-container', 'on-secondary-container'],
+          ['tertiary-container', 'on-tertiary-container'],
+          ['error-container', 'on-error-container'],
+        ],
       },
       {
         label: 'Surfaces',
@@ -1002,6 +1062,21 @@
         const backgroundHex = cssValue(`--md-sys-color-${backgroundName}`);
         const foregroundHex = cssValue(`--md-sys-color-${foregroundName}`);
         const isSeed = section.seed === backgroundName;
+        const isStatus = section.kind === 'role-pairs' && backgroundName === 'error';
+        if (section.kind === 'role-pairs') {
+          const backgroundInk = textColorFor(backgroundHex);
+          const foregroundInk = textColorFor(foregroundHex);
+          return `<span class="role-pair${isStatus ? ' role-pair--status' : ''}" role="group" aria-label="${backgroundName} ${backgroundHex}, ${foregroundName} ${foregroundHex}">
+            <button class="role-pair-block" type="button" data-copy="${escapeHtml(backgroundHex.toUpperCase())}" style="--block-bg:${backgroundHex};--block-fg:${backgroundInk}" aria-label="复制 ${backgroundName} ${backgroundHex}">
+              <span class="role-pair-name mono">${escapeHtml(backgroundName)}${isSeed ? '<span class="seed-badge">seed</span>' : ''}</span>
+              <span class="role-pair-value mono">${escapeHtml(backgroundHex.toUpperCase())}</span>
+            </button>
+            <button class="role-pair-block" type="button" data-copy="${escapeHtml(foregroundHex.toUpperCase())}" style="--block-bg:${foregroundHex};--block-fg:${foregroundInk}" aria-label="复制 ${foregroundName} ${foregroundHex}">
+              <span class="role-pair-name mono">${escapeHtml(foregroundName)}</span>
+              <span class="role-pair-value mono">${escapeHtml(foregroundHex.toUpperCase())}</span>
+            </button>
+          </span>`;
+        }
         return `<button class="role-swatch" type="button" data-copy="${escapeHtml(backgroundHex.toUpperCase())}" style="--role-bg:${backgroundHex};--role-fg:${foregroundHex}" aria-label="${backgroundName} ${backgroundHex}, ${foregroundName} ${foregroundHex}">
           <span class="role-name mono">
             <span>${escapeHtml(backgroundName)}${isSeed ? '<span class="seed-badge">seed</span>' : ''}</span>
@@ -1015,6 +1090,8 @@
         ? 'surface-ladder'
         : section.kind === 'supporting'
           ? 'supporting-grid'
+          : section.kind === 'role-pairs'
+            ? 'role-pair-grid'
           : 'role-grid';
       return `<div class="${className}">${roles}</div>`;
     }
