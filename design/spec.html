@@ -1066,6 +1066,16 @@
         ],
       },
       {
+        label: 'Surface variants',
+        kind: 'surface-variants',
+        tokens: [
+          'surface-variant',
+          'surface-dim',
+          'surface-bright',
+          'surface-tint',
+        ],
+      },
+      {
         label: 'Supporting roles',
         kind: 'supporting',
         roles: [
@@ -1155,9 +1165,9 @@
         const totalCount = section.kind === 'surfaces' ? tokenCount : pairCount + tokenCount;
         sections.push(`<div class="semantic-group">
           <div class="subhead"><h3>${section.label}</h3><span class="mono">${totalCount} tokens</span></div>
-          ${section.kind === 'surfaces' ? renderSurfaceLadder(section) : ''}
+          ${section.kind === 'surfaces' || section.kind === 'surface-variants' ? renderSurfaceLadder(section) : ''}
           ${section.roles ? renderRoleSwatches(section) : ''}
-          ${section.tokens && section.kind !== 'surfaces' ? `<div style="${section.roles ? 'margin-top:12px' : ''}">${renderTokenGrid(section)}</div>` : ''}
+          ${section.tokens && section.kind !== 'surfaces' && section.kind !== 'surface-variants' ? `<div style="${section.roles ? 'margin-top:12px' : ''}">${renderTokenGrid(section)}</div>` : ''}
         </div>`);
         totalTokens += totalCount;
       }
