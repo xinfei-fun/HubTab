@@ -449,7 +449,8 @@
     .role-pair:hover { filter: saturate(1.04) brightness(1.02); }
     .role-pair:active { filter: brightness(0.96); }
 
-    .role-pair--status {
+    .role-pair--status,
+    .role-pair--status-container {
       margin-left: 12px;
     }
 
@@ -736,7 +737,8 @@
       .main { margin-left: 224px; padding-inline: 32px; }
       .semantic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .role-pair-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .role-pair--status { margin-left: 0; }
+      .role-pair--status,
+      .role-pair--status-container { margin-left: 0; }
       .role-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .surface-ladder { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .supporting-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -775,7 +777,8 @@
       .tone { min-height: 72px; }
       .semantic-grid { grid-template-columns: 1fr; }
       .role-pair-grid { grid-template-columns: 1fr; }
-      .role-pair--status { margin-left: 0; }
+      .role-pair--status,
+      .role-pair--status-container { margin-left: 0; }
       .role-grid, .surface-ladder, .supporting-grid { grid-template-columns: 1fr; }
       .role-swatch { min-height: 88px; }
       .type-row { grid-template-columns: 84px minmax(0, 1fr); gap: 16px; }
@@ -1017,7 +1020,7 @@
         seed: 'primary',
       },
       {
-        label: 'Container roles',
+        label: 'Containers',
         kind: 'role-pairs',
         roles: [
           ['primary-container', 'on-primary-container'],
@@ -1063,10 +1066,11 @@
         const foregroundHex = cssValue(`--md-sys-color-${foregroundName}`);
         const isSeed = section.seed === backgroundName;
         const isStatus = section.kind === 'role-pairs' && backgroundName === 'error';
+        const isStatusContainer = section.kind === 'role-pairs' && backgroundName === 'error-container';
         if (section.kind === 'role-pairs') {
           const backgroundInk = textColorFor(backgroundHex);
           const foregroundInk = textColorFor(foregroundHex);
-          return `<span class="role-pair${isStatus ? ' role-pair--status' : ''}" role="group" aria-label="${backgroundName} ${backgroundHex}, ${foregroundName} ${foregroundHex}">
+          return `<span class="role-pair${isStatus ? ' role-pair--status' : ''}${isStatusContainer ? ' role-pair--status-container' : ''}" role="group" aria-label="${backgroundName} ${backgroundHex}, ${foregroundName} ${foregroundHex}">
             <button class="role-pair-block" type="button" data-copy="${escapeHtml(backgroundHex.toUpperCase())}" style="--block-bg:${backgroundHex};--block-fg:${backgroundInk}" aria-label="复制 ${backgroundName} ${backgroundHex}">
               <span class="role-pair-name mono">${escapeHtml(backgroundName)}${isSeed ? '<span class="seed-badge">seed</span>' : ''}</span>
               <span class="role-pair-value mono">${escapeHtml(backgroundHex.toUpperCase())}</span>
