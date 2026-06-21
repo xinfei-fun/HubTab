@@ -988,44 +988,90 @@
 
     .radius-grid {
       display: grid;
+      gap: 52px;
+    }
+
+    .radius-group {
+      display: grid;
+      gap: 20px;
+    }
+
+    .radius-group-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 30%, transparent);
+      padding-bottom: 10px;
+    }
+
+    .radius-group-head h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 680;
+    }
+
+    .radius-group-head span {
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 10px;
+    }
+
+    .radius-items {
+      display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
+      gap: 18px 28px;
+      max-width: 940px;
     }
 
     .radius-card {
+      appearance: none;
       display: grid;
-      min-height: 180px;
-      grid-template-rows: 1fr auto;
-      gap: 22px;
-      padding: 24px;
+      gap: 12px;
+      min-width: 0;
+      padding: 0;
       border: 0;
-      border-radius: var(--md-sys-shape-corner-large);
-      background: var(--md-sys-color-surface-container-low);
+      background: transparent;
+      color: inherit;
       cursor: pointer;
+      font-family: inherit;
       text-align: left;
-      transition: background-color 140ms ease, transform 140ms ease;
     }
 
-    .radius-card:hover {
-      background: var(--md-sys-color-surface-container);
-      transform: translateY(-2px);
+    .radius-name {
+      display: grid;
+      gap: 4px;
     }
 
-    .radius-shape {
-      width: 84px;
-      height: 84px;
-      border-radius: var(--sample-radius);
-      background: var(--md-sys-color-primary-container);
-      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-primary-container) 12%, transparent);
+    .radius-token {
+      font-size: 12px;
+      font-weight: 680;
     }
 
-    .radius-card strong { display: block; font-size: 13px; }
-    .radius-card small {
-      display: block;
-      margin-top: 4px;
+    .radius-note {
       color: var(--md-sys-color-on-surface-variant);
       font-size: 10px;
       line-height: 1.45;
+    }
+
+    .radius-shape {
+      display: grid;
+      align-items: center;
+      justify-items: center;
+      width: var(--sample-width);
+      height: var(--sample-height);
+      max-width: 100%;
+      border-radius: var(--sample-radius);
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-primary-container) 12%, transparent);
+      font-size: 11px;
+      font-weight: 680;
+    }
+
+    .radius-shape-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
     }
 
     .elevation-grid {
@@ -1036,21 +1082,22 @@
     }
 
     .elevation-card {
+      appearance: none;
       display: grid;
       min-height: 174px;
       align-content: space-between;
       gap: 24px;
       padding: 22px;
       border: 0;
-      border-radius: var(--md-sys-shape-corner-large);
+      border-radius: 0;
       background: var(--md-sys-color-surface-container-lowest);
+      color: inherit;
       box-shadow: var(--sample-shadow);
       cursor: pointer;
+      font-family: inherit;
       text-align: left;
-      transition: transform 140ms ease;
     }
 
-    .elevation-card:hover { transform: translateY(-4px); }
     .elevation-level { color: var(--md-sys-color-primary); font-size: 10px; font-weight: 720; }
     .elevation-name { display: block; margin-top: 8px; font-size: 15px; font-weight: 620; }
     .elevation-card small { color: var(--md-sys-color-on-surface-variant); font-size: 10px; line-height: 1.45; }
@@ -1143,7 +1190,9 @@
       .role-swatch { min-height: 88px; }
       .type-row { grid-template-columns: 132px minmax(0, 1fr); gap: 16px; }
       .type-meta { grid-column: 2; }
-      .radius-grid, .elevation-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .radius-grid { gap: 44px; }
+      .radius-items { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 680px; }
+      .elevation-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     @media (max-width: 500px) {
@@ -1155,8 +1204,11 @@
       .type-sample { white-space: normal; }
       .spacing-row { grid-template-columns: 1fr; gap: 12px; }
       .spacing-visual { grid-column: auto; }
-      .radius-grid, .elevation-grid { grid-template-columns: 1fr; }
-      .radius-card { min-height: 150px; }
+      .radius-grid { gap: 40px; }
+      .radius-group { gap: 16px; }
+      .radius-group-head { display: grid; gap: 4px; }
+      .radius-items { grid-template-columns: 1fr; max-width: none; }
+      .elevation-grid { grid-template-columns: 1fr; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1251,16 +1303,16 @@
 
         <section class="section" id="radius" aria-labelledby="radiusTitle">
           <div class="section-head">
-            <h2 class="section-title" id="radiusTitle">圆角</h2>
-            <p class="section-description">圆角表达组件的亲和度与容器层级。小控件保持克制，较大的浮层和面板使用更舒展的轮廓。</p>
+            <h2 class="section-title" id="radiusTitle">Radius</h2>
+            <p class="section-description">Shape token 用来表达组件类型、触感与容器尺度。小控件保持克制，较大的浮层和面板使用更舒展的轮廓。</p>
           </div>
           <div class="radius-grid" id="radiusContent"></div>
         </section>
 
         <section class="section" id="elevation" aria-labelledby="elevationTitle">
           <div class="section-head">
-            <h2 class="section-title" id="elevationTitle">阴影层级</h2>
-            <p class="section-description">Elevation 只在需要表达真实层级关系时出现。从静态表面到临时通知，阴影强度随组件离开基底的距离递增。</p>
+            <h2 class="section-title" id="elevationTitle">Elevation</h2>
+            <p class="section-description">Tonal elevation 已在 Surface ladder 中定义；这里仅记录需要从复杂背景中脱离时使用的 shadow token。</p>
           </div>
           <div class="elevation-grid" id="elevationContent"></div>
         </section>
@@ -1790,37 +1842,64 @@ line-height: ${lineHeight};`;
     }
 
     const radiusUsage = {
-      none: '无圆角的分隔与贴边结构',
-      'extra-small': '复选框、紧凑输入框',
-      small: '按钮、Tab、小型卡片',
-      medium: '标准卡片、提示条',
-      large: '导航抽屉、FAB、较大容器',
-      'large-increased': '强调型大容器',
-      'extra-large': '对话框、Bottom Sheet',
-      'extra-large-increased': '更舒展的浮层',
-      'extra-extra-large': 'Expressive 大型容器',
-      full: '胶囊按钮、头像与 Chip'
+      none: ['Control', '贴边结构', '分隔线、色块拼接、无圆角工具面'],
+      'extra-small': ['Control', '紧凑控件', '复选框、小输入框、细小可点区域'],
+      small: ['Control', '小型组件', '按钮、Tab、小卡片和紧凑菜单'],
+      medium: ['Container', '标准容器', '卡片、提示条、列表组和普通面板'],
+      large: ['Container', '大容器', '导航抽屉、侧栏、较大的承载区域'],
+      'large-increased': ['Expressive', '强调容器', '更有存在感的大型模块，插件主界面谨慎使用'],
+      'extra-large': ['Container', '浮层容器', '对话框、Bottom Sheet、Command 面板'],
+      'extra-large-increased': ['Expressive', '舒展浮层', '更柔和的表达型浮层或 landing 模块'],
+      'extra-extra-large': ['Expressive', '大型展示容器', '强表达区域，优先用于 landing 或品牌展示'],
+      full: ['Pill', '胶囊形态', 'Chip、胶囊按钮、头像和圆形图标容器']
     };
 
-    function renderRadius() {
-      const items = namesWith('--md-sys-shape-corner-')
-        .map((name) => ({ key: name.replace('--md-sys-shape-corner-', ''), value: cssValue(name) }))
-        .sort((a, b) => parseFloat(a.value) - parseFloat(b.value));
+    const radiusGroups = [
+      ['Control', '小控件保持克制', ['none', 'extra-small', 'small']],
+      ['Container', '常规容器建立层级', ['medium', 'large', 'extra-large']],
+      ['Expressive', '表达型大圆角谨慎使用', ['large-increased', 'extra-large-increased', 'extra-extra-large']],
+      ['Full', '填满短边形成胶囊或圆形', ['full']],
+    ];
 
-      document.getElementById('radiusContent').innerHTML = items.map((item) => `
-        <button class="radius-card" type="button" data-copy="${item.value}" aria-label="复制 radius ${item.key} ${item.value}">
-          <span class="radius-shape" style="--sample-radius:${item.value}"></span>
-          <span><strong>${item.key} · ${item.value}</strong><small>${radiusUsage[item.key] || ''}</small></span>
-        </button>`).join('');
+    function renderRadius() {
+      const items = new Map(namesWith('--md-sys-shape-corner-')
+        .map((name) => [name.replace('--md-sys-shape-corner-', ''), cssValue(name)]));
+
+      document.getElementById('radiusContent').innerHTML = radiusGroups.map(([group, description, keys]) => {
+        const cards = keys.map((key) => {
+          const value = items.get(key);
+          const [, title, detail] = radiusUsage[key] || ['Shape', key, '通用圆角'];
+          const isFull = key === 'full';
+          const isExpressive = group === 'Expressive';
+          const width = isFull ? '116px' : isExpressive ? '112px' : group === 'Control' ? '74px' : '96px';
+          const height = isFull ? '42px' : isExpressive ? '68px' : group === 'Control' ? '46px' : '58px';
+          const fullPreview = isFull
+            ? `<span class="radius-shape-row"><span class="radius-shape" style="--sample-radius:${value};--sample-width:116px;--sample-height:42px">9999px</span><span class="radius-shape" style="--sample-radius:${value};--sample-width:42px;--sample-height:42px"></span></span>`
+            : `<span class="radius-shape" style="--sample-radius:${value};--sample-width:${width};--sample-height:${height}">${value}</span>`;
+          return `
+          <button class="radius-card" type="button" data-copy="${value}" aria-label="复制 radius ${key} ${value}">
+            ${fullPreview}
+            <span class="radius-name">
+              <span class="radius-token mono">corner-${key}</span>
+              <span class="radius-note">${escapeHtml(title)} · ${escapeHtml(detail)}</span>
+            </span>
+          </button>`;
+        }).join('');
+        return `
+        <section class="radius-group">
+          <div class="radius-group-head"><h3>${escapeHtml(group)}</h3><span>${escapeHtml(description)}</span></div>
+          <div class="radius-items">${cards}</div>
+        </section>`;
+      }).join('');
     }
 
     const elevationMeta = {
-      0: ['基底', '输入框、表格行、文本区域'],
-      1: ['轻微浮起', '标准卡片与固定导航'],
-      2: ['中等浮起', 'Tooltip 与浮动操作'],
-      3: ['明显浮起', '菜单、对话框与导航抽屉'],
-      4: ['高层浮起', '侧边抽屉与 Bottom Sheet'],
-      5: ['临时最高层', '通知、Snackbar 与紧急状态']
+      0: ['无阴影', '默认表面；优先使用 surface / container 色区分层级'],
+      1: ['轻微分离', '固定栏、轻量浮起卡片，避免当作普通边框'],
+      2: ['小型浮层', 'Tooltip、Popover、小菜单等短暂浮层'],
+      3: ['主要浮层', 'Menu、Dialog、Command Palette、导航抽屉'],
+      4: ['交互抬升', 'Hover、Focus、Drag 过程中的临时抬升'],
+      5: ['最高临时层', 'Snackbar、紧急通知、拖拽中的最高层元素']
     };
 
     function renderElevation() {
