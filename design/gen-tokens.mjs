@@ -116,6 +116,14 @@ const elevations = [
   ['5', '0 8px 12px 6px rgb(0 0 0 / 0.15), 0 4px 4px 0 rgb(0 0 0 / 0.3)'],
 ];
 
+const stateOpacities = [
+  ['normal', '0%'],
+  ['hover', '8%'],
+  ['focus', '10%'],
+  ['pressed', '10%'],
+  ['dragged', '16%'],
+];
+
 function normalizeHex(value) {
   const hex = String(value).trim().replace(/^#/, '');
   const expanded = hex.length === 3 ? [...hex].map((char) => char + char).join('') : hex;
@@ -240,6 +248,10 @@ function renderTokens({ seed, variant, contrast }) {
   lines.push('');
   for (const [name, value] of elevations) {
     lines.push(`  --md-sys-elevation-level-${name}: ${value};`);
+  }
+  lines.push('');
+  for (const [name, value] of stateOpacities) {
+    lines.push(`  --state-${name}-opacity: ${value};`);
   }
   lines.push('}');
 

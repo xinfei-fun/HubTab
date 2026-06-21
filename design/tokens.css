@@ -371,4 +371,10 @@
   --md-sys-elevation-level-3: 0 4px 8px 3px rgb(0 0 0 / 0.15), 0 1px 3px 0 rgb(0 0 0 / 0.3);
   --md-sys-elevation-level-4: 0 6px 10px 4px rgb(0 0 0 / 0.15), 0 2px 3px 0 rgb(0 0 0 / 0.3);
   --md-sys-elevation-level-5: 0 8px 12px 6px rgb(0 0 0 / 0.15), 0 4px 4px 0 rgb(0 0 0 / 0.3);
+
+  --state-normal-opacity: 0%;
+  --state-hover-opacity: 8%;
+  --state-focus-opacity: 10%;
+  --state-pressed-opacity: 10%;
+  --state-dragged-opacity: 16%;
 }

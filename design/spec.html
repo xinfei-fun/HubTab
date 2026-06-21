@@ -749,7 +749,7 @@
       display: grid;
       min-height: 176px;
       align-content: space-between;
-      gap: 18px;
+      gap: 14px;
       padding: 16px;
       border: 0;
       background: var(--state-base);
@@ -760,7 +760,7 @@
     }
 
     .state-layer-preview.has-layer {
-      background: color-mix(in srgb, var(--state-layer-color) var(--state-layer-opacity), var(--state-base));
+      background: color-mix(in srgb, var(--state-base), var(--state-layer-color) var(--state-layer-opacity));
     }
 
     .state-layer-preview-name {
@@ -774,6 +774,10 @@
       font-size: 10px;
       line-height: 1.35;
       opacity: 0.78;
+    }
+
+    .state-layer-preview-meta span {
+      overflow-wrap: anywhere;
     }
 
     .semantic-token {
@@ -1228,6 +1232,14 @@
       return luminance > 0.58 ? '#111827' : '#ffffff';
     }
 
+    function rgbaFromHex(hex, opacity) {
+      const value = hex.replace('#', '');
+      const red = parseInt(value.slice(0, 2), 16);
+      const green = parseInt(value.slice(2, 4), 16);
+      const blue = parseInt(value.slice(4, 6), 16);
+      return `rgba(${red}, ${green}, ${blue}, ${(parseFloat(opacity) / 100).toFixed(2)})`;
+    }
+
     async function copyValue(value) {
       try {
         await navigator.clipboard.writeText(value);
@@ -1494,11 +1506,11 @@
     }
 
     const stateLayerStates = [
-      ['normal', '0%'],
-      ['hover', '8%'],
-      ['focus', '10%'],
-      ['pressed', '10%'],
-      ['dragged', '16%'],
+      ['normal', '--state-normal-opacity'],
+      ['hover', '--state-hover-opacity'],
+      ['focus', '--state-focus-opacity'],
+      ['pressed', '--state-pressed-opacity'],
+      ['dragged', '--state-dragged-opacity'],
     ];
 
     const stateLayerSamples = [
@@ -1509,29 +1521,31 @@
 
     let activeStateLayer = 'normal';
 
-    function stateLayerCss(baseToken, layerToken, opacity) {
+    function stateLayerCss(baseToken, layerToken, opacityToken, opacity) {
       if (opacity === '0%') return `background-color: var(${baseToken});`;
-      return `background-color: color-mix(in srgb, var(${layerToken}) ${opacity}, var(${baseToken}));`;
+      return `background-color: color-mix(in srgb, var(${baseToken}), var(${layerToken}) var(${opacityToken}));`;
     }
 
     function renderStateLayers() {
       const active = stateLayerStates.find(([name]) => name === activeStateLayer) || stateLayerStates[0];
-      const [, opacity] = active;
-      const controls = stateLayerStates.map(([name, stateOpacity]) => `
+      const [, opacityToken] = active;
+      const opacity = cssValue(opacityToken);
+      const controls = stateLayerStates.map(([name, stateOpacityToken]) => `
         <button class="state-layer-control${name === activeStateLayer ? ' active' : ''}" type="button" data-state-layer="${name}" aria-pressed="${name === activeStateLayer}">
           <span class="state-layer-state mono">${name}</span>
-          <span class="state-layer-opacity mono">${stateOpacity}</span>
+          <span class="state-layer-opacity mono">${cssValue(stateOpacityToken)}</span>
         </button>`).join('');
 
       const previews = stateLayerSamples.map(([name, baseToken, layerToken]) => {
         const base = cssValue(baseToken);
         const layer = cssValue(layerToken);
-        const css = stateLayerCss(baseToken, layerToken, opacity);
+        const css = stateLayerCss(baseToken, layerToken, opacityToken, opacity);
         return `<button class="state-layer-preview${opacity === '0%' ? '' : ' has-layer'}" type="button" data-copy="${escapeHtml(css)}" style="--state-base:${base};--state-ink:${layer};--state-layer-color:${layer};--state-layer-opacity:${opacity}" aria-label="复制 ${name} ${activeStateLayer} state layer CSS">
           <span class="state-layer-preview-name mono">${escapeHtml(name)}</span>
           <span class="state-layer-preview-meta mono">
-            <span>${escapeHtml(activeStateLayer)} · ${escapeHtml(opacity)}</span>
-            <span>${escapeHtml(css)}</span>
+            <span>container: ${escapeHtml(base.toUpperCase())}</span>
+            <span>content: ${escapeHtml(layer.toUpperCase())}</span>
+            <span>layer: ${escapeHtml(rgbaFromHex(layer, opacity))}</span>
           </span>
         </button>`;
       }).join('');
