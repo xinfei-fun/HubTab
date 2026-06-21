@@ -71,32 +71,30 @@
     }
 
     .brand-mark {
-      display: grid;
       width: 44px;
       height: 44px;
-      place-items: center;
-      border-radius: 14px;
-      background: var(--md-sys-color-primary);
-      color: var(--md-sys-color-on-primary);
-      font-size: 17px;
-      font-weight: 700;
-      letter-spacing: -0.04em;
-      box-shadow: var(--md-sys-elevation-level-1);
+    }
+
+    .brand-mark img {
+      display: block;
+      width: 100%;
+      height: 100%;
     }
 
     .brand-name {
       display: block;
-      font-size: 16px;
-      font-weight: 650;
-      letter-spacing: -0.02em;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
     }
 
     .brand-caption {
       display: block;
-      margin-top: 2px;
+      margin-top: 4px;
       color: var(--md-sys-color-on-surface-variant);
-      font-size: 11px;
-      letter-spacing: 0.04em;
+      font-size: 12px;
+      line-height: 1.35;
     }
 
     .nav-label {
@@ -213,6 +211,21 @@
       line-height: 1.5;
     }
 
+    .signature {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 10px;
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    .signature strong {
+      color: var(--md-sys-color-on-surface);
+      font-weight: 650;
+    }
+
     .main {
       margin-left: 272px;
       padding: 40px clamp(32px, 5vw, 80px) 120px;
@@ -234,15 +247,19 @@
     }
 
     .hero h1 {
+      display: grid;
       max-width: 760px;
       margin: 0;
       font-size: clamp(48px, 6vw, 80px);
       font-weight: 430;
       letter-spacing: -0.052em;
-      line-height: 0.98;
+      line-height: 1.12;
     }
 
-    .hero h1 span { color: var(--md-sys-color-primary); }
+    .hero h1 span {
+      justify-self: end;
+      color: var(--md-sys-color-primary);
+    }
 
     .hero-copy {
       display: grid;
@@ -1222,10 +1239,10 @@
   <div class="shell">
     <aside class="sidebar" aria-label="设计规范导航">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">HT</div>
+        <div class="brand-mark" aria-hidden="true"><img src="../logo.svg" alt=""></div>
         <div>
           <span class="brand-name">HubTab</span>
-          <span class="brand-caption">Material 3 system</span>
+          <span class="brand-caption">让标签井井有条</span>
         </div>
       </div>
 
@@ -1252,13 +1269,17 @@
           <span>#0044A0</span>
           <span><span id="tokenCount">—</span> tokens</span>
         </div>
+        <div class="signature">
+          <span>设计</span>
+          <strong>孔梦飞</strong>
+        </div>
       </div>
     </aside>
 
     <main class="main" id="content">
       <div class="content">
         <header class="hero">
-          <h1>清晰、安静，<br><span>有秩序。</span></h1>
+          <h1>清晰、安静<br><span>有秩序</span></h1>
           <div class="hero-copy">
             <p>HubTab 以品牌蓝为核心，建立可预测的色彩、字阶、间距与层级。清晰的信息节奏、安静的存在感、有序的收纳方式。</p>
             <dl class="hero-facts">
