@@ -520,6 +520,12 @@
       opacity: 0.78;
     }
 
+    .surface-step-note {
+      font-size: 10px;
+      line-height: 1.35;
+      opacity: 0.78;
+    }
+
     .supporting-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -840,16 +846,38 @@
     }
 
     .type-row {
+      appearance: none;
       display: grid;
-      grid-template-columns: 120px minmax(0, 1fr) 210px;
+      grid-template-columns: 150px minmax(0, 1fr) 210px;
       gap: 28px;
       align-items: center;
+      width: 100%;
       min-height: 92px;
       padding: 18px 0;
       border-top: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 30%, transparent);
+      border-right: 0;
+      border-bottom: 0;
+      border-left: 0;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
     }
 
-    .type-name { font-size: 12px; font-weight: 640; }
+    .type-name { display: grid; gap: 4px; }
+
+    .type-token {
+      font-size: 12px;
+      font-weight: 680;
+      white-space: nowrap;
+    }
+
+    .type-cn {
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 10px;
+      line-height: 1.35;
+    }
 
     .type-sample {
       overflow: hidden;
@@ -870,40 +898,92 @@
       color: var(--md-sys-color-on-surface-variant);
       font-size: 9px;
       letter-spacing: 0.02em;
+      line-height: 1.55;
     }
 
-    .spacing-list { display: grid; gap: 10px; }
+    .spacing-list { display: grid; }
 
     .spacing-row {
+      appearance: none;
       display: grid;
-      grid-template-columns: 52px minmax(0, 1fr) 54px;
-      gap: 20px;
+      grid-template-columns: 92px minmax(0, 1fr) 96px minmax(220px, 0.85fr);
+      gap: 24px;
       align-items: center;
-      min-height: 42px;
-      padding: 0 10px;
+      min-height: 88px;
+      padding: 16px 0;
       border: 0;
-      border-radius: var(--md-sys-shape-corner-small);
+      border-top: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 30%, transparent);
       background: transparent;
+      color: inherit;
       cursor: pointer;
+      font-family: inherit;
       text-align: left;
     }
 
-    .spacing-row:hover { background: var(--md-sys-color-surface-container-low); }
-    .spacing-label, .spacing-value { font-size: 10px; }
-    .spacing-value { color: var(--md-sys-color-on-surface-variant); text-align: right; }
-
-    .spacing-rail {
-      display: flex;
-      height: 18px;
-      align-items: center;
+    .spacing-name {
+      display: grid;
+      gap: 4px;
     }
 
-    .spacing-bar {
-      width: var(--bar-width);
-      max-width: 100%;
-      height: 6px;
-      border-radius: var(--md-sys-shape-corner-full);
+    .spacing-label {
+      font-size: 12px;
+      font-weight: 680;
+    }
+
+    .spacing-value {
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 10px;
+    }
+
+    .spacing-usage {
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .spacing-usage strong {
+      font-size: 13px;
+      font-weight: 680;
+    }
+
+    .spacing-usage span {
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .spacing-category {
+      color: var(--md-sys-color-primary);
+      font-size: 10px;
+      font-weight: 720;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .spacing-visual {
+      display: grid;
+      grid-template-columns: auto var(--gap-width) auto;
+      min-width: 0;
+      min-height: 48px;
+      align-items: center;
+      justify-content: start;
+    }
+
+    .spacing-shape {
+      display: block;
+      width: var(--shape-width);
+      height: var(--shape-height);
       background: var(--md-sys-color-primary);
+    }
+
+    .spacing-shape--quiet {
+      background: var(--md-sys-color-surface-container-high);
+    }
+
+    .spacing-gap {
+      display: block;
+      height: 1px;
+      background: var(--md-sys-color-outline);
     }
 
     .radius-grid {
@@ -1019,7 +1099,10 @@
       .role-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .surface-ladder { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .supporting-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .type-row { grid-template-columns: 100px minmax(0, 1fr) 150px; gap: 20px; }
+      .type-row { grid-template-columns: 140px minmax(0, 1fr) 150px; gap: 20px; }
+      .spacing-row { grid-template-columns: 92px minmax(0, 1fr); gap: 14px 20px; }
+      .spacing-category { justify-self: start; }
+      .spacing-visual { grid-column: 2; }
       .tone { padding: 8px 6px; }
     }
 
@@ -1058,8 +1141,8 @@
       .role-pair--status-container { margin-left: 0; }
       .role-grid, .surface-ladder, .supporting-grid { grid-template-columns: 1fr; }
       .role-swatch { min-height: 88px; }
-      .type-row { grid-template-columns: 84px minmax(0, 1fr); gap: 16px; }
-      .type-meta { display: none; }
+      .type-row { grid-template-columns: 132px minmax(0, 1fr); gap: 16px; }
+      .type-meta { grid-column: 2; }
       .radius-grid, .elevation-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
@@ -1068,7 +1151,10 @@
       .hero-facts { grid-template-columns: 1fr; }
       .hero-facts div { display: flex; align-items: baseline; justify-content: space-between; }
       .type-row { grid-template-columns: 1fr; gap: 10px; min-height: 0; }
+      .type-meta { grid-column: auto; }
       .type-sample { white-space: normal; }
+      .spacing-row { grid-template-columns: 1fr; gap: 12px; }
+      .spacing-visual { grid-column: auto; }
       .radius-grid, .elevation-grid { grid-template-columns: 1fr; }
       .radius-card { min-height: 150px; }
     }
@@ -1133,7 +1219,7 @@
 
         <section class="section" id="palette" aria-labelledby="paletteTitle">
           <div class="section-head">
-            <h2 class="section-title" id="paletteTitle">色板</h2>
+            <h2 class="section-title" id="paletteTitle">Color palettes</h2>
             <p class="section-description">6 组色调由种子色 <span class="mono">#0044A0</span> 通过 M3 HCT 色彩模型派生，并展示 0–100 的关键 tone。连续色带强调色调关系；点击任一色块即可复制 Hex 值。</p>
           </div>
           <div class="palette-list" id="paletteContent"></div>
@@ -1141,7 +1227,7 @@
 
         <section class="section" id="semantic" aria-labelledby="semanticTitle">
           <div class="section-head">
-            <h2 class="section-title" id="semanticTitle">语义色</h2>
+            <h2 class="section-title" id="semanticTitle">Semantic colors</h2>
             <p class="section-description">语义色不描述颜色本身，而描述颜色在界面中的职责。切换亮暗模式时，名称保持不变，实际色值随主题自动更新。</p>
           </div>
           <div id="semanticContent"></div>
@@ -1149,7 +1235,7 @@
 
         <section class="section" id="typography" aria-labelledby="typographyTitle">
           <div class="section-head">
-            <h2 class="section-title" id="typographyTitle">字阶</h2>
+            <h2 class="section-title" id="typographyTitle">Typography</h2>
             <p class="section-description">完整的 M3 Type Scale，覆盖展示、标题、标签与正文。中文系统字体优先，保证扩展页面在不同系统上的稳定性与可读性。</p>
           </div>
           <div class="type-groups" id="typeContent"></div>
@@ -1157,8 +1243,8 @@
 
         <section class="section" id="spacing" aria-labelledby="spacingTitle">
           <div class="section-head">
-            <h2 class="section-title" id="spacingTitle">间距</h2>
-            <p class="section-description">以 4px 为最小单位，形成从局部元素到页面布局的统一节奏。长度按实际比例展示，点击可复制 CSS 值。</p>
+            <h2 class="section-title" id="spacingTitle">Spacing</h2>
+            <p class="section-description">以 4px 为最小单位，连接 micro gap、component padding 与 layout gap。每个 token 都对应一个常见界面场景，点击可复制 CSS 值。</p>
           </div>
           <div class="spacing-list" id="spacingContent"></div>
         </section>
@@ -1337,7 +1423,7 @@
         ],
       },
       {
-        label: 'Content colors',
+        label: 'Surface content colors',
         kind: 'content-colors',
         tokens: [
           'on-surface',
@@ -1398,11 +1484,20 @@
       return `<div class="${className}">${roles}</div>`;
     }
 
+    const surfaceVariantNotes = {
+      'surface-variant': '次级表面 / 弱容器',
+      'surface-dim': '暗端表面基准',
+      'surface-bright': '亮端表面基准',
+      'surface-tint': '色调层级染色源',
+    };
+
     function renderSurfaceLadder(section) {
       const steps = section.tokens.map((name) => {
         const hex = cssValue(`--md-sys-color-${name}`);
+        const note = section.kind === 'surface-variants' ? surfaceVariantNotes[name] : '';
         return `<button class="surface-step" type="button" data-copy="${escapeHtml(hex.toUpperCase())}" style="--surface-bg:${hex};--surface-ink:${textColorFor(hex)}" aria-label="复制 ${name} ${hex}">
           <span class="surface-step-name mono">${escapeHtml(name)}</span>
+          ${note ? `<span class="surface-step-note">${escapeHtml(note)}</span>` : ''}
           <span class="surface-step-value mono">${escapeHtml(hex.toUpperCase())}</span>
         </button>`;
       }).join('');
@@ -1598,20 +1693,20 @@
 
     const typeMeta = {
       'display-large': ['展示体 · 大', '山高月小', '品牌标识与着陆页主标题'],
-      'display-medium': ['展示体 · 中', '水落石出', '次级品牌标语、活动大标题'],
-      'display-small': ['展示体 · 小', '清风徐来', '页面级大标题、独立推广位'],
-      'headline-large': ['标题体 · 大', '设计驱动产品进化', '内容页主标题、文档章标题'],
-      'headline-medium': ['标题体 · 中', '构建一致的视觉语言', '分区标题、卡片组标题'],
-      'headline-small': ['标题体 · 小', '从 Token 到界面的完整路径', '子分区标题、列表组标题'],
-      'title-large': ['标题 · 大', '色彩语义与交互状态规范', '对话框、侧边抽屉标题'],
-      'title-medium': ['标题 · 中', '组件变体与布局行为', '卡片标题、列表项标题'],
-      'title-small': ['标题 · 小', '间距、圆角与阴影层级', '辅助标题、分组小标题'],
-      'label-large': ['标签 · 大', '确认提交', '大按钮、Tab 标签'],
-      'label-medium': ['标签 · 中', '保存草稿', '标准按钮、输入框标签'],
-      'label-small': ['标签 · 小', '删除', '小按钮、辅助标签'],
-      'body-large': ['正文 · 大', '正文承载界面中最重要的信息，清楚比装饰更重要。', '正文段落、长文本内容'],
-      'body-medium': ['正文 · 中', '让信息结构保持清晰，让操作始终可以预测。', '列表内容、卡片正文'],
-      'body-small': ['正文 · 小', '辅助说明、脚注、时间戳等小字场景。', '辅助说明、脚注与时间戳']
+      'display-medium': ['展示体 · 中', '清风徐来', '次级品牌标语、活动大标题'],
+      'display-small': ['展示体 · 小', '水落石出', '页面级大标题、独立推广位'],
+      'headline-large': ['标题体 · 大', '明月松间照', '内容页主标题、文档章标题'],
+      'headline-medium': ['标题体 · 中', '清泉石上流', '分区标题、卡片组标题'],
+      'headline-small': ['标题体 · 小', '海上生明月', '子分区标题、列表组标题'],
+      'title-large': ['标题 · 大', '行到水穷处', '对话框、侧边抽屉标题'],
+      'title-medium': ['标题 · 中', '坐看云起时', '卡片标题、列表项标题'],
+      'title-small': ['标题 · 小', '人闲桂花落', '辅助标题、分组小标题'],
+      'label-large': ['标签 · 大', '坐看云起', '大按钮、Tab 标签'],
+      'label-medium': ['标签 · 中', '暗香浮动', '标准按钮、输入框标签'],
+      'label-small': ['标签 · 小', '清泉石上', '小按钮、辅助标签'],
+      'body-large': ['正文 · 大', '疏影横斜水清浅，暗香浮动月黄昏。', '正文段落、长文本内容'],
+      'body-medium': ['正文 · 中', '竹杖芒鞋轻胜马，谁怕？一蓑烟雨任平生。', '列表内容、卡片正文'],
+      'body-small': ['正文 · 小', '春江潮水连海平，海上明月共潮生。', '辅助说明、脚注与时间戳']
     };
 
     const typeCategories = [
@@ -1634,31 +1729,62 @@
             const lineHeight = cssValue(`${base}line-height`);
             const spacing = cssValue(`${base}tracking`);
             const [cn, sample, usage] = typeMeta[name];
-            return `<div class="type-row">
-              <span class="type-name">${cn}</span>
+            const css = `font-size: ${size};
+font-weight: ${weight};
+line-height: ${lineHeight};`;
+            return `<button class="type-row" type="button" data-copy="${escapeHtml(css)}" aria-label="复制 typography ${name}">
+              <span class="type-name">
+                <span class="type-token mono">${name}</span>
+                <span class="type-cn">${cn}</span>
+              </span>
               <span class="type-sample" style="font-size:${size};font-weight:${weight};line-height:${lineHeight};letter-spacing:${spacing}">${sample}</span>
               <span class="type-meta">
                 <span class="type-usage">${usage}</span>
-                <span class="type-spec mono">${size} / ${weight} / ${lineHeight}</span>
+                <span class="type-spec mono">font-size: ${size}<br>line-height: ${lineHeight}<br>font-weight: ${weight}</span>
               </span>
-            </div>`;
+            </button>`;
           }).join('')}
         </div>`;
       }).join('');
     }
 
+    const spacingUsage = {
+      '1': ['Micro', '细节间隔', '图标与文字、紧凑控件内部的最小留白'],
+      '2': ['Micro', '紧凑组合', 'Chip、按钮内容、紧凑列表里的相邻元素'],
+      '3': ['Micro', '小组间隔', '输入辅助信息、小控件组之间的呼吸感'],
+      '4': ['Component', '标准内边距', '卡片、列表项、表单控件的基础 padding'],
+      '5': ['Component', '舒展内边距', '中等面板、详情区域的内部留白'],
+      '6': ['Component', '面板留白', '表单组、侧栏内容、详情面板的主要 padding'],
+      '8': ['Layout', '模块间隔', '卡片组、统计块、主要内容模块之间'],
+      '12': ['Layout', '区块间隔', '页面 section、宽松列表组之间的距离'],
+      '16': ['Layout', '大章节节奏', '首屏、落地页段落、大型区域之间'],
+    };
+
     function renderSpacing() {
       const items = namesWith('--md-sys-spacing-')
         .map((name) => ({ name, key: name.replace('--md-sys-spacing-', ''), value: cssValue(name) }))
         .sort((a, b) => parseFloat(a.value) - parseFloat(b.value));
-      const max = Math.max(...items.map((item) => parseFloat(item.value)));
 
       document.getElementById('spacingContent').innerHTML = items.map((item) => {
-        const width = `${Math.max(2, (parseFloat(item.value) / max) * 100)}%`;
+        const [category, title, detail] = spacingUsage[item.key] || ['Spacing', item.key, '通用间距'];
+        const gap = `clamp(4px, ${item.value}, 64px)`;
+        const shapeWidth = category === 'Micro' ? '22px' : category === 'Component' ? '34px' : '46px';
+        const shapeHeight = category === 'Micro' ? '18px' : category === 'Component' ? '28px' : '38px';
         return `<button class="spacing-row" type="button" data-copy="${item.value}" aria-label="复制 spacing ${item.key} ${item.value}">
-          <span class="spacing-label mono">${item.key}</span>
-          <span class="spacing-rail"><span class="spacing-bar" style="--bar-width:${width}"></span></span>
-          <span class="spacing-value mono">${item.value}</span>
+          <span class="spacing-name">
+            <span class="spacing-label mono">spacing-${item.key}</span>
+            <span class="spacing-value mono">${item.value}</span>
+          </span>
+          <span class="spacing-usage">
+            <strong>${escapeHtml(title)}</strong>
+            <span>${escapeHtml(detail)}</span>
+          </span>
+          <span class="spacing-category mono">${escapeHtml(category)}</span>
+          <span class="spacing-visual" style="--gap-width:${gap};--shape-width:${shapeWidth};--shape-height:${shapeHeight}" aria-hidden="true">
+            <span class="spacing-shape"></span>
+            <span class="spacing-gap"></span>
+            <span class="spacing-shape spacing-shape--quiet"></span>
+          </span>
         </button>`;
       }).join('');
     }
