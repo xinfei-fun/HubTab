@@ -1909,7 +1909,8 @@ line-height: ${lineHeight};`;
 
       document.getElementById('elevationContent').innerHTML = items.map((item) => {
         const [name, usage] = elevationMeta[item.key];
-        return `<button class="elevation-card" type="button" data-copy="${escapeHtml(item.value)}" style="--sample-shadow:${item.value}" aria-label="复制 elevation level ${item.key}">
+        const css = `box-shadow: ${item.value};`;
+        return `<button class="elevation-card" type="button" data-copy="${escapeHtml(css)}" style="--sample-shadow:${item.value}" aria-label="复制 elevation level ${item.key}">
           <span><span class="elevation-level mono">LEVEL ${item.key}</span><span class="elevation-name">${name}</span></span>
           <small>${usage}</small>
         </button>`;
