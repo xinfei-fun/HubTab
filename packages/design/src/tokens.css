@@ -1,0 +1,102 @@
+/* @hubtab/design — 编译后的设计令牌 CSS（供非 SCSS 环境直接用） */
+
+:root {
+  --hub-color-brand: #1372FD;
+  --hub-color-brand-hover: #0D5EDB;
+  --hub-color-brand-container: #E8EFFD;
+  --hub-color-surface: #FFFFFF;
+  --hub-color-surface-secondary: #F7F9FE;
+  --hub-color-surface-tertiary: #F1F5F9;
+  --hub-color-text-primary: #1A202C;
+  --hub-color-text-secondary: #4A5568;
+  --hub-color-text-tertiary: #718096;
+  --hub-color-text-muted: #A0A8B8;
+  --hub-color-success: #22C55E;
+  --hub-color-warning: #F59E0B;
+  --hub-color-error: #EF4444;
+  --hub-color-border: #E2E8F0;
+  --hub-color-border-light: #EDF0F3;
+  --hub-spacing-xs: 4px;
+  --hub-spacing-sm: 8px;
+  --hub-spacing-md: 12px;
+  --hub-spacing-lg: 16px;
+  --hub-spacing-xl: 24px;
+  --hub-spacing-2xl: 32px;
+  --hub-spacing-3xl: 48px;
+  --hub-radius-sm: 4px;
+  --hub-radius-md: 8px;
+  --hub-radius-lg: 12px;
+  --hub-radius-xl: 16px;
+  --hub-radius-full: 9999px;
+  --hub-elevation-1: 0 1px 2px rgba(0,0,0,0.06);
+  --hub-elevation-2: 0 4px 12px rgba(0,0,0,0.08);
+  --hub-elevation-3: 0 8px 24px rgba(0,0,0,0.10);
+}
+
+[data-theme='dark'] {
+  --hub-color-brand: #6DB3FF;
+  --hub-color-brand-hover: #8DC5FF;
+  --hub-color-brand-container: #1A3A5C;
+  --hub-color-surface: #181A1B;
+  --hub-color-surface-secondary: #1E2023;
+  --hub-color-surface-tertiary: #2D3032;
+  --hub-color-text-primary: #ECF0F1;
+  --hub-color-text-secondary: #B0B8C4;
+  --hub-color-text-tertiary: #8B94A1;
+  --hub-color-text-muted: #5E6672;
+  --hub-color-success: #4ADE80;
+  --hub-color-warning: #FBBF24;
+  --hub-color-error: #F87171;
+  --hub-color-border: #3E4247;
+  --hub-color-border-light: #2D3032;
+  --hub-spacing-xs: 4px;
+  --hub-spacing-sm: 8px;
+  --hub-spacing-md: 12px;
+  --hub-spacing-lg: 16px;
+  --hub-spacing-xl: 24px;
+  --hub-spacing-2xl: 32px;
+  --hub-spacing-3xl: 48px;
+  --hub-radius-sm: 4px;
+  --hub-radius-md: 8px;
+  --hub-radius-lg: 12px;
+  --hub-radius-xl: 16px;
+  --hub-radius-full: 9999px;
+  --hub-elevation-1: 0 1px 2px rgba(0,0,0,0.20);
+  --hub-elevation-2: 0 4px 12px rgba(0,0,0,0.30);
+  --hub-elevation-3: 0 8px 24px rgba(0,0,0,0.40);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --hub-color-brand: #6DB3FF;
+    --hub-color-brand-hover: #8DC5FF;
+    --hub-color-brand-container: #1A3A5C;
+    --hub-color-surface: #181A1B;
+    --hub-color-surface-secondary: #1E2023;
+    --hub-color-surface-tertiary: #2D3032;
+    --hub-color-text-primary: #ECF0F1;
+    --hub-color-text-secondary: #B0B8C4;
+    --hub-color-text-tertiary: #8B94A1;
+    --hub-color-text-muted: #5E6672;
+    --hub-color-success: #4ADE80;
+    --hub-color-warning: #FBBF24;
+    --hub-color-error: #F87171;
+    --hub-color-border: #3E4247;
+    --hub-color-border-light: #2D3032;
+    --hub-spacing-xs: 4px;
+    --hub-spacing-sm: 8px;
+    --hub-spacing-md: 12px;
+    --hub-spacing-lg: 16px;
+    --hub-spacing-xl: 24px;
+    --hub-spacing-2xl: 32px;
+    --hub-spacing-3xl: 48px;
+    --hub-radius-sm: 4px;
+    --hub-radius-md: 8px;
+    --hub-radius-lg: 12px;
+    --hub-radius-xl: 16px;
+    --hub-radius-full: 9999px;
+    --hub-elevation-1: 0 1px 2px rgba(0,0,0,0.20);
+    --hub-elevation-2: 0 4px 12px rgba(0,0,0,0.30);
+    --hub-elevation-3: 0 8px 24px rgba(0,0,0,0.40);
+  }
+}

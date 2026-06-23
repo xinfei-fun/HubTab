@@ -12,7 +12,6 @@ node_modules
 stats.html
 stats-*.json
 .wxt
-pnpm-workspace.yaml
 web-ext.config.ts
 
 # Editor directories and files

@@ -1,0 +1,8 @@
+{
+  "name": "@hubtab/legal",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "deploy": "wrangler pages deploy public --project-name hubtab-legal"
+  }
+}

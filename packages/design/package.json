@@ -1,0 +1,11 @@
+{
+  "name": "@hubtab/design",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tokens.css": "./src/tokens.css",
+    "./tokens.scss": "./src/_tokens.scss",
+    ".": "./src/index.ts"
+  }
+}

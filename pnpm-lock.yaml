@@ -6,7 +6,11 @@ settings:
 
 importers:
 
-  .:
+  .: {}
+
+  packages/design: {}
+
+  packages/extension:
     dependencies:
       '@csstools/normalize.css':
         specifier: ^12.1.1
@@ -54,6 +58,19 @@ importers:
       wxt:
         specifier: ^0.20.25
         version: 0.20.25(@types/node@25.6.0)(jiti@2.7.0)(sass@1.99.0)
+
+  packages/legal: {}
+
+  packages/ui: {}
+
+  packages/worker:
+    devDependencies:
+      '@cloudflare/puppeteer':
+        specifier: ^1.1.0
+        version: 1.1.0
+      wrangler:
+        specifier: ^4.95.0
+        version: 4.95.0
 
 packages:
 

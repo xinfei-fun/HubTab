@@ -1,0 +1,37 @@
+{
+  "name": "@hubtab/extension",
+  "description": "Keep tabs organized. One-click collect, organize, search, export, and securely share your browser tabs.",
+  "private": true,
+  "version": "1.0.3",
+  "type": "module",
+  "scripts": {
+    "dev": "wxt",
+    "dev:firefox": "wxt -b firefox",
+    "build": "wxt build",
+    "build:firefox": "wxt build -b firefox",
+    "zip": "wxt zip",
+    "zip:firefox": "wxt zip -b firefox",
+    "design:tokens": "node ../legal/public/design/gen-tokens.mjs",
+    "compile": "vue-tsc --noEmit",
+    "postinstall": "wxt prepare"
+  },
+  "dependencies": {
+    "@csstools/normalize.css": "^12.1.1",
+    "@lucide/vue": "^1.16.0",
+    "@vueuse/core": "^14.3.0",
+    "dexie": "^4.4.2",
+    "reka-ui": "^2.9.7",
+    "vue": "^3.5.29",
+    "vue-i18n": "^11.4.4"
+  },
+  "devDependencies": {
+    "@cloudflare/puppeteer": "^1.1.0",
+    "@material/material-color-utilities": "^0.3.0",
+    "@wxt-dev/module-vue": "^1.0.3",
+    "sass": "^1.99.0",
+    "typescript": "^5.9.3",
+    "vue-tsc": "^3.2.5",
+    "wrangler": "^4.95.0",
+    "wxt": "^0.20.25"
+  }
+}
