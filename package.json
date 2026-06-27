@@ -11,6 +11,7 @@
     "build:firefox": "wxt build -b firefox",
     "zip": "wxt zip",
     "zip:firefox": "wxt zip -b firefox",
+    "design:tokens": "node legal/design/gen-tokens.mjs",
     "compile": "vue-tsc --noEmit",
     "postinstall": "wxt prepare"
   },
@@ -25,6 +26,7 @@
   },
   "devDependencies": {
     "@cloudflare/puppeteer": "^1.1.0",
+    "@material/material-color-utilities": "^0.3.0",
     "@wxt-dev/module-vue": "^1.0.3",
     "sass": "^1.99.0",
     "typescript": "^5.9.3",
