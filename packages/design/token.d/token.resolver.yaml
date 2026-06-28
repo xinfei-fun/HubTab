@@ -1,0 +1,25 @@
+# HubTab 令牌解析器
+# 引用 tokens-light.yaml（亮色默认值）和 tokens-dark.yaml（暗色覆盖）
+# 由 Terrazzo 构建
+
+name: HubTab Design Tokens
+version: "2025.10"
+
+sets:
+  base:
+    description: 基础令牌（亮色模式默认值）
+    sources:
+      - $ref: ./tokens-light.yaml
+
+modifiers:
+  mode:
+    description: 颜色主题模式
+    default: light
+    contexts:
+      light: []
+      dark:
+        - $ref: ./tokens-dark.yaml
+
+resolutionOrder:
+  - $ref: "#/sets/base"
+  - $ref: "#/modifiers/mode"

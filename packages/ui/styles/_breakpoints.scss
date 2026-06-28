@@ -1,0 +1,19 @@
+// ── 响应式断点 ──
+
+$breakpoints: (
+  sm: 640px,
+  md: 768px,
+  lg: 1024px,
+  xl: 1280px,
+);
+
+@mixin respond-to($key) {
+  $bp: map-get($breakpoints, $key);
+  @if $bp {
+    @media (width >= $bp) {
+      @content;
+    }
+  } @else {
+    @error 'Unknown breakpoint: "#{$key}". Available: #{map-keys($breakpoints)}';
+  }
+}

@@ -1,0 +1,284 @@
+@use "sass:map";
+
+/* HubTab design tokens.
+ * Human-editable source for token.d/*.yaml and dist/tokens.css.
+ *
+ * M3 color primitives are tone coordinates, not equal-length color arrays.
+ * Brand palettes keep the common M3 inspection stops for manual adjustment.
+ * Neutral adds the surface tones used by scheme roles.
+ */
+
+/* Project tone coordinates */
+$palette: (
+  primary: (
+    0: #000000,
+    10: #001945,
+    20: #152E60,
+    25: #223A6C,
+    30: #2E4578,
+    35: #3A5185,
+    40: #475D91,
+    50: #6076AC,
+    60: #7990C8,
+    70: #94AAE4,
+    80: #B0C6FF,
+    90: #D9E2FF,
+    95: #EEF0FF,
+    98: #FAF8FF,
+    99: #FEFBFF,
+    100: #FFFFFF,
+  ),
+  secondary: (
+    0: #000000,
+    10: #141B2C,
+    20: #293042,
+    25: #343B4D,
+    30: #404659,
+    35: #4B5265,
+    40: #575E71,
+    50: #70778B,
+    60: #8A90A5,
+    70: #A4ABC0,
+    80: #C0C6DC,
+    90: #DCE2F9,
+    95: #EEF0FF,
+    98: #FAF8FF,
+    99: #FEFBFF,
+    100: #FFFFFF,
+  ),
+  tertiary: (
+    0: #000000,
+    10: #2A132C,
+    20: #412742,
+    25: #4D324E,
+    30: #593D5A,
+    35: #654966,
+    40: #725572,
+    50: #8C6D8C,
+    60: #A786A6,
+    70: #C3A0C2,
+    80: #E0BBDE,
+    90: #FDD7FA,
+    95: #FFEBFB,
+    98: #FFF7FA,
+    99: #FFFBFF,
+    100: #FFFFFF,
+  ),
+  neutral: (
+    0: #000000,
+    4: #0C0E13,
+    6: #121318,
+    10: #1A1B20,
+    12: #1E1F25,
+    17: #282A2F,
+    20: #2F3036,
+    22: #33353A,
+    24: #38393F,
+    25: #3A3B41,
+    30: #45464C,
+    35: #515258,
+    40: #5D5E64,
+    50: #76777D,
+    60: #909097,
+    70: #ABABB1,
+    80: #C6C6CD,
+    87: #DAD9E0,
+    90: #E2E2E9,
+    92: #E8E7EF,
+    94: #EEEDF4,
+    95: #F1F0F7,
+    96: #F4F3FA,
+    98: #FAF8FF,
+    99: #FEFBFF,
+    100: #FFFFFF,
+  ),
+  neutral-variant: (
+    0: #000000,
+    10: #191B23,
+    20: #2E3038,
+    25: #393B43,
+    30: #44464F,
+    35: #50525A,
+    40: #5C5E67,
+    50: #757780,
+    60: #8F9099,
+    70: #A9ABB4,
+    80: #C5C6D0,
+    90: #E1E2EC,
+    95: #EFF0FA,
+    98: #FAF8FF,
+    99: #FEFBFF,
+    100: #FFFFFF,
+  ),
+  error: (
+    0: #000000,
+    10: #410002,
+    20: #690005,
+    25: #7E0007,
+    30: #93000A,
+    35: #A80710,
+    40: #BA1A1A,
+    50: #DE3730,
+    60: #FF5449,
+    70: #FF897D,
+    80: #FFB4AB,
+    90: #FFDAD6,
+    95: #FFEDEA,
+    98: #FFF8F7,
+    99: #FFFBFF,
+    100: #FFFFFF,
+  ),
+);
+
+@function tone($name, $tone) {
+  @if not map.has-key($palette, $name) {
+    @error "Unknown palette `#{$name}`.";
+  }
+
+  $tones: map.get($palette, $name);
+  @if not map.has-key($tones, $tone) {
+    @error "Palette `#{$name}` does not define tone `#{$tone}`.";
+  }
+
+  @return map.get($tones, $tone);
+}
+
+/* Semantic colors */
+$semantic-light: (
+  surface: tone(neutral, 98),
+  surface-dim: tone(neutral, 87),
+  surface-bright: tone(neutral, 98),
+  surface-container-lowest: tone(neutral, 100),
+  surface-container-low: tone(neutral, 96),
+  surface-container: tone(neutral, 94),
+  surface-container-high: tone(neutral, 92),
+  surface-container-highest: tone(neutral, 90),
+  surface-tint: tone(primary, 40),
+  surface-variant: tone(neutral-variant, 90),
+  content-on-surface: tone(neutral, 10),
+  content-on-surface-variant: tone(neutral-variant, 30),
+  inverse-surface: tone(neutral, 20),
+  inverse-on-surface: tone(neutral, 95),
+  inverse-primary: tone(primary, 80),
+  role-primary: tone(primary, 40),
+  role-on-primary: tone(primary, 100),
+  container-primary: tone(primary, 90),
+  container-on-primary: tone(primary, 30),
+  role-secondary: tone(secondary, 40),
+  role-on-secondary: tone(secondary, 100),
+  container-secondary: tone(secondary, 90),
+  container-on-secondary: tone(secondary, 30),
+  role-tertiary: tone(tertiary, 40),
+  role-on-tertiary: tone(tertiary, 100),
+  container-tertiary: tone(tertiary, 90),
+  container-on-tertiary: tone(tertiary, 30),
+  role-error: tone(error, 40),
+  role-on-error: tone(error, 100),
+  container-error: tone(error, 90),
+  container-on-error: tone(error, 30),
+  outline: tone(neutral-variant, 50),
+  outline-variant: tone(neutral-variant, 80),
+  shadow: tone(neutral, 0),
+  scrim: tone(neutral, 0),
+);
+
+$semantic-dark: (
+  surface: tone(neutral, 6),
+  surface-dim: tone(neutral, 6),
+  surface-bright: tone(neutral, 24),
+  surface-container-lowest: tone(neutral, 4),
+  surface-container-low: tone(neutral, 10),
+  surface-container: tone(neutral, 12),
+  surface-container-high: tone(neutral, 17),
+  surface-container-highest: tone(neutral, 22),
+  surface-tint: tone(primary, 80),
+  surface-variant: tone(neutral-variant, 30),
+  content-on-surface: tone(neutral, 90),
+  content-on-surface-variant: tone(neutral-variant, 80),
+  inverse-surface: tone(neutral, 90),
+  inverse-on-surface: tone(neutral, 20),
+  inverse-primary: tone(primary, 40),
+  role-primary: tone(primary, 80),
+  role-on-primary: tone(primary, 20),
+  container-primary: tone(primary, 30),
+  container-on-primary: tone(primary, 90),
+  role-secondary: tone(secondary, 80),
+  role-on-secondary: tone(secondary, 20),
+  container-secondary: tone(secondary, 30),
+  container-on-secondary: tone(secondary, 90),
+  role-tertiary: tone(tertiary, 80),
+  role-on-tertiary: tone(tertiary, 20),
+  container-tertiary: tone(tertiary, 30),
+  container-on-tertiary: tone(tertiary, 90),
+  role-error: tone(error, 80),
+  role-on-error: tone(error, 20),
+  container-error: tone(error, 30),
+  container-on-error: tone(error, 90),
+  outline: tone(neutral-variant, 60),
+  outline-variant: tone(neutral-variant, 30),
+  shadow: tone(neutral, 0),
+  scrim: tone(neutral, 0),
+);
+
+$typeface: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC",
+  "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+
+$typography: (
+  display-large: (size: 57px, weight: 400, line-height: 64px, letter-spacing: -0.25px),
+  display-medium: (size: 45px, weight: 400, line-height: 52px, letter-spacing: 0px),
+  display-small: (size: 36px, weight: 400, line-height: 44px, letter-spacing: 0px),
+  headline-large: (size: 32px, weight: 400, line-height: 40px, letter-spacing: 0px),
+  headline-medium: (size: 28px, weight: 400, line-height: 36px, letter-spacing: 0px),
+  headline-small: (size: 24px, weight: 400, line-height: 32px, letter-spacing: 0px),
+  title-large: (size: 22px, weight: 400, line-height: 28px, letter-spacing: 0px),
+  title-medium: (size: 16px, weight: 500, line-height: 24px, letter-spacing: 0.15px),
+  title-small: (size: 14px, weight: 500, line-height: 20px, letter-spacing: 0.1px),
+  label-large: (size: 14px, weight: 500, line-height: 20px, letter-spacing: 0.1px),
+  label-medium: (size: 12px, weight: 500, line-height: 16px, letter-spacing: 0.5px),
+  label-small: (size: 11px, weight: 500, line-height: 16px, letter-spacing: 0.5px),
+  body-large: (size: 16px, weight: 400, line-height: 24px, letter-spacing: 0.5px),
+  body-medium: (size: 14px, weight: 400, line-height: 20px, letter-spacing: 0.25px),
+  body-small: (size: 12px, weight: 400, line-height: 16px, letter-spacing: 0.4px),
+);
+
+$spacing: (
+  1: 4px,
+  2: 8px,
+  3: 12px,
+  4: 16px,
+  5: 20px,
+  6: 24px,
+  8: 32px,
+  12: 48px,
+  16: 64px,
+);
+
+$corner: (
+  none: 0px,
+  extra-small: 4px,
+  small: 8px,
+  medium: 12px,
+  large: 16px,
+  large-increased: 20px,
+  extra-large: 28px,
+  extra-large-increased: 32px,
+  extra-extra-large: 48px,
+  full: 9999px,
+);
+
+$elevation: (
+  0: none,
+  1: "0 1px 2px 0 rgb(0 0 0 / 0.3), 0 1px 3px 1px rgb(0 0 0 / 0.15)",
+  2: "0 1px 2px 0 rgb(0 0 0 / 0.3), 0 2px 6px 2px rgb(0 0 0 / 0.15)",
+  3: "0 4px 8px 3px rgb(0 0 0 / 0.15), 0 1px 3px 0 rgb(0 0 0 / 0.3)",
+  4: "0 6px 10px 4px rgb(0 0 0 / 0.15), 0 2px 3px 0 rgb(0 0 0 / 0.3)",
+  5: "0 8px 12px 6px rgb(0 0 0 / 0.15), 0 4px 4px 0 rgb(0 0 0 / 0.3)",
+);
+
+$state-opacity: (
+  normal: 0%,
+  hover: 8%,
+  focus: 10%,
+  pressed: 10%,
+  dragged: 16%,
+);

@@ -1,0 +1,2005 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>HubTab · Material 3 设计规范</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../ref/source-token.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--md-sys-color-background);
+      color: var(--md-sys-color-on-surface);
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+    a { color: inherit; }
+    ::selection {
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+    }
+
+    .skip-link {
+      position: fixed;
+      left: var(--md-sys-spacing-4);
+      top: var(--md-sys-spacing-4);
+      z-index: 100;
+      padding: 10px 16px;
+      border-radius: var(--md-sys-shape-corner-full);
+      background: var(--md-sys-color-inverse-surface);
+      color: var(--md-sys-color-inverse-on-surface);
+      transform: translateY(-180%);
+      transition: transform 160ms ease;
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    .shell { min-height: 100vh; }
+
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 20;
+      display: flex;
+      width: 272px;
+      flex-direction: column;
+      padding: 28px 20px 20px;
+      background: var(--md-sys-color-surface-container-low);
+      border-right: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 42%, transparent);
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .brand {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px 24px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+    }
+
+    .brand-mark img {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .brand-name {
+      display: block;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+    }
+
+    .brand-caption {
+      display: block;
+      margin-top: 4px;
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .nav-label {
+      margin: 8px 12px 8px;
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .nav {
+      display: grid;
+      gap: 3px;
+    }
+
+    .nav a {
+      display: flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: color 140ms ease;
+    }
+
+    .nav a:hover {
+      color: var(--md-sys-color-on-surface);
+    }
+
+    .nav a.active {
+      color: var(--md-sys-color-primary);
+      font-weight: 650;
+    }
+
+    .nav a:focus-visible,
+    .theme-toggle:focus-visible,
+    [data-copy]:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--md-sys-color-primary) 42%, transparent);
+      outline-offset: 2px;
+    }
+
+    .nav-sub {
+      padding-left: 32px !important;
+      font-size: 12px !important;
+      min-height: 40px !important;
+    }
+
+    .nav-count {
+      min-width: 24px;
+      color: currentColor;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10px;
+      opacity: 0.58;
+      text-align: right;
+    }
+
+    .sidebar-footer {
+      display: grid;
+      gap: 12px;
+      margin-top: auto;
+      padding-top: 24px;
+    }
+
+    .theme-toggle {
+      display: flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 5px 7px 5px 16px;
+      border: 0;
+      border-radius: var(--md-sys-shape-corner-full);
+      background: var(--md-sys-color-surface-container-highest);
+      cursor: pointer;
+      transition: background-color 140ms ease, transform 140ms ease;
+    }
+
+    .theme-toggle:hover { transform: translateY(-1px); }
+
+    .theme-track {
+      display: flex;
+      gap: 2px;
+      padding: 3px;
+      border-radius: var(--md-sys-shape-corner-full);
+      background: var(--md-sys-color-surface-container-lowest);
+    }
+
+    .theme-option {
+      min-width: 44px;
+      padding: 6px 9px;
+      border-radius: var(--md-sys-shape-corner-full);
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 10px;
+      font-weight: 650;
+      text-align: center;
+    }
+
+    .theme-option.active {
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+    }
+
+    .sidebar-meta {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 10px;
+      color: var(--md-sys-color-on-surface-variant);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    .signature {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 10px;
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    .signature strong {
+      color: var(--md-sys-color-on-surface);
+      font-weight: 650;
+    }
+
+    .main {
+      margin-left: 272px;
+      padding: 40px clamp(32px, 5vw, 80px) 120px;
+    }
+
+    .content {
+      width: min(100%, 1240px);
+      margin: 0 auto;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.7fr);
+      gap: clamp(40px, 7vw, 96px);
+      align-items: end;
+      min-height: 360px;
+      padding: 54px 0 64px;
+      border-bottom: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 46%, transparent);
+    }
+
+    .hero h1 {
+      display: grid;
+      max-width: 760px;
+      margin: 0;
+      font-size: clamp(48px, 6vw, 80px);
+      font-weight: 430;
+      letter-spacing: -0.052em;
+      line-height: 1.12;
+    }
+
+    .hero h1 span {
+      justify-self: end;
+      color: var(--md-sys-color-primary);
+    }
+
+    .hero-copy {
+      display: grid;
+      gap: 24px;
+      padding-bottom: 3px;
+    }
+
+    .hero-copy p {
+      margin: 0;
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    .hero-facts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 0;
+    }
+
+    .hero-facts div {
+      padding-top: 12px;
+      border-top: 2px solid var(--md-sys-color-primary);
+    }
+
+    .hero-facts dt {
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .hero-facts dd {
+      margin: 5px 0 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 650;
+    }
+
+    .section {
+      scroll-margin-top: 28px;
+      padding: 88px 0;
+      border-bottom: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 36%, transparent);
+    }
+
+    .section:last-child { border-bottom: 0; }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(180px, 0.7fr) minmax(320px, 1.3fr);
+      gap: 40px;
+      align-items: start;
+      margin-bottom: 44px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: clamp(26px, 3vw, 38px);
+      font-weight: 520;
+      letter-spacing: -0.035em;
+      line-height: 1.12;
+    }
+
+    .section-description {
+      max-width: 640px;
+      margin: 2px 0 0;
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 14px;
+      line-height: 1.72;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .palette-list { display: grid; gap: 30px; }
+
+    .palette-group {
+      display: grid;
+      gap: 10px;
+    }
+
+    .palette-name {
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 11px;
+      font-weight: 680;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .palette-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+    }
+
+    .tone {
+      display: grid;
+      min-width: 0;
+      min-height: 76px;
+      align-content: end;
+      gap: 4px;
+      padding: 10px 8px;
+      border: 0;
+      background: var(--tone-color);
+      color: var(--tone-ink);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .tone-meta {
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .tone-number { font-size: 11px; font-weight: 720; }
+    .tone-value {
+      overflow: hidden;
+      font-size: 9px;
+      opacity: 0.78;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .semantic-group + .semantic-group { margin-top: 40px; }
+
+    .subhead {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 14px;
+    }
+
+    .subhead h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 680;
+      letter-spacing: -0.01em;
+    }
+
+    .subhead span {
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 10px;
+    }
+
+    .semantic-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 44%, transparent);
+      border-radius: var(--md-sys-shape-corner-small);
+      overflow: hidden;
+    }
+
+    .role-swatch {
+      display: grid;
+      min-height: 116px;
+      align-content: space-between;
+      gap: 18px;
+      padding: 14px;
+      border: 0;
+      border-right: 1px solid color-mix(in srgb, var(--md-sys-color-shadow) 12%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--md-sys-color-shadow) 12%, transparent);
+      background: var(--role-bg);
+      color: var(--role-fg);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .role-pair-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 0.9fr);
+      gap: 12px;
+    }
+
+    .role-pair {
+      display: grid;
+      min-width: 0;
+      grid-template-rows: minmax(104px, 1fr) minmax(54px, auto);
+      min-height: 148px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      text-align: left;
+    }
+
+    .role-pair--status,
+    .role-pair--status-container {
+      margin-left: 12px;
+    }
+
+    .role-pair-block {
+      appearance: none;
+      display: grid;
+      align-content: space-between;
+      gap: 10px;
+      min-width: 0;
+      padding: 12px;
+      border: 0;
+      border-radius: 0;
+      background: var(--block-bg);
+      color: var(--block-fg);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .role-pair-name {
+      overflow-wrap: anywhere;
+      font-size: 12px;
+      font-weight: 680;
+      line-height: 1.25;
+    }
+
+    .role-pair-value {
+      font-size: 10px;
+      opacity: 0.78;
+    }
+
+    .role-name {
+      display: grid;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 680;
+      line-height: 1.25;
+    }
+
+    .role-on {
+      font-size: 10px;
+      font-weight: 520;
+      opacity: 0.78;
+    }
+
+    .role-value {
+      font-size: 10px;
+      opacity: 0.78;
+    }
+
+    .surface-ladder {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0;
+    }
+
+    .surface-step {
+      display: grid;
+      min-height: 112px;
+      align-content: space-between;
+      gap: 8px;
+      padding: 12px;
+      border: 0;
+      background: var(--surface-bg);
+      color: var(--surface-ink);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .surface-step-name {
+      overflow-wrap: anywhere;
+      font-size: 12px;
+      font-weight: 680;
+      line-height: 1.25;
+    }
+
+    .surface-step-value {
+      font-size: 10px;
+      opacity: 0.78;
+    }
+
+    .surface-step-note {
+      font-size: 10px;
+      line-height: 1.35;
+      opacity: 0.78;
+    }
+
+    .supporting-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .content-color-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .content-color {
+      display: grid;
+      gap: 18px;
+      min-height: 118px;
+      padding: 16px;
+      border: 0;
+      background: var(--md-sys-color-surface-container-low);
+      color: var(--ink-color);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .content-color-name {
+      font-size: 12px;
+      font-weight: 680;
+      line-height: 1.25;
+    }
+
+    .content-color-sample {
+      font-size: 15px;
+      font-weight: 560;
+      line-height: 1.4;
+    }
+
+    .content-color-value {
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 10px;
+    }
+
+    .outline-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .outline-token {
+      display: grid;
+      gap: 14px;
+      min-height: 118px;
+      padding: 16px;
+      border: 0;
+      background: var(--md-sys-color-surface-container-lowest);
+      color: var(--md-sys-color-on-surface);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .outline-token-name {
+      font-size: 12px;
+      font-weight: 680;
+      line-height: 1.25;
+    }
+
+    .outline-token-sample {
+      display: grid;
+      min-height: 34px;
+      align-items: center;
+      border: 1px solid var(--outline-color);
+      color: var(--md-sys-color-on-surface-variant);
+      padding: 0 12px;
+      font-size: 11px;
+    }
+
+    .outline-token-value {
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 10px;
+    }
+
+    .inverse-composite {
+      display: grid;
+      grid-template-rows: minmax(132px, 1fr) minmax(64px, auto);
+      min-height: 210px;
+    }
+
+    .inverse-main {
+      display: grid;
+      align-content: space-between;
+      gap: 14px;
+      padding: 16px;
+      border: 0;
+      background: var(--md-sys-color-inverse-surface);
+      color: var(--md-sys-color-inverse-on-surface);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .inverse-secondary-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .inverse-secondary {
+      display: grid;
+      align-content: space-between;
+      gap: 10px;
+      min-width: 0;
+      min-height: 64px;
+      padding: 12px;
+      border: 0;
+      background: var(--inverse-secondary-bg);
+      color: var(--inverse-secondary-fg);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .overlay-token {
+      display: grid;
+      min-height: 210px;
+      align-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border: 0;
+      background: var(--md-sys-color-surface-container-lowest);
+      color: var(--md-sys-color-on-surface);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .overlay-token--flush {
+      padding: 0;
+    }
+
+    .overlay-token-body {
+      display: grid;
+      gap: 10px;
+      padding: 0 12px 12px;
+    }
+
+    .overlay-preview {
+      min-height: 92px;
+      background: var(--md-sys-color-surface-container);
+    }
+
+    .overlay-preview--shadow {
+      width: 58px;
+      height: 58px;
+      min-height: 0;
+      margin: 18px auto 0;
+      background: var(--md-sys-color-surface-container-lowest);
+      box-shadow: 0 18px 28px color-mix(in srgb, var(--md-sys-color-shadow) 28%, transparent);
+    }
+
+    .overlay-preview--scrim {
+      background: var(--md-sys-color-scrim);
+    }
+
+    .overlay-token-name {
+      font-size: 11px;
+      font-weight: 680;
+    }
+
+    .overlay-token-value {
+      font-size: 10px;
+      opacity: 0.78;
+    }
+
+    .state-layer-demo {
+      display: grid;
+      grid-template-columns: 180px minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .state-layer-controls {
+      display: grid;
+      gap: 0;
+      align-self: start;
+      background: var(--md-sys-color-surface-container-lowest);
+    }
+
+    .state-layer-control {
+      appearance: none;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 12px;
+      border: 0;
+      border-left: 3px solid transparent;
+      background: transparent;
+      color: var(--md-sys-color-on-surface);
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+    }
+
+    .state-layer-control.active {
+      border-left-color: var(--md-sys-color-primary);
+      background: var(--md-sys-color-surface-container);
+      color: var(--md-sys-color-primary);
+    }
+
+    .state-layer-state {
+      font-size: 12px;
+      font-weight: 680;
+    }
+
+    .state-layer-opacity {
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 10px;
+    }
+
+    .state-layer-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .state-layer-preview {
+      display: grid;
+      min-height: 176px;
+      align-content: space-between;
+      gap: 14px;
+      padding: 16px;
+      border: 0;
+      background: var(--state-base);
+      color: var(--state-ink);
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+    }
+
+    .state-layer-preview.has-layer {
+      background: color-mix(in srgb, var(--state-base), var(--state-layer-color) var(--state-layer-opacity));
+    }
+
+    .state-layer-preview-name {
+      font-size: 12px;
+      font-weight: 680;
+    }
+
+    .state-layer-preview-meta {
+      display: grid;
+      gap: 4px;
+      font-size: 10px;
+      line-height: 1.35;
+      opacity: 0.78;
+    }
+
+    .state-layer-preview-meta span {
+      overflow-wrap: anywhere;
+    }
+
+    .semantic-token {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      min-height: 60px;
+      padding: 10px 14px 10px 10px;
+      border: 0;
+      border-radius: var(--md-sys-shape-corner-medium);
+      background: var(--md-sys-color-surface-container-low);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .semantic-swatch {
+      width: 34px;
+      height: 34px;
+      border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 38%, transparent);
+      border-radius: 11px;
+      background: var(--swatch-color);
+    }
+
+    .semantic-name {
+      overflow: hidden;
+      font-size: 11px;
+      font-weight: 610;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .semantic-value {
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 9px;
+    }
+
+    .seed-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      margin-left: 6px;
+      border-radius: var(--md-sys-shape-corner-full);
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      font-size: 9px;
+      font-weight: 650;
+      letter-spacing: 0.05em;
+      vertical-align: middle;
+    }
+
+    .type-groups { display: grid; gap: 54px; }
+
+    .type-group-label {
+      margin: 0 0 12px;
+      color: var(--md-sys-color-primary);
+      font-size: 11px;
+      font-weight: 720;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .type-row {
+      appearance: none;
+      display: grid;
+      grid-template-columns: 150px minmax(0, 1fr) 210px;
+      gap: 28px;
+      align-items: center;
+      width: 100%;
+      min-height: 92px;
+      padding: 18px 0;
+      border-top: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 30%, transparent);
+      border-right: 0;
+      border-bottom: 0;
+      border-left: 0;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+    }
+
+    .type-name { display: grid; gap: 4px; }
+
+    .type-token {
+      font-size: 12px;
+      font-weight: 680;
+      white-space: nowrap;
+    }
+
+    .type-cn {
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 10px;
+      line-height: 1.35;
+    }
+
+    .type-sample {
+      overflow: hidden;
+      color: var(--md-sys-color-on-surface);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .type-meta { display: grid; gap: 7px; }
+
+    .type-usage {
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .type-spec {
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 9px;
+      letter-spacing: 0.02em;
+      line-height: 1.55;
+    }
+
+    .spacing-list { display: grid; }
+
+    .spacing-row {
+      appearance: none;
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr) 96px minmax(220px, 0.85fr);
+      gap: 24px;
+      align-items: center;
+      min-height: 88px;
+      padding: 16px 0;
+      border: 0;
+      border-top: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 30%, transparent);
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+    }
+
+    .spacing-name {
+      display: grid;
+      gap: 4px;
+    }
+
+    .spacing-label {
+      font-size: 12px;
+      font-weight: 680;
+    }
+
+    .spacing-value {
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 10px;
+    }
+
+    .spacing-usage {
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .spacing-usage strong {
+      font-size: 13px;
+      font-weight: 680;
+    }
+
+    .spacing-usage span {
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .spacing-category {
+      color: var(--md-sys-color-primary);
+      font-size: 10px;
+      font-weight: 720;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .spacing-visual {
+      display: grid;
+      grid-template-columns: auto var(--gap-width) auto;
+      min-width: 0;
+      min-height: 48px;
+      align-items: center;
+      justify-content: start;
+    }
+
+    .spacing-shape {
+      display: block;
+      width: var(--shape-width);
+      height: var(--shape-height);
+      background: var(--md-sys-color-primary);
+    }
+
+    .spacing-shape--quiet {
+      background: var(--md-sys-color-surface-container-high);
+    }
+
+    .spacing-gap {
+      display: block;
+      height: 1px;
+      background: var(--md-sys-color-outline);
+    }
+
+    .radius-grid {
+      display: grid;
+      gap: 52px;
+    }
+
+    .radius-group {
+      display: grid;
+      gap: 20px;
+    }
+
+    .radius-group-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 30%, transparent);
+      padding-bottom: 10px;
+    }
+
+    .radius-group-head h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 680;
+    }
+
+    .radius-group-head span {
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 10px;
+    }
+
+    .radius-items {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px 28px;
+      max-width: 940px;
+    }
+
+    .radius-card {
+      appearance: none;
+      display: grid;
+      gap: 12px;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+    }
+
+    .radius-name {
+      display: grid;
+      gap: 4px;
+    }
+
+    .radius-token {
+      font-size: 12px;
+      font-weight: 680;
+    }
+
+    .radius-note {
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 10px;
+      line-height: 1.45;
+    }
+
+    .radius-shape {
+      display: grid;
+      align-items: center;
+      justify-items: center;
+      width: var(--sample-width);
+      height: var(--sample-height);
+      max-width: 100%;
+      border-radius: var(--sample-radius);
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-primary-container) 12%, transparent);
+      font-size: 11px;
+      font-weight: 680;
+    }
+
+    .radius-shape-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .elevation-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px 18px;
+      padding: 18px 8px 8px;
+    }
+
+    .elevation-card {
+      appearance: none;
+      display: grid;
+      min-height: 174px;
+      align-content: space-between;
+      gap: 24px;
+      padding: 22px;
+      border: 0;
+      border-radius: 0;
+      background: var(--md-sys-color-surface-container-lowest);
+      color: inherit;
+      box-shadow: var(--sample-shadow);
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+    }
+
+    .elevation-level { color: var(--md-sys-color-primary); font-size: 10px; font-weight: 720; }
+    .elevation-name { display: block; margin-top: 8px; font-size: 15px; font-weight: 620; }
+    .elevation-card small { color: var(--md-sys-color-on-surface-variant); font-size: 10px; line-height: 1.45; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      z-index: 50;
+      max-width: calc(100vw - 32px);
+      padding: 12px 18px;
+      border-radius: var(--md-sys-shape-corner-full);
+      background: var(--md-sys-color-inverse-surface);
+      color: var(--md-sys-color-inverse-on-surface);
+      box-shadow: var(--md-sys-elevation-level-3);
+      font-size: 11px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 16px);
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 1080px) {
+      .sidebar { width: 224px; }
+      .main { margin-left: 224px; padding-inline: 32px; }
+      .semantic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .role-pair-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .role-pair--status,
+      .role-pair--status-container { margin-left: 0; }
+      .content-color-grid { grid-template-columns: 1fr; }
+      .outline-grid { grid-template-columns: 1fr; }
+      .inverse-secondary-row { grid-template-columns: 1fr; }
+      .state-layer-demo { grid-template-columns: 1fr; }
+      .state-layer-controls { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .state-layer-control {
+        grid-template-columns: 1fr;
+        gap: 2px;
+        align-content: center;
+        border-left: 0;
+        border-top: 3px solid transparent;
+      }
+      .state-layer-control.active { border-top-color: var(--md-sys-color-primary); }
+      .state-layer-preview-grid { grid-template-columns: 1fr; }
+      .role-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .surface-ladder { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .supporting-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .type-row { grid-template-columns: 140px minmax(0, 1fr) 150px; gap: 20px; }
+      .spacing-row { grid-template-columns: 92px minmax(0, 1fr); gap: 14px 20px; }
+      .spacing-category { justify-self: start; }
+      .spacing-visual { grid-column: 2; }
+      .tone { padding: 8px 6px; }
+    }
+
+    @media (max-width: 780px) {
+      .sidebar {
+        position: sticky;
+        top: 0;
+        width: 100%;
+        height: auto;
+        padding: 10px 12px;
+        border-right: 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 42%, transparent);
+      }
+
+      .brand { display: none; }
+      .nav-label, .sidebar-meta { display: none; }
+      .sidebar-footer { position: absolute; top: 9px; right: 12px; margin: 0; padding: 0; }
+      .theme-toggle { min-height: 40px; padding: 4px; }
+      .theme-toggle > span:first-child { display: none; }
+      .theme-option { min-width: 36px; padding: 5px 7px; }
+      .nav { display: flex; gap: 2px; overflow-x: auto; padding-right: 100px; scrollbar-width: none; }
+      .nav::-webkit-scrollbar { display: none; }
+      .nav a { min-height: 40px; flex: none; padding: 0 13px; font-size: 11px; }
+      .nav-sub { padding-left: 20px !important; }
+      .nav-count { display: none; }
+      .main { margin-left: 0; padding: 0 20px 80px; }
+      .hero { grid-template-columns: 1fr; min-height: auto; gap: 36px; padding: 72px 0 48px; }
+      .hero h1 { font-size: clamp(46px, 14vw, 68px); }
+      .section { padding: 64px 0; }
+      .section-head { grid-template-columns: 1fr; gap: 14px; margin-bottom: 32px; }
+      .palette-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tone { min-height: 72px; }
+      .semantic-grid { grid-template-columns: 1fr; }
+      .role-pair-grid { grid-template-columns: 1fr; }
+      .role-pair--status,
+      .role-pair--status-container { margin-left: 0; }
+      .role-grid, .surface-ladder, .supporting-grid { grid-template-columns: 1fr; }
+      .role-swatch { min-height: 88px; }
+      .type-row { grid-template-columns: 132px minmax(0, 1fr); gap: 16px; }
+      .type-meta { grid-column: 2; }
+      .radius-grid { gap: 44px; }
+      .radius-items { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 680px; }
+      .elevation-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 500px) {
+      .main { padding-inline: 16px; }
+      .hero-facts { grid-template-columns: 1fr; }
+      .hero-facts div { display: flex; align-items: baseline; justify-content: space-between; }
+      .type-row { grid-template-columns: 1fr; gap: 10px; min-height: 0; }
+      .type-meta { grid-column: auto; }
+      .type-sample { white-space: normal; }
+      .spacing-row { grid-template-columns: 1fr; gap: 12px; }
+      .spacing-visual { grid-column: auto; }
+      .radius-grid { gap: 40px; }
+      .radius-group { gap: 16px; }
+      .radius-group-head { display: grid; gap: 4px; }
+      .radius-items { grid-template-columns: 1fr; max-width: none; }
+      .elevation-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#content">跳到主要内容</a>
+
+  <div class="shell">
+    <aside class="sidebar" aria-label="设计规范导航">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><img src="../logo.svg" alt=""></div>
+        <div>
+          <span class="brand-name">HubTab</span>
+          <span class="brand-caption">让标签井井有条</span>
+        </div>
+      </div>
+
+      <p class="nav-label">Foundations</p>
+      <nav class="nav" id="navigation">
+        <a href="#palette">Color</a>
+        <a href="#palette" class="nav-sub">Palette <span class="nav-count">96</span></a>
+        <a href="#semantic" class="nav-sub">Semantic <span class="nav-count" id="semanticCount">—</span></a>
+        <a href="#typography">Typography <span class="nav-count">15</span></a>
+        <a href="#spacing">Spacing <span class="nav-count">9</span></a>
+        <a href="#radius">Radius <span class="nav-count">10</span></a>
+        <a href="#elevation">Elevation <span class="nav-count">6</span></a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换亮暗主题">
+          <span>显示模式</span>
+          <span class="theme-track" aria-hidden="true">
+            <span class="theme-option" data-theme-option="light">浅色</span>
+            <span class="theme-option" data-theme-option="dark">深色</span>
+          </span>
+        </button>
+        <div class="sidebar-meta">
+          <span>#0044A0</span>
+          <span><span id="tokenCount">—</span> tokens</span>
+        </div>
+        <div class="signature">
+          <span>设计</span>
+          <strong>孔梦飞</strong>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main" id="content">
+      <div class="content">
+        <header class="hero">
+          <h1>清晰、安静<br><span>有秩序</span></h1>
+          <div class="hero-copy">
+            <p>HubTab 以品牌蓝为核心，建立可预测的色彩、字阶、间距与层级。清晰的信息节奏、安静的存在感、有序的收纳方式。</p>
+            <dl class="hero-facts">
+              <div><dt>Seed</dt><dd>#0044A0</dd></div>
+              <div><dt>Grid</dt><dd>4px</dd></div>
+              <div><dt>Modes</dt><dd>Light / Dark</dd></div>
+            </dl>
+          </div>
+        </header>
+
+        <section class="section" id="palette" aria-labelledby="paletteTitle">
+          <div class="section-head">
+            <h2 class="section-title" id="paletteTitle">Color palettes</h2>
+            <p class="section-description">6 组色调由种子色 <span class="mono">#0044A0</span> 通过 M3 HCT 色彩模型派生，并展示 0–100 的关键 tone。连续色带强调色调关系；点击任一色块即可复制 Hex 值。</p>
+          </div>
+          <div class="palette-list" id="paletteContent"></div>
+        </section>
+
+        <section class="section" id="semantic" aria-labelledby="semanticTitle">
+          <div class="section-head">
+            <h2 class="section-title" id="semanticTitle">Semantic colors</h2>
+            <p class="section-description">语义色不描述颜色本身，而描述颜色在界面中的职责。切换亮暗模式时，名称保持不变，实际色值随主题自动更新。</p>
+          </div>
+          <div id="semanticContent"></div>
+        </section>
+
+        <section class="section" id="typography" aria-labelledby="typographyTitle">
+          <div class="section-head">
+            <h2 class="section-title" id="typographyTitle">Typography</h2>
+            <p class="section-description">完整的 M3 Type Scale，覆盖展示、标题、标签与正文。中文系统字体优先，保证扩展页面在不同系统上的稳定性与可读性。</p>
+          </div>
+          <div class="type-groups" id="typeContent"></div>
+        </section>
+
+        <section class="section" id="spacing" aria-labelledby="spacingTitle">
+          <div class="section-head">
+            <h2 class="section-title" id="spacingTitle">Spacing</h2>
+            <p class="section-description">以 4px 为最小单位，连接 micro gap、component padding 与 layout gap。每个 token 都对应一个常见界面场景，点击可复制 CSS 值。</p>
+          </div>
+          <div class="spacing-list" id="spacingContent"></div>
+        </section>
+
+        <section class="section" id="radius" aria-labelledby="radiusTitle">
+          <div class="section-head">
+            <h2 class="section-title" id="radiusTitle">Radius</h2>
+            <p class="section-description">Shape token 用来表达组件类型、触感与容器尺度。小控件保持克制，较大的浮层和面板使用更舒展的轮廓。</p>
+          </div>
+          <div class="radius-grid" id="radiusContent"></div>
+        </section>
+
+        <section class="section" id="elevation" aria-labelledby="elevationTitle">
+          <div class="section-head">
+            <h2 class="section-title" id="elevationTitle">Elevation</h2>
+            <p class="section-description">Tonal elevation 已在 Surface ladder 中定义；这里仅记录需要从复杂背景中脱离时使用的 shadow token。</p>
+          </div>
+          <div class="elevation-grid" id="elevationContent"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const root = document.documentElement;
+    const tokenNames = new Set();
+    let toastTimer;
+
+    function collectRuleTokens(ruleList) {
+      for (const rule of ruleList) {
+        if (rule.cssRules) collectRuleTokens(rule.cssRules);
+        if (!rule.style) continue;
+        for (const property of rule.style) {
+          if (property.startsWith('--')) tokenNames.add(property);
+        }
+      }
+    }
+
+    function discoverTokens() {
+      tokenNames.clear();
+      for (const sheet of document.styleSheets) {
+        try { collectRuleTokens(sheet.cssRules); } catch (_) {}
+      }
+      return [...tokenNames].sort();
+    }
+
+    function cssValue(name) {
+      return getComputedStyle(root).getPropertyValue(name).trim();
+    }
+
+    function namesWith(prefix) {
+      return [...tokenNames].filter((name) => name.startsWith(prefix));
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;');
+    }
+
+    function textColorFor(hex) {
+      const value = hex.replace('#', '');
+      const red = parseInt(value.slice(0, 2), 16);
+      const green = parseInt(value.slice(2, 4), 16);
+      const blue = parseInt(value.slice(4, 6), 16);
+      const luminance = (0.299 * red + 0.587 * green + 0.114 * blue) / 255;
+      return luminance > 0.58 ? '#111827' : '#ffffff';
+    }
+
+    function rgbaFromHex(hex, opacity) {
+      const value = hex.replace('#', '');
+      const red = parseInt(value.slice(0, 2), 16);
+      const green = parseInt(value.slice(2, 4), 16);
+      const blue = parseInt(value.slice(4, 6), 16);
+      return `rgba(${red}, ${green}, ${blue}, ${(parseFloat(opacity) / 100).toFixed(2)})`;
+    }
+
+    async function copyValue(value) {
+      try {
+        await navigator.clipboard.writeText(value);
+      } catch (_) {
+        const input = document.createElement('textarea');
+        input.value = value;
+        input.style.position = 'fixed';
+        input.style.opacity = '0';
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand('copy');
+        input.remove();
+      }
+      showToast(`已复制 ${value}`);
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1500);
+    }
+
+    function renderPalettes() {
+      const groups = new Map();
+      for (const name of namesWith('--md-ref-palette-')) {
+        const match = name.match(/^--md-ref-palette-(.+?)(\d+)$/);
+        if (!match) continue;
+        if (!groups.has(match[1])) groups.set(match[1], []);
+        groups.get(match[1]).push({ tone: Number(match[2]), value: cssValue(name) });
+      }
+
+      const order = ['primary', 'secondary', 'tertiary', 'neutral', 'neutral-variant', 'error'];
+      document.getElementById('paletteContent').innerHTML = order
+        .filter((name) => groups.has(name))
+        .map((name) => {
+          const tones = groups.get(name).sort((a, b) => b.tone - a.tone);
+          return `<div class="palette-group">
+            <div class="palette-name">${escapeHtml(name.replaceAll('-', ' '))}</div>
+            <div class="palette-strip">
+              ${tones.map(({ tone, value }) => `<button class="tone" type="button" data-copy="${escapeHtml(value.toUpperCase())}" style="--tone-color:${value};--tone-ink:${textColorFor(value)}" aria-label="复制 ${name} ${tone} ${value}">
+                <span class="tone-meta">
+                  <span class="tone-number">${tone}</span>
+                  <span class="tone-value mono">${escapeHtml(value.toUpperCase())}</span>
+                </span>
+              </button>`).join('')}
+            </div>
+          </div>`;
+        }).join('');
+    }
+
+    const semanticSections = [
+      {
+        label: 'Role colors',
+        kind: 'role-pairs',
+        roles: [
+          ['primary', 'on-primary'],
+          ['secondary', 'on-secondary'],
+          ['tertiary', 'on-tertiary'],
+          ['error', 'on-error'],
+        ],
+        seed: 'primary',
+      },
+      {
+        label: 'Containers',
+        kind: 'role-pairs',
+        roles: [
+          ['primary-container', 'on-primary-container'],
+          ['secondary-container', 'on-secondary-container'],
+          ['tertiary-container', 'on-tertiary-container'],
+          ['error-container', 'on-error-container'],
+        ],
+      },
+      {
+        label: 'Surface ladder',
+        kind: 'surfaces',
+        tokens: [
+          'surface',
+          'surface-container-lowest',
+          'surface-container-low',
+          'surface-container',
+          'surface-container-high',
+          'surface-container-highest',
+        ],
+      },
+      {
+        label: 'Surface variants',
+        kind: 'surface-variants',
+        tokens: [
+          'surface-variant',
+          'surface-dim',
+          'surface-bright',
+          'surface-tint',
+        ],
+      },
+      {
+        label: 'Surface content colors',
+        kind: 'content-colors',
+        tokens: [
+          'on-surface',
+          'on-surface-variant',
+        ],
+      },
+      {
+        label: 'Inverse colors',
+        kind: 'inverse-colors',
+        tokens: ['inverse-surface', 'inverse-on-surface', 'inverse-primary'],
+      },
+      {
+        label: 'Outlines & tools',
+        kind: 'outlines-tools',
+        tokens: ['outline', 'outline-variant', 'shadow', 'scrim'],
+      },
+      {
+        label: 'State layers',
+        kind: 'state-layers',
+      }
+    ];
+
+    function renderRoleSwatches(section) {
+      const roles = section.roles.map(([backgroundName, foregroundName]) => {
+        const backgroundHex = cssValue(`--md-sys-color-${backgroundName}`);
+        const foregroundHex = cssValue(`--md-sys-color-${foregroundName}`);
+        const isSeed = section.seed === backgroundName;
+        const isStatus = section.kind === 'role-pairs' && backgroundName === 'error';
+        const isStatusContainer = section.kind === 'role-pairs' && backgroundName === 'error-container';
+        if (section.kind === 'role-pairs') {
+          const backgroundInk = textColorFor(backgroundHex);
+          const foregroundInk = textColorFor(foregroundHex);
+          return `<span class="role-pair${isStatus ? ' role-pair--status' : ''}${isStatusContainer ? ' role-pair--status-container' : ''}" role="group" aria-label="${backgroundName} ${backgroundHex}, ${foregroundName} ${foregroundHex}">
+            <button class="role-pair-block" type="button" data-copy="${escapeHtml(backgroundHex.toUpperCase())}" style="--block-bg:${backgroundHex};--block-fg:${backgroundInk}" aria-label="复制 ${backgroundName} ${backgroundHex}">
+              <span class="role-pair-name mono">${escapeHtml(backgroundName)}${isSeed ? '<span class="seed-badge">seed</span>' : ''}</span>
+              <span class="role-pair-value mono">${escapeHtml(backgroundHex.toUpperCase())}</span>
+            </button>
+            <button class="role-pair-block" type="button" data-copy="${escapeHtml(foregroundHex.toUpperCase())}" style="--block-bg:${foregroundHex};--block-fg:${foregroundInk}" aria-label="复制 ${foregroundName} ${foregroundHex}">
+              <span class="role-pair-name mono">${escapeHtml(foregroundName)}</span>
+              <span class="role-pair-value mono">${escapeHtml(foregroundHex.toUpperCase())}</span>
+            </button>
+          </span>`;
+        }
+        return `<button class="role-swatch" type="button" data-copy="${escapeHtml(backgroundHex.toUpperCase())}" style="--role-bg:${backgroundHex};--role-fg:${foregroundHex}" aria-label="${backgroundName} ${backgroundHex}, ${foregroundName} ${foregroundHex}">
+          <span class="role-name mono">
+            <span>${escapeHtml(backgroundName)}${isSeed ? '<span class="seed-badge">seed</span>' : ''}</span>
+            <span class="role-on">${escapeHtml(foregroundName)}</span>
+          </span>
+          <span class="role-value mono">${escapeHtml(backgroundHex.toUpperCase())}</span>
+        </button>`;
+      }).join('');
+
+      const className = section.kind === 'supporting'
+          ? 'supporting-grid'
+          : section.kind === 'role-pairs' || section.kind === 'surfaces'
+            ? 'role-pair-grid'
+          : 'role-grid';
+      return `<div class="${className}">${roles}</div>`;
+    }
+
+    const surfaceVariantNotes = {
+      'surface-variant': '次级表面 / 弱容器',
+      'surface-dim': '暗端表面基准',
+      'surface-bright': '亮端表面基准',
+      'surface-tint': '色调层级染色源',
+    };
+
+    function renderSurfaceLadder(section) {
+      const steps = section.tokens.map((name) => {
+        const hex = cssValue(`--md-sys-color-${name}`);
+        const note = section.kind === 'surface-variants' ? surfaceVariantNotes[name] : '';
+        return `<button class="surface-step" type="button" data-copy="${escapeHtml(hex.toUpperCase())}" style="--surface-bg:${hex};--surface-ink:${textColorFor(hex)}" aria-label="复制 ${name} ${hex}">
+          <span class="surface-step-name mono">${escapeHtml(name)}</span>
+          ${note ? `<span class="surface-step-note">${escapeHtml(note)}</span>` : ''}
+          <span class="surface-step-value mono">${escapeHtml(hex.toUpperCase())}</span>
+        </button>`;
+      }).join('');
+
+      return `<div class="surface-ladder">${steps}</div>`;
+    }
+
+    const contentColorSamples = {
+      'on-surface': '主要文字 / 图标',
+      'on-surface-variant': '辅助说明 / 元信息',
+    };
+
+    function renderContentColors(section) {
+      const items = section.tokens.map((name) => {
+        const hex = cssValue(`--md-sys-color-${name}`);
+        return `<button class="content-color" type="button" data-copy="${escapeHtml(hex.toUpperCase())}" style="--ink-color:${hex}" aria-label="复制 ${name} ${hex}">
+          <span class="content-color-name mono">${escapeHtml(name)}</span>
+          <span class="content-color-sample">${escapeHtml(contentColorSamples[name] || name)}</span>
+          <span class="content-color-value mono">${escapeHtml(hex.toUpperCase())}</span>
+        </button>`;
+      }).join('');
+
+      return `<div class="content-color-grid">${items}</div>`;
+    }
+
+    const outlineSamples = {
+      outline: '重要边界',
+      'outline-variant': '弱分割线',
+    };
+
+    const toolNotes = {
+      shadow: '阴影源色；M3 主要用表面层级表达分层，不建议把它当作常规边界。',
+      scrim: '遮罩源色；用于对话框、抽屉等覆盖层背后的压暗区域。',
+    };
+
+    function renderOutlines(section) {
+      const items = section.tokens.map((name) => {
+        const hex = cssValue(`--md-sys-color-${name}`);
+        return `<button class="outline-token" type="button" data-copy="${escapeHtml(hex.toUpperCase())}" style="--outline-color:${hex}" aria-label="复制 ${name} ${hex}">
+          <span class="outline-token-name mono">${escapeHtml(name)}</span>
+          <span class="outline-token-sample">${escapeHtml(outlineSamples[name] || name)}</span>
+          <span class="outline-token-value mono">${escapeHtml(hex.toUpperCase())}</span>
+        </button>`;
+      }).join('');
+
+      return `<div class="outline-grid">${items}</div>`;
+    }
+
+    function renderOutlinesTools() {
+      const outlines = ['outline', 'outline-variant'];
+      const outlineItems = outlines.map((name) => {
+        const hex = cssValue(`--md-sys-color-${name}`);
+        return `<button class="outline-token" type="button" data-copy="${escapeHtml(hex.toUpperCase())}" style="--outline-color:${hex}" aria-label="复制 ${name} ${hex}">
+          <span class="outline-token-name mono">${escapeHtml(name)}</span>
+          <span class="outline-token-sample">${escapeHtml(outlineSamples[name])}</span>
+          <span class="outline-token-value mono">${escapeHtml(hex.toUpperCase())}</span>
+        </button>`;
+      }).join('');
+      const shadow = cssValue('--md-sys-color-shadow');
+      const scrim = cssValue('--md-sys-color-scrim');
+
+      return `<div class="outline-grid">
+        ${outlineItems}
+        <button class="overlay-token" type="button" data-copy="${escapeHtml(shadow.toUpperCase())}" aria-label="复制 shadow ${shadow}">
+          <span class="overlay-preview overlay-preview--shadow" aria-hidden="true"></span>
+          <span class="overlay-token-name mono">shadow</span>
+          <span class="overlay-token-value mono">${escapeHtml(shadow.toUpperCase())}</span>
+          <span class="outline-token-value">${escapeHtml(toolNotes.shadow)}</span>
+        </button>
+        <button class="overlay-token overlay-token--flush" type="button" data-copy="${escapeHtml(scrim.toUpperCase())}" aria-label="复制 scrim ${scrim}">
+          <span class="overlay-preview overlay-preview--scrim" aria-hidden="true"></span>
+          <span class="overlay-token-body">
+            <span class="overlay-token-name mono">scrim</span>
+            <span class="overlay-token-value mono">${escapeHtml(scrim.toUpperCase())}</span>
+            <span class="outline-token-value">${escapeHtml(toolNotes.scrim)}</span>
+          </span>
+        </button>
+      </div>`;
+    }
+
+    function renderInverseColors() {
+      const inverseSurface = cssValue('--md-sys-color-inverse-surface');
+      const inverseOnSurface = cssValue('--md-sys-color-inverse-on-surface');
+      const inversePrimary = cssValue('--md-sys-color-inverse-primary');
+      return `<div class="inverse-composite">
+        <button class="inverse-main" type="button" data-copy="${escapeHtml(inverseSurface.toUpperCase())}" aria-label="复制 inverse-surface ${inverseSurface}">
+          <span class="overlay-token-name mono">inverse-surface</span>
+          <span class="overlay-token-value mono">${escapeHtml(inverseSurface.toUpperCase())}</span>
+        </button>
+        <span class="inverse-secondary-row">
+          <button class="inverse-secondary" type="button" data-copy="${escapeHtml(inverseOnSurface.toUpperCase())}" style="--inverse-secondary-bg:${inverseOnSurface};--inverse-secondary-fg:${textColorFor(inverseOnSurface)}" aria-label="复制 inverse-on-surface ${inverseOnSurface}">
+            <span class="overlay-token-name mono">inverse-on-surface</span>
+            <span class="overlay-token-value mono">${escapeHtml(inverseOnSurface.toUpperCase())}</span>
+          </button>
+          <button class="inverse-secondary" type="button" data-copy="${escapeHtml(inversePrimary.toUpperCase())}" style="--inverse-secondary-bg:${inversePrimary};--inverse-secondary-fg:${textColorFor(inversePrimary)}" aria-label="复制 inverse-primary ${inversePrimary}">
+            <span class="overlay-token-name mono">inverse-primary</span>
+            <span class="overlay-token-value mono">${escapeHtml(inversePrimary.toUpperCase())}</span>
+          </button>
+        </span>
+      </div>`;
+    }
+
+    const stateLayerStates = [
+      ['normal', '--state-normal-opacity'],
+      ['hover', '--state-hover-opacity'],
+      ['focus', '--state-focus-opacity'],
+      ['pressed', '--state-pressed-opacity'],
+      ['dragged', '--state-dragged-opacity'],
+    ];
+
+    const stateLayerSamples = [
+      ['primary', '--md-sys-color-primary', '--md-sys-color-on-primary'],
+      ['container', '--md-sys-color-primary-container', '--md-sys-color-on-primary-container'],
+      ['surface', '--md-sys-color-surface', '--md-sys-color-on-surface'],
+    ];
+
+    let activeStateLayer = 'normal';
+
+    function stateLayerCss(baseToken, layerToken, opacityToken, opacity) {
+      if (opacity === '0%') return `background-color: var(${baseToken});`;
+      return `background-color: color-mix(in srgb, var(${baseToken}), var(${layerToken}) var(${opacityToken}));`;
+    }
+
+    function renderStateLayers() {
+      const active = stateLayerStates.find(([name]) => name === activeStateLayer) || stateLayerStates[0];
+      const [, opacityToken] = active;
+      const opacity = cssValue(opacityToken);
+      const controls = stateLayerStates.map(([name, stateOpacityToken]) => `
+        <button class="state-layer-control${name === activeStateLayer ? ' active' : ''}" type="button" data-state-layer="${name}" aria-pressed="${name === activeStateLayer}">
+          <span class="state-layer-state mono">${name}</span>
+          <span class="state-layer-opacity mono">${cssValue(stateOpacityToken)}</span>
+        </button>`).join('');
+
+      const previews = stateLayerSamples.map(([name, baseToken, layerToken]) => {
+        const base = cssValue(baseToken);
+        const layer = cssValue(layerToken);
+        const css = stateLayerCss(baseToken, layerToken, opacityToken, opacity);
+        return `<button class="state-layer-preview${opacity === '0%' ? '' : ' has-layer'}" type="button" data-copy="${escapeHtml(css)}" style="--state-base:${base};--state-ink:${layer};--state-layer-color:${layer};--state-layer-opacity:${opacity}" aria-label="复制 ${name} ${activeStateLayer} state layer CSS">
+          <span class="state-layer-preview-name mono">${escapeHtml(name)}</span>
+          <span class="state-layer-preview-meta mono">
+            <span>container: ${escapeHtml(base.toUpperCase())}</span>
+            <span>content: ${escapeHtml(layer.toUpperCase())}</span>
+            <span>layer: ${escapeHtml(rgbaFromHex(layer, opacity))}</span>
+          </span>
+        </button>`;
+      }).join('');
+
+      return `<div class="state-layer-demo">
+        <div class="state-layer-controls" role="group" aria-label="State layer states">${controls}</div>
+        <div class="state-layer-preview-grid">${previews}</div>
+      </div>`;
+    }
+
+    function renderTokenGrid(section) {
+      const tokens = section.tokens.map(name => {
+        const hex = cssValue(`--md-sys-color-${name}`);
+        const isSeed = section.seed === name;
+        return `<button class="semantic-token" type="button" data-copy="${escapeHtml(hex.toUpperCase())}" aria-label="${name} ${hex}">
+          <span class="semantic-swatch" style="--swatch-color:${hex}"></span>
+          <span class="semantic-name mono">${escapeHtml(name)}${isSeed ? '<span class="seed-badge">seed</span>' : ''}</span>
+          <span class="semantic-value mono">${escapeHtml(hex.toUpperCase())}</span>
+        </button>`;
+      }).join('');
+
+      return `<div class="semantic-grid">${tokens}</div>`;
+    }
+
+    function renderSemantic() {
+      const sections = [];
+      let totalTokens = 0;
+
+      for (const section of semanticSections) {
+        const pairCount = section.roles ? section.roles.length * 2 : 0;
+        const tokenCount = section.tokens ? section.tokens.length : 0;
+        const totalCount = section.kind === 'surfaces' ? tokenCount : section.kind === 'state-layers' ? stateLayerStates.length : pairCount + tokenCount;
+        sections.push(`<div class="semantic-group">
+          <div class="subhead"><h3>${section.label}</h3><span class="mono">${section.kind === 'state-layers' ? `${totalCount} states` : `${totalCount} tokens`}</span></div>
+          ${section.kind === 'surfaces' || section.kind === 'surface-variants' ? renderSurfaceLadder(section) : ''}
+          ${section.kind === 'content-colors' ? renderContentColors(section) : ''}
+          ${section.kind === 'outlines' ? renderOutlines(section) : ''}
+          ${section.kind === 'inverse-colors' ? renderInverseColors(section) : ''}
+          ${section.kind === 'outlines-tools' ? renderOutlinesTools(section) : ''}
+          ${section.kind === 'state-layers' ? renderStateLayers(section) : ''}
+          ${section.roles ? renderRoleSwatches(section) : ''}
+          ${section.tokens && section.kind !== 'surfaces' && section.kind !== 'surface-variants' && section.kind !== 'content-colors' && section.kind !== 'outlines' && section.kind !== 'inverse-colors' && section.kind !== 'outlines-tools' && section.kind !== 'state-layers' ? `<div style="${section.roles ? 'margin-top:12px' : ''}">${renderTokenGrid(section)}</div>` : ''}
+        </div>`);
+        if (section.kind !== 'state-layers') totalTokens += totalCount;
+      }
+
+      document.getElementById('semanticContent').innerHTML = sections.join('');
+      document.getElementById('semanticCount').textContent = totalTokens;
+    }
+
+    const typeMeta = {
+      'display-large': ['展示体 · 大', '山高月小', '品牌标识与着陆页主标题'],
+      'display-medium': ['展示体 · 中', '清风徐来', '次级品牌标语、活动大标题'],
+      'display-small': ['展示体 · 小', '水落石出', '页面级大标题、独立推广位'],
+      'headline-large': ['标题体 · 大', '明月松间照', '内容页主标题、文档章标题'],
+      'headline-medium': ['标题体 · 中', '清泉石上流', '分区标题、卡片组标题'],
+      'headline-small': ['标题体 · 小', '海上生明月', '子分区标题、列表组标题'],
+      'title-large': ['标题 · 大', '行到水穷处', '对话框、侧边抽屉标题'],
+      'title-medium': ['标题 · 中', '坐看云起时', '卡片标题、列表项标题'],
+      'title-small': ['标题 · 小', '人闲桂花落', '辅助标题、分组小标题'],
+      'label-large': ['标签 · 大', '坐看云起', '大按钮、Tab 标签'],
+      'label-medium': ['标签 · 中', '暗香浮动', '标准按钮、输入框标签'],
+      'label-small': ['标签 · 小', '清泉石上', '小按钮、辅助标签'],
+      'body-large': ['正文 · 大', '疏影横斜水清浅，暗香浮动月黄昏。', '正文段落、长文本内容'],
+      'body-medium': ['正文 · 中', '竹杖芒鞋轻胜马，谁怕？一蓑烟雨任平生。', '列表内容、卡片正文'],
+      'body-small': ['正文 · 小', '春江潮水连海平，海上明月共潮生。', '辅助说明、脚注与时间戳']
+    };
+
+    const typeCategories = [
+      ['Display', 'display'],
+      ['Headline', 'headline'],
+      ['Title', 'title'],
+      ['Label', 'label'],
+      ['Body', 'body']
+    ];
+
+    function renderTypography() {
+      document.getElementById('typeContent').innerHTML = typeCategories.map(([label, prefix]) => {
+        const entries = Object.keys(typeMeta).filter((name) => name.startsWith(prefix));
+        return `<div class="type-group">
+          <p class="type-group-label">${label}</p>
+          ${entries.map((name) => {
+            const base = `--md-sys-typescale-${name}-`;
+            const size = cssValue(`${base}size`);
+            const weight = cssValue(`${base}weight`);
+            const lineHeight = cssValue(`${base}line-height`);
+            const spacing = cssValue(`${base}tracking`);
+            const [cn, sample, usage] = typeMeta[name];
+            const css = `font-size: ${size};
+font-weight: ${weight};
+line-height: ${lineHeight};`;
+            return `<button class="type-row" type="button" data-copy="${escapeHtml(css)}" aria-label="复制 typography ${name}">
+              <span class="type-name">
+                <span class="type-token mono">${name}</span>
+                <span class="type-cn">${cn}</span>
+              </span>
+              <span class="type-sample" style="font-size:${size};font-weight:${weight};line-height:${lineHeight};letter-spacing:${spacing}">${sample}</span>
+              <span class="type-meta">
+                <span class="type-usage">${usage}</span>
+                <span class="type-spec mono">font-size: ${size}<br>line-height: ${lineHeight}<br>font-weight: ${weight}</span>
+              </span>
+            </button>`;
+          }).join('')}
+        </div>`;
+      }).join('');
+    }
+
+    const spacingUsage = {
+      '1': ['Micro', '细节间隔', '图标与文字、紧凑控件内部的最小留白'],
+      '2': ['Micro', '紧凑组合', 'Chip、按钮内容、紧凑列表里的相邻元素'],
+      '3': ['Micro', '小组间隔', '输入辅助信息、小控件组之间的呼吸感'],
+      '4': ['Component', '标准内边距', '卡片、列表项、表单控件的基础 padding'],
+      '5': ['Component', '舒展内边距', '中等面板、详情区域的内部留白'],
+      '6': ['Component', '面板留白', '表单组、侧栏内容、详情面板的主要 padding'],
+      '8': ['Layout', '模块间隔', '卡片组、统计块、主要内容模块之间'],
+      '12': ['Layout', '区块间隔', '页面 section、宽松列表组之间的距离'],
+      '16': ['Layout', '大章节节奏', '首屏、落地页段落、大型区域之间'],
+    };
+
+    function renderSpacing() {
+      const items = namesWith('--md-sys-spacing-')
+        .map((name) => ({ name, key: name.replace('--md-sys-spacing-', ''), value: cssValue(name) }))
+        .sort((a, b) => parseFloat(a.value) - parseFloat(b.value));
+
+      document.getElementById('spacingContent').innerHTML = items.map((item) => {
+        const [category, title, detail] = spacingUsage[item.key] || ['Spacing', item.key, '通用间距'];
+        const gap = `clamp(4px, ${item.value}, 64px)`;
+        const shapeWidth = category === 'Micro' ? '22px' : category === 'Component' ? '34px' : '46px';
+        const shapeHeight = category === 'Micro' ? '18px' : category === 'Component' ? '28px' : '38px';
+        return `<button class="spacing-row" type="button" data-copy="${item.value}" aria-label="复制 spacing ${item.key} ${item.value}">
+          <span class="spacing-name">
+            <span class="spacing-label mono">spacing-${item.key}</span>
+            <span class="spacing-value mono">${item.value}</span>
+          </span>
+          <span class="spacing-usage">
+            <strong>${escapeHtml(title)}</strong>
+            <span>${escapeHtml(detail)}</span>
+          </span>
+          <span class="spacing-category mono">${escapeHtml(category)}</span>
+          <span class="spacing-visual" style="--gap-width:${gap};--shape-width:${shapeWidth};--shape-height:${shapeHeight}" aria-hidden="true">
+            <span class="spacing-shape"></span>
+            <span class="spacing-gap"></span>
+            <span class="spacing-shape spacing-shape--quiet"></span>
+          </span>
+        </button>`;
+      }).join('');
+    }
+
+    const radiusUsage = {
+      none: ['Control', '贴边结构', '分隔线、色块拼接、无圆角工具面'],
+      'extra-small': ['Control', '紧凑控件', '复选框、小输入框、细小可点区域'],
+      small: ['Control', '小型组件', '按钮、Tab、小卡片和紧凑菜单'],
+      medium: ['Container', '标准容器', '卡片、提示条、列表组和普通面板'],
+      large: ['Container', '大容器', '导航抽屉、侧栏、较大的承载区域'],
+      'large-increased': ['Expressive', '强调容器', '更有存在感的大型模块，插件主界面谨慎使用'],
+      'extra-large': ['Container', '浮层容器', '对话框、Bottom Sheet、Command 面板'],
+      'extra-large-increased': ['Expressive', '舒展浮层', '更柔和的表达型浮层或 landing 模块'],
+      'extra-extra-large': ['Expressive', '大型展示容器', '强表达区域，优先用于 landing 或品牌展示'],
+      full: ['Pill', '胶囊形态', 'Chip、胶囊按钮、头像和圆形图标容器']
+    };
+
+    const radiusGroups = [
+      ['Control', '小控件保持克制', ['none', 'extra-small', 'small']],
+      ['Container', '常规容器建立层级', ['medium', 'large', 'extra-large']],
+      ['Expressive', '表达型大圆角谨慎使用', ['large-increased', 'extra-large-increased', 'extra-extra-large']],
+      ['Full', '填满短边形成胶囊或圆形', ['full']],
+    ];
+
+    function renderRadius() {
+      const items = new Map(namesWith('--md-sys-shape-corner-')
+        .map((name) => [name.replace('--md-sys-shape-corner-', ''), cssValue(name)]));
+
+      document.getElementById('radiusContent').innerHTML = radiusGroups.map(([group, description, keys]) => {
+        const cards = keys.map((key) => {
+          const value = items.get(key);
+          const [, title, detail] = radiusUsage[key] || ['Shape', key, '通用圆角'];
+          const isFull = key === 'full';
+          const isExpressive = group === 'Expressive';
+          const width = isFull ? '116px' : isExpressive ? '112px' : group === 'Control' ? '74px' : '96px';
+          const height = isFull ? '42px' : isExpressive ? '68px' : group === 'Control' ? '46px' : '58px';
+          const fullPreview = isFull
+            ? `<span class="radius-shape-row"><span class="radius-shape" style="--sample-radius:${value};--sample-width:116px;--sample-height:42px">9999px</span><span class="radius-shape" style="--sample-radius:${value};--sample-width:42px;--sample-height:42px"></span></span>`
+            : `<span class="radius-shape" style="--sample-radius:${value};--sample-width:${width};--sample-height:${height}">${value}</span>`;
+          return `
+          <button class="radius-card" type="button" data-copy="${value}" aria-label="复制 radius ${key} ${value}">
+            ${fullPreview}
+            <span class="radius-name">
+              <span class="radius-token mono">corner-${key}</span>
+              <span class="radius-note">${escapeHtml(title)} · ${escapeHtml(detail)}</span>
+            </span>
+          </button>`;
+        }).join('');
+        return `
+        <section class="radius-group">
+          <div class="radius-group-head"><h3>${escapeHtml(group)}</h3><span>${escapeHtml(description)}</span></div>
+          <div class="radius-items">${cards}</div>
+        </section>`;
+      }).join('');
+    }
+
+    const elevationMeta = {
+      0: ['无阴影', '默认表面；优先使用 surface / container 色区分层级'],
+      1: ['轻微分离', '固定栏、轻量浮起卡片，避免当作普通边框'],
+      2: ['小型浮层', 'Tooltip、Popover、小菜单等短暂浮层'],
+      3: ['主要浮层', 'Menu、Dialog、Command Palette、导航抽屉'],
+      4: ['交互抬升', 'Hover、Focus、Drag 过程中的临时抬升'],
+      5: ['最高临时层', 'Snackbar、紧急通知、拖拽中的最高层元素']
+    };
+
+    function renderElevation() {
+      const items = namesWith('--md-sys-elevation-level-')
+        .map((name) => ({ key: name.replace('--md-sys-elevation-level-', ''), value: cssValue(name) }))
+        .sort((a, b) => Number(a.key) - Number(b.key));
+
+      document.getElementById('elevationContent').innerHTML = items.map((item) => {
+        const [name, usage] = elevationMeta[item.key];
+        const css = `box-shadow: ${item.value};`;
+        return `<button class="elevation-card" type="button" data-copy="${escapeHtml(css)}" style="--sample-shadow:${item.value}" aria-label="复制 elevation level ${item.key}">
+          <span><span class="elevation-level mono">LEVEL ${item.key}</span><span class="elevation-name">${name}</span></span>
+          <small>${usage}</small>
+        </button>`;
+      }).join('');
+    }
+
+    function updateThemeControl() {
+      const dark = root.dataset.theme === 'dark';
+      document.querySelectorAll('[data-theme-option]').forEach((option) => {
+        option.classList.toggle('active', option.dataset.themeOption === (dark ? 'dark' : 'light'));
+      });
+      document.getElementById('themeToggle').setAttribute('aria-pressed', String(dark));
+    }
+
+    function renderAll() {
+      discoverTokens();
+      renderPalettes();
+      renderSemantic();
+      renderTypography();
+      renderSpacing();
+      renderRadius();
+      renderElevation();
+      document.getElementById('tokenCount').textContent = tokenNames.size;
+    }
+
+    function setTheme(theme) {
+      root.dataset.theme = theme;
+      localStorage.setItem('hubtab-spec-theme', theme);
+      updateThemeControl();
+      renderSemantic();
+    }
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+    });
+
+    document.addEventListener('click', (event) => {
+      const stateControl = event.target.closest('[data-state-layer]');
+      if (stateControl) {
+        activeStateLayer = stateControl.dataset.stateLayer;
+        renderSemantic();
+        return;
+      }
+
+      const target = event.target.closest('[data-copy]');
+      if (target) copyValue(target.dataset.copy);
+    });
+
+    const sections = [...document.querySelectorAll('.section[id]')];
+    const navLinks = [...document.querySelectorAll('.nav a')];
+
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (!visible) return;
+      navLinks.forEach((link) => link.classList.toggle('active', link.hash === `#${visible.target.id}`));
+    }, { rootMargin: '-20% 0px -65% 0px', threshold: [0, 0.1, 0.4] });
+    sections.forEach((section) => observer.observe(section));
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem('hubtab-spec-theme');
+      const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      root.dataset.theme = savedTheme || (systemDark ? 'dark' : 'light');
+      renderAll();
+      updateThemeControl();
+      if (navLinks[0]) navLinks[0].classList.add('active');
+    });
+  </script>
+</body>
+</html>

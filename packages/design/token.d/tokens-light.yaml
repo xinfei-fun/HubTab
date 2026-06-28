@@ -1,0 +1,1440 @@
+# HubTab base tokens
+# Generated from spec/tokens.scss by spec/gen-dtcg.mjs.
+# Edit spec/tokens.scss instead of this file.
+palette:
+  primary:
+    "0":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0, 0, 0]
+      $description: "Color palettes / base / palette-primary-0"
+    "10":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0, 0.098, 0.2706]
+      $description: "Color palettes / base / palette-primary-10"
+    "20":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.0824, 0.1804, 0.3765]
+      $description: "Color palettes / base / palette-primary-20"
+    "25":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.1333, 0.2275, 0.4235]
+      $description: "Color palettes / base / palette-primary-25"
+    "30":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.1804, 0.2706, 0.4706]
+      $description: "Color palettes / base / palette-primary-30"
+    "35":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.2275, 0.3176, 0.5216]
+      $description: "Color palettes / base / palette-primary-35"
+    "40":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.2784, 0.3647, 0.5686]
+      $description: "Color palettes / base / palette-primary-40"
+    "50":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.3765, 0.4627, 0.6745]
+      $description: "Color palettes / base / palette-primary-50"
+    "60":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.4745, 0.5647, 0.7843]
+      $description: "Color palettes / base / palette-primary-60"
+    "70":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.5804, 0.6667, 0.8941]
+      $description: "Color palettes / base / palette-primary-70"
+    "80":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.6902, 0.7765, 1]
+      $description: "Color palettes / base / palette-primary-80"
+    "90":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.851, 0.8863, 1]
+      $description: "Color palettes / base / palette-primary-90"
+    "95":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.9333, 0.9412, 1]
+      $description: "Color palettes / base / palette-primary-95"
+    "98":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.9804, 0.9725, 1]
+      $description: "Color palettes / base / palette-primary-98"
+    "99":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.9961, 0.9843, 1]
+      $description: "Color palettes / base / palette-primary-99"
+    "100":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [1, 1, 1]
+      $description: "Color palettes / base / palette-primary-100"
+  secondary:
+    "0":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0, 0, 0]
+      $description: "Color palettes / base / palette-secondary-0"
+    "10":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.0784, 0.1059, 0.1725]
+      $description: "Color palettes / base / palette-secondary-10"
+    "20":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.1608, 0.1882, 0.2588]
+      $description: "Color palettes / base / palette-secondary-20"
+    "25":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.2039, 0.2314, 0.302]
+      $description: "Color palettes / base / palette-secondary-25"
+    "30":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.251, 0.2745, 0.349]
+      $description: "Color palettes / base / palette-secondary-30"
+    "35":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.2941, 0.3216, 0.3961]
+      $description: "Color palettes / base / palette-secondary-35"
+    "40":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.3412, 0.3686, 0.4431]
+      $description: "Color palettes / base / palette-secondary-40"
+    "50":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.4392, 0.4667, 0.5451]
+      $description: "Color palettes / base / palette-secondary-50"
+    "60":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.5412, 0.5647, 0.6471]
+      $description: "Color palettes / base / palette-secondary-60"
+    "70":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.6431, 0.6706, 0.7529]
+      $description: "Color palettes / base / palette-secondary-70"
+    "80":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.7529, 0.7765, 0.8627]
+      $description: "Color palettes / base / palette-secondary-80"
+    "90":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.8627, 0.8863, 0.9765]
+      $description: "Color palettes / base / palette-secondary-90"
+    "95":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.9333, 0.9412, 1]
+      $description: "Color palettes / base / palette-secondary-95"
+    "98":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.9804, 0.9725, 1]
+      $description: "Color palettes / base / palette-secondary-98"
+    "99":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.9961, 0.9843, 1]
+      $description: "Color palettes / base / palette-secondary-99"
+    "100":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [1, 1, 1]
+      $description: "Color palettes / base / palette-secondary-100"
+  tertiary:
+    "0":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0, 0, 0]
+      $description: "Color palettes / base / palette-tertiary-0"
+    "10":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.1647, 0.0745, 0.1725]
+      $description: "Color palettes / base / palette-tertiary-10"
+    "20":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.2549, 0.1529, 0.2588]
+      $description: "Color palettes / base / palette-tertiary-20"
+    "25":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.302, 0.1961, 0.3059]
+      $description: "Color palettes / base / palette-tertiary-25"
+    "30":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.349, 0.2392, 0.3529]
+      $description: "Color palettes / base / palette-tertiary-30"
+    "35":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.3961, 0.2863, 0.4]
+      $description: "Color palettes / base / palette-tertiary-35"
+    "40":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.4471, 0.3333, 0.4471]
+      $description: "Color palettes / base / palette-tertiary-40"
+    "50":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.549, 0.4275, 0.549]
+      $description: "Color palettes / base / palette-tertiary-50"
+    "60":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.6549, 0.5255, 0.651]
+      $description: "Color palettes / base / palette-tertiary-60"
+    "70":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.7647, 0.6275, 0.7608]
+      $description: "Color palettes / base / palette-tertiary-70"
+    "80":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.8784, 0.7333, 0.8706]
+      $description: "Color palettes / base / palette-tertiary-80"
+    "90":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.9922, 0.8431, 0.9804]
+      $description: "Color palettes / base / palette-tertiary-90"
+    "95":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [1, 0.9216, 0.9843]
+      $description: "Color palettes / base / palette-tertiary-95"
+    "98":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [1, 0.9686, 0.9804]
+      $description: "Color palettes / base / palette-tertiary-98"
+    "99":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [1, 0.9843, 1]
+      $description: "Color palettes / base / palette-tertiary-99"
+    "100":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [1, 1, 1]
+      $description: "Color palettes / base / palette-tertiary-100"
+  neutral:
+    "0":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0, 0, 0]
+      $description: "Color palettes / base / palette-neutral-0"
+    "4":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.0471, 0.0549, 0.0745]
+      $description: "Color palettes / base / palette-neutral-4"
+    "6":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.0706, 0.0745, 0.0941]
+      $description: "Color palettes / base / palette-neutral-6"
+    "10":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.102, 0.1059, 0.1255]
+      $description: "Color palettes / base / palette-neutral-10"
+    "12":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.1176, 0.1216, 0.1451]
+      $description: "Color palettes / base / palette-neutral-12"
+    "17":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.1569, 0.1647, 0.1843]
+      $description: "Color palettes / base / palette-neutral-17"
+    "20":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.1843, 0.1882, 0.2118]
+      $description: "Color palettes / base / palette-neutral-20"
+    "22":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.2, 0.2078, 0.2275]
+      $description: "Color palettes / base / palette-neutral-22"
+    "24":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.2196, 0.2235, 0.2471]
+      $description: "Color palettes / base / palette-neutral-24"
+    "25":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.2275, 0.2314, 0.2549]
+      $description: "Color palettes / base / palette-neutral-25"
+    "30":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.2706, 0.2745, 0.298]
+      $description: "Color palettes / base / palette-neutral-30"
+    "35":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.3176, 0.3216, 0.3451]
+      $description: "Color palettes / base / palette-neutral-35"
+    "40":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.3647, 0.3686, 0.3922]
+      $description: "Color palettes / base / palette-neutral-40"
+    "50":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.4627, 0.4667, 0.4902]
+      $description: "Color palettes / base / palette-neutral-50"
+    "60":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.5647, 0.5647, 0.5922]
+      $description: "Color palettes / base / palette-neutral-60"
+    "70":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.6706, 0.6706, 0.6941]
+      $description: "Color palettes / base / palette-neutral-70"
+    "80":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.7765, 0.7765, 0.8039]
+      $description: "Color palettes / base / palette-neutral-80"
+    "87":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.8549, 0.851, 0.8784]
+      $description: "Color palettes / base / palette-neutral-87"
+    "90":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.8863, 0.8863, 0.9137]
+      $description: "Color palettes / base / palette-neutral-90"
+    "92":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.9098, 0.9059, 0.9373]
+      $description: "Color palettes / base / palette-neutral-92"
+    "94":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.9333, 0.9294, 0.9569]
+      $description: "Color palettes / base / palette-neutral-94"
+    "95":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.9451, 0.9412, 0.9686]
+      $description: "Color palettes / base / palette-neutral-95"
+    "96":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.9569, 0.9529, 0.9804]
+      $description: "Color palettes / base / palette-neutral-96"
+    "98":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.9804, 0.9725, 1]
+      $description: "Color palettes / base / palette-neutral-98"
+    "99":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.9961, 0.9843, 1]
+      $description: "Color palettes / base / palette-neutral-99"
+    "100":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [1, 1, 1]
+      $description: "Color palettes / base / palette-neutral-100"
+  neutral-variant:
+    "0":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0, 0, 0]
+      $description: "Color palettes / base / palette-neutral-variant-0"
+    "10":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.098, 0.1059, 0.1373]
+      $description: "Color palettes / base / palette-neutral-variant-10"
+    "20":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.1804, 0.1882, 0.2196]
+      $description: "Color palettes / base / palette-neutral-variant-20"
+    "25":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.2235, 0.2314, 0.2627]
+      $description: "Color palettes / base / palette-neutral-variant-25"
+    "30":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.2667, 0.2745, 0.3098]
+      $description: "Color palettes / base / palette-neutral-variant-30"
+    "35":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.3137, 0.3216, 0.3529]
+      $description: "Color palettes / base / palette-neutral-variant-35"
+    "40":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.3608, 0.3686, 0.4039]
+      $description: "Color palettes / base / palette-neutral-variant-40"
+    "50":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.4588, 0.4667, 0.502]
+      $description: "Color palettes / base / palette-neutral-variant-50"
+    "60":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.5608, 0.5647, 0.6]
+      $description: "Color palettes / base / palette-neutral-variant-60"
+    "70":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.6627, 0.6706, 0.7059]
+      $description: "Color palettes / base / palette-neutral-variant-70"
+    "80":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.7725, 0.7765, 0.8157]
+      $description: "Color palettes / base / palette-neutral-variant-80"
+    "90":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.8824, 0.8863, 0.9255]
+      $description: "Color palettes / base / palette-neutral-variant-90"
+    "95":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.9373, 0.9412, 0.9804]
+      $description: "Color palettes / base / palette-neutral-variant-95"
+    "98":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.9804, 0.9725, 1]
+      $description: "Color palettes / base / palette-neutral-variant-98"
+    "99":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.9961, 0.9843, 1]
+      $description: "Color palettes / base / palette-neutral-variant-99"
+    "100":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [1, 1, 1]
+      $description: "Color palettes / base / palette-neutral-variant-100"
+  error:
+    "0":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0, 0, 0]
+      $description: "Color palettes / base / palette-error-0"
+    "10":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.2549, 0, 0.0078]
+      $description: "Color palettes / base / palette-error-10"
+    "20":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.4118, 0, 0.0196]
+      $description: "Color palettes / base / palette-error-20"
+    "25":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.4941, 0, 0.0275]
+      $description: "Color palettes / base / palette-error-25"
+    "30":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.5765, 0, 0.0392]
+      $description: "Color palettes / base / palette-error-30"
+    "35":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.6588, 0.0275, 0.0627]
+      $description: "Color palettes / base / palette-error-35"
+    "40":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.7294, 0.102, 0.102]
+      $description: "Color palettes / base / palette-error-40"
+    "50":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [0.8706, 0.2157, 0.1882]
+      $description: "Color palettes / base / palette-error-50"
+    "60":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [1, 0.3294, 0.2863]
+      $description: "Color palettes / base / palette-error-60"
+    "70":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [1, 0.5373, 0.4902]
+      $description: "Color palettes / base / palette-error-70"
+    "80":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [1, 0.7059, 0.6706]
+      $description: "Color palettes / base / palette-error-80"
+    "90":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [1, 0.8549, 0.8392]
+      $description: "Color palettes / base / palette-error-90"
+    "95":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [1, 0.9294, 0.9176]
+      $description: "Color palettes / base / palette-error-95"
+    "98":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [1, 0.9725, 0.9686]
+      $description: "Color palettes / base / palette-error-98"
+    "99":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [1, 0.9843, 1]
+      $description: "Color palettes / base / palette-error-99"
+    "100":
+      $type: "color"
+      $value:
+        colorSpace: "srgb"
+        components: [1, 1, 1]
+      $description: "Color palettes / base / palette-error-100"
+typeface:
+  brand:
+    $type: "string"
+    $value: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif"
+    $description: "Typography / base / typeface-brand"
+  plain:
+    $type: "string"
+    $value: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif"
+    $description: "Typography / base / typeface-plain"
+type:
+  display-large:
+    font:
+      $type: "string"
+      $value: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif"
+      $description: "Typography / base / type-display-large-font"
+    size:
+      $type: "dimension"
+      $value:
+        value: 57
+        unit: "px"
+      $description: "Typography / base / type-display-large-size"
+    weight:
+      $type: "number"
+      $value: 400
+      $description: "Typography / base / type-display-large-weight"
+    line-height:
+      $type: "dimension"
+      $value:
+        value: 64
+        unit: "px"
+      $description: "Typography / base / type-display-large-line-height"
+    letter-spacing:
+      $type: "dimension"
+      $value:
+        value: -0.25
+        unit: "px"
+      $description: "Typography / base / type-display-large-letter-spacing"
+  display-medium:
+    font:
+      $type: "string"
+      $value: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif"
+      $description: "Typography / base / type-display-medium-font"
+    size:
+      $type: "dimension"
+      $value:
+        value: 45
+        unit: "px"
+      $description: "Typography / base / type-display-medium-size"
+    weight:
+      $type: "number"
+      $value: 400
+      $description: "Typography / base / type-display-medium-weight"
+    line-height:
+      $type: "dimension"
+      $value:
+        value: 52
+        unit: "px"
+      $description: "Typography / base / type-display-medium-line-height"
+    letter-spacing:
+      $type: "dimension"
+      $value:
+        value: 0
+        unit: "px"
+      $description: "Typography / base / type-display-medium-letter-spacing"
+  display-small:
+    font:
+      $type: "string"
+      $value: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif"
+      $description: "Typography / base / type-display-small-font"
+    size:
+      $type: "dimension"
+      $value:
+        value: 36
+        unit: "px"
+      $description: "Typography / base / type-display-small-size"
+    weight:
+      $type: "number"
+      $value: 400
+      $description: "Typography / base / type-display-small-weight"
+    line-height:
+      $type: "dimension"
+      $value:
+        value: 44
+        unit: "px"
+      $description: "Typography / base / type-display-small-line-height"
+    letter-spacing:
+      $type: "dimension"
+      $value:
+        value: 0
+        unit: "px"
+      $description: "Typography / base / type-display-small-letter-spacing"
+  headline-large:
+    font:
+      $type: "string"
+      $value: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif"
+      $description: "Typography / base / type-headline-large-font"
+    size:
+      $type: "dimension"
+      $value:
+        value: 32
+        unit: "px"
+      $description: "Typography / base / type-headline-large-size"
+    weight:
+      $type: "number"
+      $value: 400
+      $description: "Typography / base / type-headline-large-weight"
+    line-height:
+      $type: "dimension"
+      $value:
+        value: 40
+        unit: "px"
+      $description: "Typography / base / type-headline-large-line-height"
+    letter-spacing:
+      $type: "dimension"
+      $value:
+        value: 0
+        unit: "px"
+      $description: "Typography / base / type-headline-large-letter-spacing"
+  headline-medium:
+    font:
+      $type: "string"
+      $value: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif"
+      $description: "Typography / base / type-headline-medium-font"
+    size:
+      $type: "dimension"
+      $value:
+        value: 28
+        unit: "px"
+      $description: "Typography / base / type-headline-medium-size"
+    weight:
+      $type: "number"
+      $value: 400
+      $description: "Typography / base / type-headline-medium-weight"
+    line-height:
+      $type: "dimension"
+      $value:
+        value: 36
+        unit: "px"
+      $description: "Typography / base / type-headline-medium-line-height"
+    letter-spacing:
+      $type: "dimension"
+      $value:
+        value: 0
+        unit: "px"
+      $description: "Typography / base / type-headline-medium-letter-spacing"
+  headline-small:
+    font:
+      $type: "string"
+      $value: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif"
+      $description: "Typography / base / type-headline-small-font"
+    size:
+      $type: "dimension"
+      $value:
+        value: 24
+        unit: "px"
+      $description: "Typography / base / type-headline-small-size"
+    weight:
+      $type: "number"
+      $value: 400
+      $description: "Typography / base / type-headline-small-weight"
+    line-height:
+      $type: "dimension"
+      $value:
+        value: 32
+        unit: "px"
+      $description: "Typography / base / type-headline-small-line-height"
+    letter-spacing:
+      $type: "dimension"
+      $value:
+        value: 0
+        unit: "px"
+      $description: "Typography / base / type-headline-small-letter-spacing"
+  title-large:
+    font:
+      $type: "string"
+      $value: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif"
+      $description: "Typography / base / type-title-large-font"
+    size:
+      $type: "dimension"
+      $value:
+        value: 22
+        unit: "px"
+      $description: "Typography / base / type-title-large-size"
+    weight:
+      $type: "number"
+      $value: 400
+      $description: "Typography / base / type-title-large-weight"
+    line-height:
+      $type: "dimension"
+      $value:
+        value: 28
+        unit: "px"
+      $description: "Typography / base / type-title-large-line-height"
+    letter-spacing:
+      $type: "dimension"
+      $value:
+        value: 0
+        unit: "px"
+      $description: "Typography / base / type-title-large-letter-spacing"
+  title-medium:
+    font:
+      $type: "string"
+      $value: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif"
+      $description: "Typography / base / type-title-medium-font"
+    size:
+      $type: "dimension"
+      $value:
+        value: 16
+        unit: "px"
+      $description: "Typography / base / type-title-medium-size"
+    weight:
+      $type: "number"
+      $value: 500
+      $description: "Typography / base / type-title-medium-weight"
+    line-height:
+      $type: "dimension"
+      $value:
+        value: 24
+        unit: "px"
+      $description: "Typography / base / type-title-medium-line-height"
+    letter-spacing:
+      $type: "dimension"
+      $value:
+        value: 0.15
+        unit: "px"
+      $description: "Typography / base / type-title-medium-letter-spacing"
+  title-small:
+    font:
+      $type: "string"
+      $value: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif"
+      $description: "Typography / base / type-title-small-font"
+    size:
+      $type: "dimension"
+      $value:
+        value: 14
+        unit: "px"
+      $description: "Typography / base / type-title-small-size"
+    weight:
+      $type: "number"
+      $value: 500
+      $description: "Typography / base / type-title-small-weight"
+    line-height:
+      $type: "dimension"
+      $value:
+        value: 20
+        unit: "px"
+      $description: "Typography / base / type-title-small-line-height"
+    letter-spacing:
+      $type: "dimension"
+      $value:
+        value: 0.1
+        unit: "px"
+      $description: "Typography / base / type-title-small-letter-spacing"
+  label-large:
+    font:
+      $type: "string"
+      $value: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif"
+      $description: "Typography / base / type-label-large-font"
+    size:
+      $type: "dimension"
+      $value:
+        value: 14
+        unit: "px"
+      $description: "Typography / base / type-label-large-size"
+    weight:
+      $type: "number"
+      $value: 500
+      $description: "Typography / base / type-label-large-weight"
+    line-height:
+      $type: "dimension"
+      $value:
+        value: 20
+        unit: "px"
+      $description: "Typography / base / type-label-large-line-height"
+    letter-spacing:
+      $type: "dimension"
+      $value:
+        value: 0.1
+        unit: "px"
+      $description: "Typography / base / type-label-large-letter-spacing"
+  label-medium:
+    font:
+      $type: "string"
+      $value: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif"
+      $description: "Typography / base / type-label-medium-font"
+    size:
+      $type: "dimension"
+      $value:
+        value: 12
+        unit: "px"
+      $description: "Typography / base / type-label-medium-size"
+    weight:
+      $type: "number"
+      $value: 500
+      $description: "Typography / base / type-label-medium-weight"
+    line-height:
+      $type: "dimension"
+      $value:
+        value: 16
+        unit: "px"
+      $description: "Typography / base / type-label-medium-line-height"
+    letter-spacing:
+      $type: "dimension"
+      $value:
+        value: 0.5
+        unit: "px"
+      $description: "Typography / base / type-label-medium-letter-spacing"
+  label-small:
+    font:
+      $type: "string"
+      $value: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif"
+      $description: "Typography / base / type-label-small-font"
+    size:
+      $type: "dimension"
+      $value:
+        value: 11
+        unit: "px"
+      $description: "Typography / base / type-label-small-size"
+    weight:
+      $type: "number"
+      $value: 500
+      $description: "Typography / base / type-label-small-weight"
+    line-height:
+      $type: "dimension"
+      $value:
+        value: 16
+        unit: "px"
+      $description: "Typography / base / type-label-small-line-height"
+    letter-spacing:
+      $type: "dimension"
+      $value:
+        value: 0.5
+        unit: "px"
+      $description: "Typography / base / type-label-small-letter-spacing"
+  body-large:
+    font:
+      $type: "string"
+      $value: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif"
+      $description: "Typography / base / type-body-large-font"
+    size:
+      $type: "dimension"
+      $value:
+        value: 16
+        unit: "px"
+      $description: "Typography / base / type-body-large-size"
+    weight:
+      $type: "number"
+      $value: 400
+      $description: "Typography / base / type-body-large-weight"
+    line-height:
+      $type: "dimension"
+      $value:
+        value: 24
+        unit: "px"
+      $description: "Typography / base / type-body-large-line-height"
+    letter-spacing:
+      $type: "dimension"
+      $value:
+        value: 0.5
+        unit: "px"
+      $description: "Typography / base / type-body-large-letter-spacing"
+  body-medium:
+    font:
+      $type: "string"
+      $value: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif"
+      $description: "Typography / base / type-body-medium-font"
+    size:
+      $type: "dimension"
+      $value:
+        value: 14
+        unit: "px"
+      $description: "Typography / base / type-body-medium-size"
+    weight:
+      $type: "number"
+      $value: 400
+      $description: "Typography / base / type-body-medium-weight"
+    line-height:
+      $type: "dimension"
+      $value:
+        value: 20
+        unit: "px"
+      $description: "Typography / base / type-body-medium-line-height"
+    letter-spacing:
+      $type: "dimension"
+      $value:
+        value: 0.25
+        unit: "px"
+      $description: "Typography / base / type-body-medium-letter-spacing"
+  body-small:
+    font:
+      $type: "string"
+      $value: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif"
+      $description: "Typography / base / type-body-small-font"
+    size:
+      $type: "dimension"
+      $value:
+        value: 12
+        unit: "px"
+      $description: "Typography / base / type-body-small-size"
+    weight:
+      $type: "number"
+      $value: 400
+      $description: "Typography / base / type-body-small-weight"
+    line-height:
+      $type: "dimension"
+      $value:
+        value: 16
+        unit: "px"
+      $description: "Typography / base / type-body-small-line-height"
+    letter-spacing:
+      $type: "dimension"
+      $value:
+        value: 0.4
+        unit: "px"
+      $description: "Typography / base / type-body-small-letter-spacing"
+spacing:
+  "1":
+    $type: "dimension"
+    $value:
+      value: 4
+      unit: "px"
+    $description: "Spacing / base / spacing-1"
+  "2":
+    $type: "dimension"
+    $value:
+      value: 8
+      unit: "px"
+    $description: "Spacing / base / spacing-2"
+  "3":
+    $type: "dimension"
+    $value:
+      value: 12
+      unit: "px"
+    $description: "Spacing / base / spacing-3"
+  "4":
+    $type: "dimension"
+    $value:
+      value: 16
+      unit: "px"
+    $description: "Spacing / base / spacing-4"
+  "5":
+    $type: "dimension"
+    $value:
+      value: 20
+      unit: "px"
+    $description: "Spacing / base / spacing-5"
+  "6":
+    $type: "dimension"
+    $value:
+      value: 24
+      unit: "px"
+    $description: "Spacing / base / spacing-6"
+  "8":
+    $type: "dimension"
+    $value:
+      value: 32
+      unit: "px"
+    $description: "Spacing / base / spacing-8"
+  "12":
+    $type: "dimension"
+    $value:
+      value: 48
+      unit: "px"
+    $description: "Spacing / base / spacing-12"
+  "16":
+    $type: "dimension"
+    $value:
+      value: 64
+      unit: "px"
+    $description: "Spacing / base / spacing-16"
+corner:
+  none:
+    $type: "dimension"
+    $value:
+      value: 0
+      unit: "px"
+    $description: "Radius / base / corner-none"
+  extra-small:
+    $type: "dimension"
+    $value:
+      value: 4
+      unit: "px"
+    $description: "Radius / base / corner-extra-small"
+  small:
+    $type: "dimension"
+    $value:
+      value: 8
+      unit: "px"
+    $description: "Radius / base / corner-small"
+  medium:
+    $type: "dimension"
+    $value:
+      value: 12
+      unit: "px"
+    $description: "Radius / base / corner-medium"
+  large:
+    $type: "dimension"
+    $value:
+      value: 16
+      unit: "px"
+    $description: "Radius / base / corner-large"
+  large-increased:
+    $type: "dimension"
+    $value:
+      value: 20
+      unit: "px"
+    $description: "Radius / base / corner-large-increased"
+  extra-large:
+    $type: "dimension"
+    $value:
+      value: 28
+      unit: "px"
+    $description: "Radius / base / corner-extra-large"
+  extra-large-increased:
+    $type: "dimension"
+    $value:
+      value: 32
+      unit: "px"
+    $description: "Radius / base / corner-extra-large-increased"
+  extra-extra-large:
+    $type: "dimension"
+    $value:
+      value: 48
+      unit: "px"
+    $description: "Radius / base / corner-extra-extra-large"
+  full:
+    $type: "dimension"
+    $value:
+      value: 9999
+      unit: "px"
+    $description: "Radius / base / corner-full"
+elevation:
+  level:
+    "0":
+      $type: "string"
+      $value: "none"
+      $description: "Elevation / base / elevation-level-0"
+    "1":
+      $type: "string"
+      $value: "0 1px 2px 0 rgb(0 0 0 / 0.3), 0 1px 3px 1px rgb(0 0 0 / 0.15)"
+      $description: "Elevation / base / elevation-level-1"
+    "2":
+      $type: "string"
+      $value: "0 1px 2px 0 rgb(0 0 0 / 0.3), 0 2px 6px 2px rgb(0 0 0 / 0.15)"
+      $description: "Elevation / base / elevation-level-2"
+    "3":
+      $type: "string"
+      $value: "0 4px 8px 3px rgb(0 0 0 / 0.15), 0 1px 3px 0 rgb(0 0 0 / 0.3)"
+      $description: "Elevation / base / elevation-level-3"
+    "4":
+      $type: "string"
+      $value: "0 6px 10px 4px rgb(0 0 0 / 0.15), 0 2px 3px 0 rgb(0 0 0 / 0.3)"
+      $description: "Elevation / base / elevation-level-4"
+    "5":
+      $type: "string"
+      $value: "0 8px 12px 6px rgb(0 0 0 / 0.15), 0 4px 4px 0 rgb(0 0 0 / 0.3)"
+      $description: "Elevation / base / elevation-level-5"
+state:
+  normal:
+    opacity:
+      $type: "number"
+      $value: 0
+      $description: "State layers / base / state-normal-opacity"
+  hover:
+    opacity:
+      $type: "number"
+      $value: 0.08
+      $description: "State layers / base / state-hover-opacity"
+  focus:
+    opacity:
+      $type: "number"
+      $value: 0.1
+      $description: "State layers / base / state-focus-opacity"
+  pressed:
+    opacity:
+      $type: "number"
+      $value: 0.1
+      $description: "State layers / base / state-pressed-opacity"
+  dragged:
+    opacity:
+      $type: "number"
+      $value: 0.16
+      $description: "State layers / base / state-dragged-opacity"
+color:
+  surface:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0.9804, 0.9725, 1]
+    $description: "Semantic colors / base / color-surface"
+  surface-dim:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0.8549, 0.851, 0.8784]
+    $description: "Semantic colors / base / color-surface-dim"
+  surface-bright:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0.9804, 0.9725, 1]
+    $description: "Semantic colors / base / color-surface-bright"
+  surface-container-lowest:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [1, 1, 1]
+    $description: "Semantic colors / base / color-surface-container-lowest"
+  surface-container-low:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0.9569, 0.9529, 0.9804]
+    $description: "Semantic colors / base / color-surface-container-low"
+  surface-container:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0.9333, 0.9294, 0.9569]
+    $description: "Semantic colors / base / color-surface-container"
+  surface-container-high:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0.9098, 0.9059, 0.9373]
+    $description: "Semantic colors / base / color-surface-container-high"
+  surface-container-highest:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0.8863, 0.8863, 0.9137]
+    $description: "Semantic colors / base / color-surface-container-highest"
+  surface-tint:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0.2784, 0.3647, 0.5686]
+    $description: "Semantic colors / base / color-surface-tint"
+  surface-variant:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0.8824, 0.8863, 0.9255]
+    $description: "Semantic colors / base / color-surface-variant"
+  content-on-surface:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0.102, 0.1059, 0.1255]
+    $description: "Semantic colors / base / color-content-on-surface"
+  content-on-surface-variant:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0.2667, 0.2745, 0.3098]
+    $description: "Semantic colors / base / color-content-on-surface-variant"
+  inverse-surface:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0.1843, 0.1882, 0.2118]
+    $description: "Semantic colors / base / color-inverse-surface"
+  inverse-on-surface:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0.9451, 0.9412, 0.9686]
+    $description: "Semantic colors / base / color-inverse-on-surface"
+  inverse-primary:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0.6902, 0.7765, 1]
+    $description: "Semantic colors / base / color-inverse-primary"
+  role-primary:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0.2784, 0.3647, 0.5686]
+    $description: "Semantic colors / base / color-role-primary"
+  role-on-primary:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [1, 1, 1]
+    $description: "Semantic colors / base / color-role-on-primary"
+  container-primary:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0.851, 0.8863, 1]
+    $description: "Semantic colors / base / color-container-primary"
+  container-on-primary:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0.1804, 0.2706, 0.4706]
+    $description: "Semantic colors / base / color-container-on-primary"
+  role-secondary:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0.3412, 0.3686, 0.4431]
+    $description: "Semantic colors / base / color-role-secondary"
+  role-on-secondary:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [1, 1, 1]
+    $description: "Semantic colors / base / color-role-on-secondary"
+  container-secondary:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0.8627, 0.8863, 0.9765]
+    $description: "Semantic colors / base / color-container-secondary"
+  container-on-secondary:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0.251, 0.2745, 0.349]
+    $description: "Semantic colors / base / color-container-on-secondary"
+  role-tertiary:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0.4471, 0.3333, 0.4471]
+    $description: "Semantic colors / base / color-role-tertiary"
+  role-on-tertiary:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [1, 1, 1]
+    $description: "Semantic colors / base / color-role-on-tertiary"
+  container-tertiary:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0.9922, 0.8431, 0.9804]
+    $description: "Semantic colors / base / color-container-tertiary"
+  container-on-tertiary:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0.349, 0.2392, 0.3529]
+    $description: "Semantic colors / base / color-container-on-tertiary"
+  role-error:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0.7294, 0.102, 0.102]
+    $description: "Semantic colors / base / color-role-error"
+  role-on-error:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [1, 1, 1]
+    $description: "Semantic colors / base / color-role-on-error"
+  container-error:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [1, 0.8549, 0.8392]
+    $description: "Semantic colors / base / color-container-error"
+  container-on-error:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0.5765, 0, 0.0392]
+    $description: "Semantic colors / base / color-container-on-error"
+  outline:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0.4588, 0.4667, 0.502]
+    $description: "Semantic colors / base / color-outline"
+  outline-variant:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0.7725, 0.7765, 0.8157]
+    $description: "Semantic colors / base / color-outline-variant"
+  shadow:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0, 0, 0]
+    $description: "Semantic colors / base / color-shadow"
+  scrim:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0, 0, 0]
+    $description: "Semantic colors / base / color-scrim"

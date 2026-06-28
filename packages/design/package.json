@@ -3,9 +3,25 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
+  "scripts": {
+    "ref": "node ref/gen-tokens.mjs",
+    "tokens": "node spec/gen-dtcg.mjs",
+    "build": "npx tz build",
+    "all": "pnpm run ref && pnpm run tokens && pnpm run build"
+  },
+  "dependencies": {
+    "@material/material-color-utilities": ">=0.3"
+  },
+  "devDependencies": {
+    "@terrazzo/cli": "^2.0.0",
+    "@terrazzo/plugin-css": "^2.0.0",
+    "sass": "^1.99.0"
+  },
   "exports": {
-    "./tokens.css": "./src/tokens.css",
-    "./tokens.scss": "./src/_tokens.scss",
-    ".": "./src/index.ts"
+    "./tokens.css": "./dist/tokens.css",
+    "./utils/helper": {
+      "sass": "./utils/_helper.scss",
+      "default": "./utils/_helper.scss"
+    }
   }
 }

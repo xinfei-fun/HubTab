@@ -1,0 +1,79 @@
+@use "sass:meta";
+
+/* Public SCSS authoring helpers for HubTab design tokens.
+ * These helpers return CSS custom properties instead of static Sass values,
+ * so theme switching remains runtime-driven by dist/tokens.css.
+ */
+
+@function token($path...) {
+  $name: "";
+
+  @each $part in $path {
+    @if $part != null and $part != "" {
+      @if $name == "" {
+        $name: "#{$part}";
+      } @else {
+        $name: "#{$name}-#{$part}";
+      }
+    }
+  }
+
+  @return var(--hub-#{$name});
+}
+
+@function color($name) {
+  @return token(color, $name);
+}
+
+@function palette($name, $tone) {
+  @return token(palette, $name, $tone);
+}
+
+@function typography-token($level, $property) {
+  @return token(type, $level, $property);
+}
+
+@function typeface($name) {
+  @return token(typeface, $name);
+}
+
+@function spacing($step) {
+  @return token(spacing, $step);
+}
+
+@function corner($name) {
+  @return token(corner, $name);
+}
+
+@function elevation($level) {
+  @return token(elevation, level, $level);
+}
+
+@function state-opacity($state) {
+  @return token(state, $state, opacity);
+}
+
+@mixin type-style($level) {
+  font-family: typography-token($level, font);
+  font-size: typography-token($level, size);
+  font-weight: typography-token($level, weight);
+  line-height: typography-token($level, line-height);
+  letter-spacing: typography-token($level, letter-spacing);
+}
+
+@mixin focus-ring($color: role-primary) {
+  outline: 3px solid color-mix(in srgb, color($color) 42%, transparent);
+  outline-offset: 2px;
+}
+
+@mixin state-layer($base, $layer, $state: hover) {
+  background: color-mix(
+    in srgb,
+    color($base),
+    color($layer) state-opacity($state)
+  );
+}
+
+@mixin debug-token($value) {
+  @debug meta.inspect($value);
+}

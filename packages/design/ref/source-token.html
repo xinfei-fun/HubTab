@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HubTab · M3 令牌参考</title><meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="source-token.css">
+<style>
+:root { font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; font-size: 14px; line-height: 1.5; }
+body { margin: 0; padding: 32px; max-width: 1200px; margin-inline: auto; background: var(--md-sys-color-background); color: var(--md-sys-color-on-surface); }
+h1 { font-size: 28px; margin: 0 0 4px; }
+h2 { font-size: 20px; margin: 40px 0 12px; border-bottom: 1px solid var(--md-sys-color-outline-variant); padding-bottom: 4px; }
+.meta { color: var(--md-sys-color-on-surface-variant); margin: 0 0 32px; }
+table { border-collapse: collapse; width: 100%; margin-bottom: 32px; }
+th, td { padding: 6px 14px; text-align: left; border: 1px solid var(--md-sys-color-outline-variant); font-variant-numeric: tabular-nums; vertical-align: middle; }
+th { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); font-weight: 600; }
+code { font-family: "SF Mono",Monaco,"Cascadia Code",monospace; font-size: 13px; white-space: nowrap; }
+.copy{cursor:pointer;user-select:none}
+.copy:hover{opacity:.85}
+</style></head><body>
+<h1>M3 设计令牌参考</h1>
+<p class="meta">种子色 <code>#0044A0</code> &middot; 变体 <code>tonal-spot</code> &middot; 对比度 <code>0</code> &middot; <code>node ref/gen-tokens.mjs</code></p>
+
+<h2>调色板色阶</h2><div id="palette"></div>
+<h2>语义色方案</h2><div id="semantic"></div>
+<h2>排版</h2><div id="typescale"></div>
+<h2>间距</h2><div id="spacing"></div>
+<h2>圆角</h2><div id="shape"></div>
+<h2>阴影</h2><div id="elevation"></div>
+<h2>状态透明度</h2><div id="state"></div>
+
+<script>
+const root=document.documentElement,tokens=new Set();
+
+function collect(rules){
+  for(const r of rules){if(r.cssRules)collect(r.cssRules);if(r.style)for(const p of r.style)if(p.startsWith('--'))tokens.add(p)}
+}
+for(const s of document.styleSheets)try{collect(s.cssRules)}catch(_){}
+const all=[...tokens].sort();
+function v(n){return getComputedStyle(root).getPropertyValue(n).trim()}
+function names(prefix){return all.filter(t=>t.startsWith(prefix))}
+function e(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function tc(h){let r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);return(0.299*r+0.587*g+0.114*b)/255>.58?'#111827':'#fff'}
+function html(t){return t.map(c=>typeof c==='string'?c:c()).join('')}
+
+// Palettes
+const pNames=['primary','secondary','tertiary','neutral','neutral-variant','error'];
+let pal='<table><thead><tr><th>Tone</th>'+pNames.map(n=>'<th>'+e(n)+'</th>').join('')+'</tr></thead><tbody>';
+for(const tone of [0,10,20,25,30,35,40,50,60,70,80,90,95,98,99,100]){
+  pal+='<tr><td>'+tone+'</td>';
+  for(const name of pNames){
+    const h=v('--md-ref-palette-'+name+tone);
+    pal+='<td class="copy" style="background:'+h+';color:'+tc(h)+'" title="'+h+'"><code>'+h+'</code></td>';
+  }
+  pal+='</tr>';
+}
+document.getElementById('palette').innerHTML=pal+'</tbody></table>';
+
+// Semantic
+const roles=[['background','on-background'],['surface','on-surface'],['surface-dim','on-surface-variant'],
+['surface-bright','on-surface-variant'],['surface-container-lowest','on-surface'],
+['surface-container-low','on-surface'],['surface-container','on-surface'],
+['surface-container-high','on-surface'],['surface-container-highest','on-surface'],
+['surface-tint','on-surface-variant'],['surface-variant','on-surface-variant'],
+['on-surface','surface'],['on-surface-variant','surface'],['inverse-surface','inverse-on-surface'],
+['inverse-on-surface','inverse-surface'],['inverse-primary','on-primary'],
+['primary','on-primary'],['on-primary','primary'],['primary-container','on-primary-container'],
+['on-primary-container','primary-container'],['primary-fixed','on-primary-fixed'],
+['primary-fixed-dim','on-primary-fixed-variant'],['on-primary-fixed','primary-fixed'],
+['on-primary-fixed-variant','primary-fixed-dim'],['secondary','on-secondary'],
+['on-secondary','secondary'],['secondary-container','on-secondary-container'],
+['on-secondary-container','secondary-container'],['secondary-fixed','on-secondary-fixed'],
+['secondary-fixed-dim','on-secondary-fixed-variant'],['on-secondary-fixed','secondary-fixed'],
+['on-secondary-fixed-variant','secondary-fixed-dim'],['tertiary','on-tertiary'],
+['on-tertiary','tertiary'],['tertiary-container','on-tertiary-container'],
+['on-tertiary-container','tertiary-container'],['tertiary-fixed','on-tertiary-fixed'],
+['tertiary-fixed-dim','on-tertiary-fixed-variant'],['on-tertiary-fixed','tertiary-fixed'],
+['on-tertiary-fixed-variant','tertiary-fixed-dim'],['error','on-error'],['on-error','error'],
+['error-container','on-error-container'],['on-error-container','error-container'],
+['outline','on-surface-variant'],['outline-variant','on-surface-variant'],
+['shadow','on-surface'],['scrim','on-surface']];
+
+let sem='<table><thead><tr><th>Role</th><th>Light</th><th>Dark</th></tr></thead><tbody>';
+for(const [role] of roles){
+  const ln='--md-sys-color-'+role;
+  const ls=v(ln), ds=getComputedStyle(document.querySelector('[data-theme="dark"]')||root).getPropertyValue(ln)||v(ln);
+  const dh=ds.trim();
+  sem+='<tr><td><code>'+e(role)+'</code></td>';
+  sem+='<td class="copy" style="background:'+ls+';color:'+tc(ls)+'" title="'+ls+'"><code>'+ls+'</code></td>';
+  sem+='<td class="copy" style="background:'+dh+';color:'+tc(dh)+'" title="'+dh+'"><code>'+dh+'</code></td></tr>';
+}
+document.getElementById('semantic').innerHTML=sem+'</tbody></table>';
+
+// Typescale
+const tsLevels=names('--md-sys-typescale-').map(t=>t.replace('--md-sys-typescale-','')).filter(t=>!t.includes('-')).sort();
+let ts='<table><thead><tr><th>Level</th><th>Size</th><th>Weight</th><th>Line Height</th><th>Letter Spacing</th></tr></thead><tbody>';
+for(const lv of tsLevels){
+  ts+='<tr><td><code>'+e(lv)+'</code></td>';
+  ts+='<td>'+e(v('--md-sys-typescale-'+lv+'-size'))+'</td>';
+  ts+='<td>'+e(v('--md-sys-typescale-'+lv+'-weight'))+'</td>';
+  ts+='<td>'+e(v('--md-sys-typescale-'+lv+'-line-height'))+'</td>';
+  ts+='<td>'+e(v('--md-sys-typescale-'+lv+'-tracking'))+'</td></tr>';
+}
+document.getElementById('typescale').innerHTML=ts+'</tbody></table>';
+
+// Spacing, Shape, Elevation, State
+function simpleTable(id,prefix,cols){
+  const ns=names(prefix).sort((a,b)=>parseInt(a.replace(/\D/g,''))-parseInt(b.replace(/\D/g,'')));
+  let t='<table><thead><tr>'+cols.map(c=>'<th>'+e(c)+'</th>').join('')+'</tr></thead><tbody>';
+  for(const n of ns){t+='<tr><td><code>'+e(n.replace(prefix,''))+'</code></td><td>'+e(v(n))+'</td></tr>'}
+  document.getElementById(id).innerHTML=t+'</tbody></table>';
+}
+simpleTable('spacing','--md-sys-spacing-',['Name','Value']);
+simpleTable('shape','--md-sys-shape-corner-',['Name','Value']);
+simpleTable('elevation','--md-sys-elevation-level-',['Level','Box Shadow']);
+simpleTable('state','--state-',['State','Opacity']);
+</script></body></html>

@@ -28,3 +28,6 @@ web-ext.config.ts
 # Cloudflare Wrangler
 .wrangler/
 .dev.vars
+
+# Design tokens (generated)
+packages/design/dist/
