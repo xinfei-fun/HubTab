@@ -15,10 +15,15 @@
   "devDependencies": {
     "@terrazzo/cli": "^2.0.0",
     "@terrazzo/plugin-css": "^2.0.0",
+    "@terrazzo/plugin-css-in-js": "^2.0.0",
     "sass": "^1.99.0"
   },
   "exports": {
     "./tokens.css": "./dist/tokens.css",
+    "./vars": {
+      "types": "./dist/vars.d.ts",
+      "default": "./dist/vars.js"
+    },
     "./utils/helper": {
       "sass": "./utils/_helper.scss",
       "default": "./utils/_helper.scss"

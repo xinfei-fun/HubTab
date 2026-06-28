@@ -1,5 +1,6 @@
 import { defineConfig } from "@terrazzo/cli";
 import css from "@terrazzo/plugin-css";
+import cssInJs from "@terrazzo/plugin-css-in-js";
 
 export default defineConfig({
   tokens: "./token.d/token.resolver.yaml",
@@ -32,8 +33,11 @@ export default defineConfig({
 
       variableName: (token) => {
         const id = token.id.replace(/\.default(?=\.|$)/g, "");
-        return `hub-${id.replace(/\./g, "-")}`;
+        return `--hub-${id.replace(/\./g, "-")}`;
       },
+    }),
+    cssInJs({
+      filename: "dist/vars.js",
     }),
   ],
 });
