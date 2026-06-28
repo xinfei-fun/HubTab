@@ -79,7 +79,33 @@ importers:
         specifier: ^0.20.25
         version: 0.20.25(@types/node@25.6.0)(jiti@2.7.0)(rollup@4.62.2)(sass@1.99.0)(yaml@2.9.0)
 
-  packages/ui: {}
+  packages/ui:
+    dependencies:
+      '@hubtab/design':
+        specifier: workspace:*
+        version: link:../design
+      reka-ui:
+        specifier: ^2.9.7
+        version: 2.9.7(vue@3.5.34(typescript@5.9.3))
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.34(typescript@5.9.3)
+    devDependencies:
+      '@vitejs/plugin-vue':
+        specifier: ^6.0.6
+        version: 6.0.6(vite@8.1.0(@types/node@25.6.0)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.99.0)(yaml@2.9.0))(vue@3.5.34(typescript@5.9.3))
+      sass:
+        specifier: ^1.99.0
+        version: 1.99.0
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+      vite:
+        specifier: ^8.1.0
+        version: 8.1.0(@types/node@25.6.0)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.99.0)(yaml@2.9.0)
+      vue-tsc:
+        specifier: ^3.2.5
+        version: 3.2.8(typescript@5.9.3)
 
 packages:
 
@@ -5941,7 +5967,7 @@ snapshots:
       es-module-lexer: 2.1.0
       obug: 2.1.1
       pathe: 2.0.3
-      vite: 8.0.10(@types/node@25.6.0)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.99.0)(yaml@2.9.0)
+      vite: 8.1.0(@types/node@25.6.0)(esbuild@0.27.7)(jiti@2.7.0)(sass@1.99.0)(yaml@2.9.0)
     transitivePeerDependencies:
       - '@types/node'
       - '@vitejs/devtools'
@@ -5961,9 +5987,9 @@ snapshots:
       esbuild: 0.27.7
       fdir: 6.5.0(picomatch@4.0.4)
       picomatch: 4.0.4
-      postcss: 8.5.14
+      postcss: 8.5.15
       rollup: 4.62.2
-      tinyglobby: 0.2.16
+      tinyglobby: 0.2.17
     optionalDependencies:
       '@types/node': 25.6.0
       fsevents: 2.3.3

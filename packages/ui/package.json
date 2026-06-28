@@ -3,8 +3,36 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
+  "scripts": {
+    "build": "vite build && vue-tsc -p tsconfig.build.json --emitDeclarationOnly",
+    "compile": "vue-tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@hubtab/design": "workspace:*",
+    "reka-ui": "^2.9.7"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.6",
+    "sass": "^1.99.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.1.0",
+    "vue-tsc": "^3.2.5"
+  },
   "exports": {
-    "./styles/*": "./styles/*",
-    ".": "./src/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./styles": {
+      "sass": "./src/styles/_index.scss",
+      "default": "./src/styles/_index.scss"
+    },
+    "./styles/*": {
+      "sass": "./src/styles/*",
+      "default": "./src/styles/*"
+    }
   }
 }

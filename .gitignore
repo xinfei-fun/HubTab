@@ -31,3 +31,7 @@ web-ext.config.ts
 
 # Design tokens (generated)
 packages/design/dist/
+
+# Package build outputs
+packages/ui/dist/
+packages/ui/*.tsbuildinfo
