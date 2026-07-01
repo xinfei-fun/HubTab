@@ -9,6 +9,7 @@ export default defineConfig({
       entry: fileURLToPath(new URL("./src/index.ts", import.meta.url)),
       formats: ["es"],
       fileName: () => "index.js",
+      cssFileName: "styles",
     },
     rollupOptions: {
       external: ["vue", "reka-ui", "@hubtab/design", "@hubtab/design/vars"],

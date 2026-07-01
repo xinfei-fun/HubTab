@@ -1,6 +1,6 @@
 # @hubtab/ui
 
-HubTab 的 Vue 组件库包。这个包目前只建立工程结构和公共边界，暂时不包含实际组件。
+HubTab 的 Vue 组件库包。这个包先从小组件起步，目前包含一个 `HubButton` 样板组件，用来示范组件库的基本写法。
 
 ## 定位
 
@@ -28,7 +28,7 @@ packages/ui/
 ├── src/
 │   ├── index.ts          # 公共 TS 入口
 │   ├── types.ts          # 共享组件 API 类型
-│   ├── components/       # 未来组件目录
+│   ├── components/       # 组件实现
 │   ├── composables/      # 未来组件内部组合函数
 │   ├── internal/         # 内部实现适配层，不作为公共 API
 │   └── styles/
@@ -40,7 +40,7 @@ packages/ui/
 
 ## `.gitkeep`
 
-Git 不会追踪空目录。`components/.gitkeep`、`composables/.gitkeep`、`internal/.gitkeep` 是空目录占位文件，用来把目录边界提交进仓库。
+Git 不会追踪空目录。`composables/.gitkeep`、`internal/.gitkeep` 是空目录占位文件，用来把目录边界提交进仓库。
 
 等对应目录里有真实文件后，可以删除这些 `.gitkeep`。
 
@@ -49,11 +49,28 @@ Git 不会追踪空目录。`components/.gitkeep`、`composables/.gitkeep`、`in
 TypeScript:
 
 ```ts
+import { HubButton } from "@hubtab/ui";
+
 import type {
   HubComponentSize,
   HubComponentTone,
   HubComponentVariant,
 } from "@hubtab/ui";
+```
+
+Vue:
+
+```vue
+<script setup lang="ts">
+import { HubButton } from "@hubtab/ui";
+import "@hubtab/ui/styles.css";
+</script>
+
+<template>
+  <HubButton tone="primary">
+    Save changes
+  </HubButton>
+</template>
 ```
 
 SCSS:
@@ -78,6 +95,22 @@ pnpm --filter @hubtab/ui build
 - `build`：输出 ESM 入口和 `.d.ts` 类型声明。
 
 构建产物在 `dist/`，不提交到 Git。
+
+## Button 样板
+
+`HubButton` 展示了一个组件起手时要处理的几件事：
+
+- 用 `<script setup lang="ts">` 定义 props。
+- props 只表达产品语义，例如 `size`、`tone`、`variant`。
+- 样式通过 `@hubtab/ui/styles` 使用 `@hubtab/design` token。
+- 组件从 `components/Button/index.ts` 导出，再由 `src/index.ts` 统一公开。
+
+```vue
+<HubButton>Default</HubButton>
+<HubButton tone="primary">Primary</HubButton>
+<HubButton tone="danger" variant="soft">Delete</HubButton>
+<HubButton variant="ghost" size="sm">Cancel</HubButton>
+```
 
 ## 组件原则
 
