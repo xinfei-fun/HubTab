@@ -14,7 +14,7 @@
     <div class="group" :class="{ group_act: active === 'favorites' }" @click="$emit('navClick', 'favorites')">
       <Star class="icon" :size="20" />
       <span class="txt">{{ t('nav.favorites') }}</span>
-      <span class="num">{{ counts.favorites }}</span>
+      <span class="num" :title="t('favorites.count')">{{ counts.favorites }}</span>
     </div>
   </div>
 </template>

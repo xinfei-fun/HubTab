@@ -4,6 +4,9 @@ import { useDb } from './useDb'
 import { useTabs } from './useTabs'
 import type { TabGroup, Tab } from '@/types'
 
+import { useFavoriteLinks } from './useFavoriteLinks'
+
+const { favoriteLinks } = useFavoriteLinks()
 const db = useDb()
 const { allTabs } = useTabs()
 
@@ -48,12 +51,12 @@ const displayedGroups = computed(() => {
 
 const counts = computed(() => {
   const tabsList = allTabs.value
-  const favoriteGroupIds = new Set(allGroups.value.filter(g => g.isFavorite).map(g => g.id))
+  const favoriteGroups = allGroups.value.filter(g => g.isFavorite)
   const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000
   return {
     total: tabsList.length,
     recent: tabsList.filter(t => t.createdAt > oneDayAgo).length,
-    favorites: tabsList.filter(t => favoriteGroupIds.has(t.groupId)).length,
+    favorites: favoriteGroups.length + favoriteLinks.value.length,
   }
 })
 

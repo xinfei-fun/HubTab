@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { TooltipProvider } from 'reka-ui';
 import { computed } from 'vue';
 import { useTabGroups } from '@/composables/useTabGroups';
+import { useFavoriteLinks } from '@/composables/useFavoriteLinks';
 import { useCategories } from '@/composables/useCategories';
 import '@/composables/useSeed';
 import LogoBar from './aside/LogoBar.vue';
@@ -26,7 +28,9 @@ const { activeNav, setNav, displayedGroups } = useTabGroups()
 const { seedDefaults } = useCategories()
 
 const showOverview = computed(() => activeNav.value === 'overview')
-const listIsEmpty = computed(() => !showOverview.value && displayedGroups.value.length === 0)
+const { favoriteLinks } = useFavoriteLinks()
+const listIsEmpty = computed(() => displayedGroups.value.length === 0
+  && (activeNav.value !== 'favorites' || favoriteLinks.value.length === 0))
 
 seedDefaults()
 </script>
@@ -49,9 +53,11 @@ seedDefaults()
       </header>
       <article class="article">
         <OverviewPanel v-if="showOverview" />
-        <EmptyListState v-else-if="listIsEmpty" />
+        <EmptyListState v-else-if="listIsEmpty" :favorites="activeNav === 'favorites'" />
         <template v-else>
-          <TabList class="left" />
+          <TooltipProvider :delay-duration="300">
+            <TabList class="left" />
+          </TooltipProvider>
           <DetailPanel class="right" />
         </template>
       </article>

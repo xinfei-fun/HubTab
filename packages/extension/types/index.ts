@@ -27,6 +27,12 @@ export interface Tab {
   deletedAt: number | null
 }
 
+export type SavedLink = Pick<Tab, 'url' | 'title' | 'domain' | 'favicon'>
+
+export interface FavoriteLink extends SavedLink {
+  savedAt: number
+}
+
 export interface Category {
   id: string
   name: string

@@ -1,8 +1,9 @@
 import Dexie, { type Table } from 'dexie'
-import type { Category, PendingChange, Tab, TabGroup } from '@/types'
+import type { Category, FavoriteLink, PendingChange, Tab, TabGroup } from '@/types'
 
 class HubTabDb extends Dexie {
   tabGroups!: Table<TabGroup, string>
+  favoriteLinks!: Table<FavoriteLink, string>
   tabs!: Table<Tab, string>
   categories!: Table<Category, string>
   pendingChanges!: Table<PendingChange, string>
@@ -19,6 +20,8 @@ class HubTabDb extends Dexie {
       meta: 'key',
     })
 
+    this.version(2).stores({ favoriteLinks: 'url, savedAt' })
+    this.favoriteLinks = this.table('favoriteLinks')
     this.tabGroups = this.table('tabGroups')
     this.tabs = this.table('tabs')
     this.categories = this.table('categories')

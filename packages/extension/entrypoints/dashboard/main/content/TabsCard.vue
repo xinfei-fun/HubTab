@@ -3,8 +3,12 @@
     <AlertDialogRoot v-model:open="showDeleteDialog">
     <CollapsibleRoot v-model:open="isOpen" class="cardroot">
 
-        <CollapsibleTrigger class="card-header" as="div">
-            <ChevronRight class="chevron" :size="14" />
+        <div class="card-header">
+            <ActionTooltip :label="t(isOpen ? 'favorites.collapse' : 'favorites.expand')">
+              <CollapsibleTrigger class="fold">
+              <ChevronRight class="chevron" :size="14" />
+              </CollapsibleTrigger>
+            </ActionTooltip>
             <component :is="categoryIcon" :size="16" class="groupIcon" />
             <span class="date">{{ dateText }}</span>
             <span class="time">{{ timeText }}</span>
@@ -12,17 +16,23 @@
             <span class="count">{{ t('tabsCard.tabCount', { count: tabs.length }) }}</span>
 
             <div class="right" @click.stop>
-                <button class="actionBtn" :title="t('tabsCard.openAll')" @click="openAllTabs">
-                    <ExternalLink :size="15" />
-                </button>
-                <button class="actionBtn" :title="t('tabsCard.favoriteGroup')" @click="onToggleFavorite" :class="{ active: group.isFavorite }">
-                    <Star :size="15" :fill="group.isFavorite ? 'currentColor' : 'none'" />
-                </button>
+                <ActionTooltip :label="t('tabsCard.openAll')">
+                  <button class="actionBtn" @click="openAllTabs">
+                      <ExternalLink :size="15" />
+                  </button>
+                </ActionTooltip>
+                <ActionTooltip :label="t(group.isFavorite ? 'tabsCard.unfavoriteGroup' : 'tabsCard.favoriteGroup')">
+                  <button class="actionBtn" @click="onToggleFavorite" :class="{ active: group.isFavorite }">
+                      <Star :size="15" :fill="group.isFavorite ? 'currentColor' : 'none'" />
+                  </button>
+                </ActionTooltip>
 
                 <DropdownMenuRoot>
-                    <DropdownMenuTrigger class="actionBtn" :title="t('tabsCard.moreActions')">
-                        <Ellipsis :size="15" />
-                    </DropdownMenuTrigger>
+                    <ActionTooltip :label="t('tabsCard.moreActions')">
+                      <DropdownMenuTrigger class="actionBtn">
+                          <Ellipsis :size="15" />
+                      </DropdownMenuTrigger>
+                    </ActionTooltip>
                     <DropdownMenuPortal>
                         <DropdownMenuContent class="tabsCard_menu" side="bottom" align="center" :side-offset="4">
             <DropdownMenuItem class="tabsCard_menuItem" @click="onExportGroup">
@@ -69,23 +79,12 @@
                     </DropdownMenuPortal>
                 </DropdownMenuRoot>
             </div>
-        </CollapsibleTrigger>
+        </div>
 
         <CollapsibleContent class="card-content">
             <div v-if="tabs.length === 0" class="emptyTabs">{{ t('tabsCard.emptyTabs') }}</div>
-            <div v-for="tab in tabs" :key="tab.id" class="tabItem" :class="{ hasGroup: tab.browserGroupId != null && tab.browserGroupId > -1 }" @click="onSelectGroup(tab.id)">
-                <div v-if="tab.browserGroupId != null && tab.browserGroupId > -1" class="groupTab" :style="{ '--group-color': tab.browserGroupColor ?? 'grey' }">
-                    <span class="groupTabName">{{ tab.browserGroupTitle }}</span>
-                </div>
-                <SmartImage :src="tab.favicon" :domain="tab.domain" :width="18" :height="18" />
-                <a class="tabTitle" :href="tab.url" :title="tab.url" target="_blank" @click.stop>{{ tab.title }}</a>
-                <span class="tabUrl">{{ tab.domain }}</span>
-                <div class="tabActions" @click.stop>
-                    <button class="tabActionBtn" :title="t('tabsCard.delete')" @click="removeTabFromGroup(tab.id, group.id)">
-                        <X :size="14" />
-                    </button>
-                </div>
-            </div>
+            <SavedLinkRow v-for="tab in tabs" :key="tab.id" :link="tab" :source="tab"
+                @select="onSelectGroup(tab.id)" @remove="removeTabFromGroup(tab.id, group.id)" />
         </CollapsibleContent>
 
     </CollapsibleRoot>
@@ -110,7 +109,8 @@
     import { Check, ChevronRight, Download, Ellipsis, ExternalLink, FolderOpen, Folders, Share2, Star, Trash2, Upload, X } from '@lucide/vue';
     import { useI18n } from 'vue-i18n';
 import { getCategoryDisplayName } from '@/composables/useI18n';
-    import SmartImage from '@/components/SmartImage.vue';
+    import ActionTooltip from '@/components/ActionTooltip.vue'
+import SavedLinkRow from './SavedLinkRow.vue';
     import {
         AlertDialogAction,
         AlertDialogCancel,
@@ -220,9 +220,10 @@ function onSelectGroup(tabId?: string) {
             align-items: center;
             width: 100%;
             height: 50px;
-            cursor: pointer;
             user-select: none;
 
+            .fold { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 6px; background: transparent; cursor: pointer; }
+            .fold:hover { background: #f1f4f8; }
             .chevron {
                 flex: none;
                 color: #A0A8B8;
@@ -311,129 +312,7 @@ function onSelectGroup(tabId?: string) {
                 opacity: 0.35;
             }
 
-            .tabItem {
-                padding-left: 0;
-                padding-right: 16px;
-                display: flex;
-                align-items: center;
-                gap: 10px;
-                height: 40px;
-                cursor: pointer;
-                position: relative;
-                transition: padding-right 250ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms;
-                background-image: linear-gradient(#f6f7f9, #f6f7f9);
-                background-size: calc(100% - 32px) 1px;
-                background-position: 16px bottom;
-                background-repeat: no-repeat;
 
-                &.hasGroup {
-                    padding-left: 0;
-                }
-
-                &:not(.hasGroup) {
-                    padding-left: 16px;
-                }
-
-                &:hover {
-                    background-color: #F7FAFC;
-                    padding-right: 48px;
-                }
-
-                &:last-child {
-                    background-image: none;
-                }
-
-                .groupTab {
-                    flex: none;
-                    max-width: 4px;
-                    height: 32px;
-                    background: var(--group-color);
-                    overflow: hidden;
-                    transition: max-width 280ms cubic-bezier(0.22, 1, 0.36, 1);
-                    align-self: center;
-
-                    .groupTabName {
-                        display: inline-block;
-                        padding: 0 12px;
-                        font-size: 11px;
-                        font-weight: 600;
-                        color: #fff;
-                        white-space: nowrap;
-                        line-height: 32px;
-                        opacity: 0;
-                        transition: opacity 120ms ease 120ms;
-                    }
-                }
-
-                &:hover .groupTab {
-                    max-width: 160px;
-
-                    .groupTabName {
-                        opacity: 1;
-                    }
-                }
-
-                .tabTitle {
-                    font-size: 12px;
-                    font-weight: 500;
-                    color: #1372FD;
-                    min-width: 0;
-                    overflow: hidden;
-                    text-overflow: ellipsis;
-                    white-space: nowrap;
-                    text-decoration: none;
-
-                    &:hover {
-                        color: #0d5edb;
-                    }
-                }
-
-                .tabUrl {
-                    margin-left: auto;
-                    flex: none;
-                    font-size: 12px;
-                    color: #7b7f97;
-                    overflow: hidden;
-                    text-overflow: ellipsis;
-                    white-space: nowrap;
-                    max-width: 200px;
-                }
-
-                .tabActions {
-                    position: absolute;
-                    right: 16px;
-                    top: 50%;
-                    transform: translateY(-50%);
-                    display: flex;
-                    align-items: center;
-                    opacity: 0;
-                    transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
-
-                    .tabActionBtn {
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        width: 24px;
-                        height: 24px;
-                        border: none;
-                        border-radius: 4px;
-                        background: transparent;
-                        color: #A0A8B8;
-                        cursor: pointer;
-                        outline: none;
-
-                        &:hover {
-                            background: #FDE8E8;
-                            color: #EF4444;
-                        }
-                    }
-                }
-
-                &:hover .tabActions {
-                    opacity: 1;
-                    transition-delay: 150ms;
-                }
-            }
         }
 
 

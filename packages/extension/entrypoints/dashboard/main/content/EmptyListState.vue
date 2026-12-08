@@ -1,8 +1,8 @@
 <template>
   <div class="empty">
     <BrushCleaning :size="40" stroke-width="1.2" class="empty-icon" />
-    <span class="empty-title">{{ t('emptyList.title') }}</span>
-    <span class="empty-desc">{{ t('emptyList.desc') }}</span>
+    <span class="empty-title">{{ t(favorites ? 'favorites.empty' : 'emptyList.title') }}</span>
+    <span class="empty-desc">{{ t(favorites ? 'favorites.hint' : 'emptyList.desc') }}</span>
   </div>
 </template>
 
@@ -12,6 +12,7 @@ import { useI18n } from 'vue-i18n';
 
 defineOptions({ name: 'EmptyListState' });
 
+defineProps<{ favorites: boolean }>()
 const { t } = useI18n()
 </script>
 
