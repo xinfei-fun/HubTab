@@ -35,3 +35,4 @@ packages/design/dist/
 # Package build outputs
 packages/ui/dist/
 packages/ui/*.tsbuildinfo
+.playwright-mcp
