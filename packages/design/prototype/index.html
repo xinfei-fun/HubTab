@@ -1,0 +1,2035 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>
+    HubTab · 工作空间原型
+  </title>
+  <style>
+    body {
+      margin: 0;
+    }
+    :root {
+      --hub-color-container-error: rgb(100% 85.49% 83.92%);
+      --hub-color-container-on-error: rgb(57.65% 0% 3.92%);
+      --hub-color-container-on-primary: rgb(18.04% 27.06% 47.06%);
+      --hub-color-container-on-secondary: rgb(25.1% 27.45% 34.9%);
+      --hub-color-container-on-tertiary: rgb(34.9% 23.92% 35.29%);
+      --hub-color-container-primary: rgb(85.1% 88.63% 100%);
+      --hub-color-container-secondary: rgb(86.27% 88.63% 97.65%);
+      --hub-color-container-tertiary: rgb(99.22% 84.31% 98.04%);
+      --hub-color-content-on-surface: rgb(10.2% 10.59% 12.55%);
+      --hub-color-content-on-surface-variant: rgb(26.67% 27.45% 30.98%);
+      --hub-color-inverse-on-surface: rgb(94.51% 94.12% 96.86%);
+      --hub-color-inverse-primary: rgb(69.02% 77.65% 100%);
+      --hub-color-inverse-surface: rgb(18.43% 18.82% 21.18%);
+      --hub-color-outline: rgb(45.88% 46.67% 50.2%);
+      --hub-color-outline-variant: rgb(77.25% 77.65% 81.57%);
+      --hub-color-role-error: rgb(72.94% 10.2% 10.2%);
+      --hub-color-role-on-error: rgb(100% 100% 100%);
+      --hub-color-role-on-primary: rgb(100% 100% 100%);
+      --hub-color-role-on-secondary: rgb(100% 100% 100%);
+      --hub-color-role-on-tertiary: rgb(100% 100% 100%);
+      --hub-color-role-primary: rgb(27.84% 36.47% 56.86%);
+      --hub-color-role-secondary: rgb(34.12% 36.86% 44.31%);
+      --hub-color-role-tertiary: rgb(44.71% 33.33% 44.71%);
+      --hub-color-scrim: rgb(0% 0% 0%);
+      --hub-color-shadow: rgb(0% 0% 0%);
+      --hub-color-surface: rgb(98.04% 97.25% 100%);
+      --hub-color-surface-bright: rgb(98.04% 97.25% 100%);
+      --hub-color-surface-container: rgb(93.33% 92.94% 95.69%);
+      --hub-color-surface-container-high: rgb(90.98% 90.59% 93.73%);
+      --hub-color-surface-container-highest: rgb(88.63% 88.63% 91.37%);
+      --hub-color-surface-container-low: rgb(95.69% 95.29% 98.04%);
+      --hub-color-surface-container-lowest: rgb(100% 100% 100%);
+      --hub-color-surface-dim: rgb(85.49% 85.1% 87.84%);
+      --hub-color-surface-tint: rgb(27.84% 36.47% 56.86%);
+      --hub-color-surface-variant: rgb(88.24% 88.63% 92.55%);
+      --hub-corner-extra-extra-large: 48px;
+      --hub-corner-extra-large: 28px;
+      --hub-corner-extra-large-increased: 32px;
+      --hub-corner-extra-small: 4px;
+      --hub-corner-full: 9999px;
+      --hub-corner-large: 16px;
+      --hub-corner-large-increased: 20px;
+      --hub-corner-medium: 12px;
+      --hub-corner-none: 0px;
+      --hub-corner-small: 8px;
+      --hub-spacing-1: 4px;
+      --hub-spacing-2: 8px;
+      --hub-spacing-3: 12px;
+      --hub-spacing-4: 16px;
+      --hub-spacing-5: 20px;
+      --hub-spacing-6: 24px;
+      --hub-spacing-8: 32px;
+      --hub-spacing-12: 48px;
+      --hub-spacing-16: 64px;
+      --hub-type-body-large-font:
+        -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei,
+        sans-serif;
+      --hub-type-body-large-letter-spacing: 0.5px;
+      --hub-type-body-large-line-height: 24px;
+      --hub-type-body-large-size: 16px;
+      --hub-type-body-large-weight: 400;
+      --hub-type-body-medium-font:
+        -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei,
+        sans-serif;
+      --hub-type-body-medium-letter-spacing: 0.25px;
+      --hub-type-body-medium-line-height: 20px;
+      --hub-type-body-medium-size: 14px;
+      --hub-type-body-medium-weight: 400;
+      --hub-type-body-small-font:
+        -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei,
+        sans-serif;
+      --hub-type-body-small-letter-spacing: 0.4px;
+      --hub-type-body-small-line-height: 16px;
+      --hub-type-body-small-size: 12px;
+      --hub-type-body-small-weight: 400;
+      --hub-type-display-large-font:
+        -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei,
+        sans-serif;
+      --hub-type-display-large-letter-spacing: -0.25px;
+      --hub-type-display-large-line-height: 64px;
+      --hub-type-display-large-size: 57px;
+      --hub-type-display-large-weight: 400;
+      --hub-type-display-medium-font:
+        -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei,
+        sans-serif;
+      --hub-type-display-medium-letter-spacing: 0px;
+      --hub-type-display-medium-line-height: 52px;
+      --hub-type-display-medium-size: 45px;
+      --hub-type-display-medium-weight: 400;
+      --hub-type-display-small-font:
+        -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei,
+        sans-serif;
+      --hub-type-display-small-letter-spacing: 0px;
+      --hub-type-display-small-line-height: 44px;
+      --hub-type-display-small-size: 36px;
+      --hub-type-display-small-weight: 400;
+      --hub-type-headline-large-font:
+        -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei,
+        sans-serif;
+      --hub-type-headline-large-letter-spacing: 0px;
+      --hub-type-headline-large-line-height: 40px;
+      --hub-type-headline-large-size: 32px;
+      --hub-type-headline-large-weight: 400;
+      --hub-type-headline-medium-font:
+        -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei,
+        sans-serif;
+      --hub-type-headline-medium-letter-spacing: 0px;
+      --hub-type-headline-medium-line-height: 36px;
+      --hub-type-headline-medium-size: 28px;
+      --hub-type-headline-medium-weight: 400;
+      --hub-type-headline-small-font:
+        -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei,
+        sans-serif;
+      --hub-type-headline-small-letter-spacing: 0px;
+      --hub-type-headline-small-line-height: 32px;
+      --hub-type-headline-small-size: 24px;
+      --hub-type-headline-small-weight: 400;
+      --hub-type-label-large-font:
+        -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei,
+        sans-serif;
+      --hub-type-label-large-letter-spacing: 0.1px;
+      --hub-type-label-large-line-height: 20px;
+      --hub-type-label-large-size: 14px;
+      --hub-type-label-large-weight: 500;
+      --hub-type-label-medium-font:
+        -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei,
+        sans-serif;
+      --hub-type-label-medium-letter-spacing: 0.5px;
+      --hub-type-label-medium-line-height: 16px;
+      --hub-type-label-medium-size: 12px;
+      --hub-type-label-medium-weight: 500;
+      --hub-type-label-small-font:
+        -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei,
+        sans-serif;
+      --hub-type-label-small-letter-spacing: 0.5px;
+      --hub-type-label-small-line-height: 16px;
+      --hub-type-label-small-size: 11px;
+      --hub-type-label-small-weight: 500;
+      --hub-type-title-large-font:
+        -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei,
+        sans-serif;
+      --hub-type-title-large-letter-spacing: 0px;
+      --hub-type-title-large-line-height: 28px;
+      --hub-type-title-large-size: 22px;
+      --hub-type-title-large-weight: 400;
+      --hub-type-title-medium-font:
+        -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei,
+        sans-serif;
+      --hub-type-title-medium-letter-spacing: 0.15px;
+      --hub-type-title-medium-line-height: 24px;
+      --hub-type-title-medium-size: 16px;
+      --hub-type-title-medium-weight: 500;
+      --hub-type-title-small-font:
+        -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei,
+        sans-serif;
+      --hub-type-title-small-letter-spacing: 0.1px;
+      --hub-type-title-small-line-height: 20px;
+      --hub-type-title-small-size: 14px;
+      --hub-type-title-small-weight: 500;
+      --hub-typeface-brand:
+        -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei,
+        sans-serif;
+      --hub-typeface-plain:
+        -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, PingFang SC, Hiragino Sans GB, Microsoft YaHei,
+        sans-serif;
+    }
+  </style>
+  <link rel="stylesheet" href="../dist/tokens.css" />
+  <body>
+    <div id="hubtab">
+      <style>
+        #hubtab {
+          font:
+            13px/1.5 -apple-system,
+            BlinkMacSystemFont,
+            "PingFang SC",
+            "Microsoft YaHei",
+            sans-serif;
+          color: #1a1b20;
+          background: #eeedf4;
+          display: flex;
+          padding: 7px;
+          overflow: auto;
+          color-scheme: light;
+        }
+        #hubtab * {
+          box-sizing: border-box;
+        }
+        #hubtab .workspace {
+          flex: 1;
+          min-width: 586px;
+          display: grid;
+          grid-template-columns: 155px 1fr;
+          grid-template-rows: 61px auto;
+          background: #faf8ff;
+          border: 1px solid #c5c6d0;
+          border-radius: 13px;
+          overflow: hidden;
+          min-height: 635px;
+        }
+        #hubtab header,
+        #hubtab .bar,
+        #hubtab .row,
+        #hubtab summary,
+        #hubtab .nav,
+        #hubtab .site,
+        #hubtab .tabs {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+        #hubtab header {
+          grid-column: 1/-1;
+          border-bottom: 1px solid #dedde6;
+          padding: 0 16px;
+        }
+        #hubtab .brand {
+          display: flex;
+          align-items: center;
+          gap: 9px;
+          width: 137px;
+          font-size: 17px;
+          font-weight: 650;
+        }
+        #hubtab .mark {
+          background: #0d192a;
+          color: white;
+          font: bold 22px/32px system-ui;
+          text-align: center;
+          width: 32px;
+          border-radius: 5px;
+        }
+        #hubtab .end {
+          margin-left: auto;
+        }
+        #hubtab .query {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          background: white;
+          padding: 6px 10px;
+          border-radius: 8px;
+          border: 1px solid #dfdfe8;
+          color: #585968;
+          width: 40%;
+          font-size: 12px;
+        }
+        #hubtab svg {
+          height: 16px;
+          width: 16px;
+          flex: none;
+          stroke-width: 1.7;
+        }
+        #hubtab aside {
+          background: #f4f3fa;
+          padding: 15px 10px;
+          display: flex;
+          flex-direction: column;
+        }
+        #hubtab .nav {
+          padding: 9px 11px;
+          color: #44464f;
+        }
+        #hubtab .active {
+          background: #d9e2ff;
+          color: #152e60;
+          border-radius: 8px;
+        }
+        #hubtab small,
+        #hubtab time {
+          font-size: 11.5px;
+          color: #656674;
+          font-weight: 400;
+        }
+        #hubtab aside small {
+          margin: 21px 10px 6px;
+        }
+        #hubtab i.badge {
+          display: inline-grid;
+          place-items: center;
+          background: var(--shade);
+          border-radius: 5px;
+          width: 21px;
+          height: 21px;
+          font: 500 12px system-ui;
+          flex: none;
+        }
+        #hubtab main {
+          padding: 0 22px 20px;
+        }
+        #hubtab .bar {
+          height: 62px;
+          gap: 15px;
+          color: #44464f;
+          font-size: 12px;
+        }
+        #hubtab button,
+        #hubtab .action {
+          display: inline-flex;
+          gap: 5px;
+          align-items: center;
+          white-space: nowrap;
+          font: inherit;
+          color: inherit;
+          background: none;
+          border: 0;
+          padding: 4px 0;
+        }
+        #hubtab button,
+        #hubtab summary {
+          cursor: pointer;
+        }
+        #hubtab button:hover {
+          color: #475d91;
+        }
+        #hubtab .switch {
+          display: flex;
+          align-items: center;
+          gap: 9px;
+        }
+        #hubtab .switch svg {
+          width: 27px;
+          height: 27px;
+          padding: 5px;
+        }
+        #hubtab details {
+          margin-bottom: 23px;
+        }
+        #hubtab summary {
+          height: 39px;
+          font-size: 14px;
+          list-style: none;
+          font-weight: 600;
+          border-bottom: 1px solid #dedee7;
+          gap: 8px;
+        }
+        #hubtab summary::-webkit-details-marker {
+          display: none;
+        }
+        #hubtab details:not([open]) summary > svg:first-child {
+          transform: rotate(-90deg);
+        }
+        #hubtab .row {
+          height: 37px;
+          padding: 0 6px 0 25px;
+          color: #244a89;
+        }
+        #hubtab .row:hover {
+          background: #eeedf4;
+          border-radius: 6px;
+        }
+        #hubtab .right {
+          width: 22%;
+          min-width: 190px;
+          padding: 12px 10px;
+          color: #44464f;
+        }
+        #hubtab .tabs {
+          gap: 14px;
+          padding-bottom: 15px;
+          border-bottom: 1px solid #dcdce5;
+        }
+        #hubtab .tabs span {
+          padding: 5px 9px;
+          background: #e1e2ec;
+          border-radius: 7px;
+          font-weight: 500;
+        }
+        #hubtab .site {
+          padding: 7px 4px;
+          font-size: 12px;
+        }
+        #hubtab .site small {
+          display: block;
+        }
+        #hubtab .window {
+          display: flex;
+          margin: 18px 4px 5px;
+          font-weight: 500;
+          font-size: 12px;
+        }
+        #hubtab .tools {
+          display: flex;
+          gap: 8px;
+          color: #626675;
+        }
+        #hubtab header {
+          grid-column: 2;
+          grid-row: 1;
+        }
+        #hubtab aside {
+          grid-column: 1;
+          grid-row: 1/3;
+        }
+        #hubtab .brand {
+          margin: 0 0 24px 5px;
+        }
+        #hubtab.narrow .workspace {
+          grid-template-columns: 62px 1fr;
+          min-width: 505px;
+        }
+        #hubtab.narrow aside span:not(.mark),
+        #hubtab.narrow aside small,
+        #hubtab.closed .right {
+          display: none;
+        }
+        #hubtab.narrow .nav {
+          justify-content: center;
+          padding-inline: 0;
+        }
+        #hubtab.narrow .brand {
+          width: auto;
+        }
+        #hubtab.closed {
+          padding: 0;
+        }
+        #hubtab.closed .workspace {
+          border: none;
+          border-radius: 0;
+        }
+        #hubtab .tools {
+          position: relative;
+          gap: 1px;
+          align-items: center;
+        }
+        #hubtab .row .tools {
+          border-left: 1px solid #dedee7;
+          padding-left: 6px;
+        }
+        #hubtab .tools button {
+          padding: 6px;
+          border-radius: 5px;
+        }
+        #hubtab .tools button:hover {
+          background: #e1e2ec;
+        }
+        #hubtab .tools button[aria-pressed="true"] {
+          color: #a56700;
+        }
+        #hubtab .row {
+          height: 40px;
+          padding-right: 0;
+        }
+        #hubtab .row .tools svg {
+          width: 14px;
+          height: 14px;
+        }
+        #hubtab .menu {
+          position: absolute;
+          right: 0;
+          top: 30px;
+          z-index: 2;
+          padding: 6px;
+          background: white;
+          box-shadow: 0 3px 15px #191b2322;
+          border: 1px solid #dedee7;
+          border-radius: 9px;
+          font: 400 13px/2 system-ui;
+          width: 142px;
+        }
+        #hubtab .menu div {
+          padding: 1px 10px;
+        }
+        #hubtab .menu div:last-child {
+          color: #ba1a1a;
+          border-top: 1px solid #eee;
+        }
+        #hubtab .row small {
+          white-space: nowrap;
+        }
+        #hubtab .row .title {
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        #hubtab .row .tools button.confirm {
+          color: #ba1a1a;
+          background: #ffdad6;
+        }
+        #hubtab .workspace {
+          height: 695px;
+          grid-template-rows: 61px minmax(0, 1fr);
+        }
+        #hubtab main {
+          position: relative;
+          display: flex;
+          flex-direction: column;
+          min-width: 0;
+          padding: 0 16px;
+        }
+        #hubtab .groups {
+          overflow: auto;
+          flex: 1;
+          padding-bottom: 72px;
+          scrollbar-width: thin;
+        }
+        #hubtab details {
+          border-radius: 9px;
+          margin-bottom: 14px;
+        }
+        #hubtab summary {
+          height: 45px;
+          padding: 0 7px;
+          gap: 8px;
+        }
+        #hubtab .row {
+          padding: 0 8px 0 31px;
+          cursor: pointer;
+          gap: 8px;
+        }
+        #hubtab .pick {
+          width: 24px;
+          height: 24px;
+          flex: none;
+          position: relative;
+          display: grid;
+          place-items: center;
+          padding: 0;
+        }
+        #hubtab .mosaic {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 1.5px;
+          width: 20px;
+          height: 20px;
+          overflow: hidden;
+          border-radius: 4px;
+        }
+        #hubtab .fav {
+          position: relative;
+          display: grid;
+          place-items: center;
+          width: 18px;
+          height: 18px;
+          color: var(--c);
+          font-size: 12px;
+        }
+        #hubtab .fav img {
+          position: absolute;
+          width: 100%;
+          height: 100%;
+          opacity: 0;
+          object-fit: contain;
+        }
+        #hubtab .fav.loaded img {
+          opacity: 1;
+        }
+        #hubtab .fav.loaded b {
+          visibility: hidden;
+        }
+        #hubtab .starred:after {
+          content: "★";
+          position: absolute;
+          right: -4px;
+          top: -6px;
+          font-size: 14px;
+          color: #e99b08;
+          line-height: 1;
+          text-shadow:
+            0 0 2px white,
+            0 0 3px white;
+          animation: pop 0.24s ease-out;
+        }
+        @keyframes pop {
+          from {
+            transform: scale(0.35);
+          }
+          65% {
+            transform: scale(1.25);
+          }
+        }
+        #hubtab .box {
+          display: none;
+          position: absolute;
+          inset: 3px;
+          border: 1.5px solid #657088;
+          border-radius: 5px;
+        }
+        #hubtab :is(.row, summary):is(:hover, :focus-within) .box,
+        #hubtab.pages .row .box,
+        #hubtab.sets summary .box {
+          display: block;
+        }
+        #hubtab :is(.row, summary):is(:hover, :focus-within) .pick > :first-child,
+        #hubtab.pages .row .fav,
+        #hubtab.sets summary .mosaic {
+          opacity: 0.24;
+          filter: blur(0.65px);
+        }
+        #hubtab .pick[aria-pressed="true"] .box {
+          background: #475d91;
+          color: white;
+          border-color: #475d91;
+        }
+        #hubtab .pick[aria-pressed="true"] .box:after {
+          content: "✓";
+        }
+        #hubtab .chosen {
+          background: #d9e2ff;
+          border-radius: 7px;
+        }
+        #hubtab .pick:disabled {
+          cursor: default;
+        }
+        #hubtab .pick:disabled .box {
+          display: none;
+        }
+        #hubtab .pick:disabled > :first-child {
+          opacity: 1 !important;
+          filter: none !important;
+        }
+        #hubtab .stack {
+          display: flex;
+          align-items: center;
+          margin-left: auto;
+          padding-left: 5px;
+        }
+        #hubtab details[open] .stack {
+          display: none;
+        }
+        #hubtab details[open] time {
+          margin-left: auto;
+        }
+        #hubtab .stack .fav {
+          width: 23px;
+          height: 23px;
+          border: 2px solid #faf8ff;
+          background: white;
+          border-radius: 50%;
+          overflow: hidden;
+        }
+        #hubtab .stack img {
+          width: 15px;
+          height: 15px;
+        }
+        #hubtab .stack:has(:nth-child(5)) .fav + .fav {
+          margin-left: -6px;
+        }
+        #hubtab .stack small {
+          margin-left: 3px;
+        }
+        #hubtab .dock:not([hidden]) {
+          position: absolute;
+          bottom: 18px;
+          left: 50%;
+          transform: translateX(-50%);
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          padding: 8px 16px;
+          white-space: nowrap;
+          background: #e8e7ef;
+          box-shadow: 0 3px 12px #22243c26;
+          border-radius: 15px;
+        }
+        #hubtab .dock button {
+          padding: 6px;
+        }
+        #hubtab .dock span {
+          padding-right: 15px;
+          border-right: 1px solid #c5c6d0;
+        }
+        #hubtab .dock .gold {
+          color: #a86300;
+        }
+        #hubtab .dock .gold svg {
+          fill: currentColor;
+        }
+        #hubtab .bar {
+          flex: none;
+        }
+        #hubtab summary .title {
+          overflow: hidden;
+          white-space: nowrap;
+          text-overflow: ellipsis;
+        }
+        #hubtab summary small,
+        #hubtab time {
+          white-space: nowrap;
+        }
+        @media (max-width: 820px) {
+          #hubtab .workspace {
+            grid-template-columns: 132px 1fr;
+            min-width: 558px;
+          }
+          #hubtab .right {
+            min-width: 184px;
+          }
+        }
+      </style>
+      <div class="workspace">
+        <header>
+          <button aria-label="折叠左栏" class="left-toggle">
+            <svg
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect width="18" height="18" x="3" y="3" rx="2" />
+              <path d="M9 3v18" />
+            </svg></button
+          ><b>工作</b>
+          <div class="query end">
+            <svg
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m21 21-4.34-4.34" />
+              <circle cx="11" cy="11" r="8" /></svg
+            >在工作空间中搜索<span class="end">⌘K</span>
+          </div>
+          <svg
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+            <path d="M2 12h20" /></svg
+          ><svg
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" /></svg
+          ><button class="right-toggle" aria-label="切换右栏">
+            <svg
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect width="18" height="18" x="3" y="3" rx="2" />
+              <path d="M15 3v18" />
+            </svg>
+          </button>
+        </header>
+        <aside>
+          <div class="brand">
+            <img
+              class="mark"
+              width="32"
+              alt=""
+              src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiIgdmlld0JveD0iMCAwIDI1NiAyNTYiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyNTYiIGhlaWdodD0iMjU2IiByeD0iMTYiIGZpbGw9IiMwRDE5MkEiLz4KPHBhdGggZD0iTTk5IDg3SDQ4VjIwMUg5OVYxNTFIMTU2LjVWMjAxSDIwNy41VjU1SDE1Ni41VjExM0g5OVY4N1oiIGZpbGw9IiNGRUZFRkUiLz4KPHJlY3QgeD0iNDgiIHk9IjU1IiB3aWR0aD0iNTEiIGhlaWdodD0iMjgiIGZpbGw9IiMxNzdDRkQiLz4KPC9zdmc+Cg=="
+            /><span>HubTab</span>
+          </div>
+          <div class="nav">
+            <svg
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 16v5" />
+              <path d="M16 14.639V21" />
+              <path d="M20 10.656V21" />
+              <path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15" />
+              <path d="M4 18.463V21" />
+              <path d="M8 14.656V21" /></svg
+            ><span>总览</span>
+          </div>
+          <div class="nav">
+            <svg
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 6v6l4 2" /></svg
+            ><span>最近收纳</span>
+          </div>
+          <div class="nav">
+            <svg
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"
+              /></svg
+            ><span>收藏</span>
+          </div>
+          <small>我的空间</small>
+          <div class="spaces">
+            <div class="nav"><i class="badge" style="--shade: #e2e2e9">默</i><span>默认</span></div>
+            <div class="nav active"><i class="badge" style="--shade: #b0c6ff">工</i><span>工作</span></div>
+            <div class="nav"><i class="badge" style="--shade: #ffdae6">个</i><span>个人</span></div>
+            <div class="nav"><i class="badge" style="--shade: #c3f3e1">学</i><span>学习</span></div>
+            <div class="nav"><i class="badge" style="--shade: #fdeadb">购</i><span>购物</span></div>
+            <div class="nav"><i class="badge" style="--shade: #e3e1ff">研</i><span>研究</span></div>
+            <div class="nav"><i class="badge" style="--shade: #d6eeff">旅</i><span>旅行</span></div>
+          </div>
+          <div style="margin-top: auto" class="nav">
+            <svg
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M10 11v6" />
+              <path d="M14 11v6" />
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+              <path d="M3 6h18" />
+              <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg
+            ><span>回收站</span>
+          </div>
+          <div class="nav">
+            <svg
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"
+              />
+              <circle cx="12" cy="12" r="3" /></svg
+            ><span>设置</span>
+          </div>
+          <div class="nav">
+            <svg
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <circle cx="12" cy="10" r="3" />
+              <path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662" /></svg
+            ><span>登录 HubTab</span>
+          </div>
+        </aside>
+        <main>
+          <div class="bar">
+            <span class="action" style="color: #475d91"
+              ><svg
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                fill="none"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 12h14" />
+                <path d="M12 5v14" /></svg
+              >新建组</span
+            ><button class="sort">
+              <svg
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                fill="none"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="m3 16 4 4 4-4" />
+                <path d="M7 20V4" />
+                <path d="m21 8-4-4-4 4" />
+                <path d="M17 4v16" /></svg
+              ><span>收纳时间 ↓</span></button
+            ><button class="fold end">
+              <svg
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                fill="none"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="m7 20 5-5 5 5" />
+                <path d="m7 4 5 5 5-5" /></svg
+              ><span>全部折叠</span>
+            </button>
+            <div class="switch">
+              <svg
+                class="active"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                fill="none"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 5h.01" />
+                <path d="M3 12h.01" />
+                <path d="M3 19h.01" />
+                <path d="M8 5h13" />
+                <path d="M8 12h13" />
+                <path d="M8 19h13" /></svg
+              ><svg
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                fill="none"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect width="7" height="7" x="3" y="3" rx="1" />
+                <rect width="7" height="7" x="14" y="3" rx="1" />
+                <rect width="7" height="7" x="14" y="14" rx="1" />
+                <rect width="7" height="7" x="3" y="14" rx="1" />
+              </svg>
+            </div>
+          </div>
+          <div class="groups">
+            <details open>
+              <summary>
+                <svg
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  fill="none"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="m6 9 6 6 6-6" /></svg
+                ><button class="pick" aria-label="选择浏览器扩展开发" aria-pressed="false">
+                  <span class="mosaic"
+                    ><i style="background: #343845"></i><i style="background: #42b883"></i
+                    ><i style="background: #3178c6"></i><i style="background: #9e63ed"></i></span
+                  ><span class="box"></span></button
+                ><span class="title">浏览器扩展开发</span><small>8 个标签</small
+                ><span class="stack"
+                  ><span class="fav" style="--c: #343845" title="github.com"
+                    ><b>G</b
+                    ><img
+                      alt=""
+                      src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAb1BMVEX///8kKS74+PgsMTY+Q0f8/Pzw8PGRk5ZNUVXr6+xDSEzCxMUpLjLV1tYuMzc/Q0i3ubuUl5lbX2NTV1uLjpFKTlKxs7Xh4uOFh4rn5+h3en1vcnZ9gIPc3d6/wcJzd3o3PECmqKpjZ2rOz9CfoaRP5W5KAAABU0lEQVQ4jW1T7aKCIAzdEEUTSUuzLMtuvf8zXtiQVDx/lJ3DvgEIEPU9l1rL/F4LiFEMCQYkj2JDC6VxhaRJl3x2xgin7MePMuYRD7cQftrjrcL7ELk9nNt8yXXtyRm5mquzXADKA6LpzgZRlgBPZ1WO7yn/yrmqyGdGn95Zjav2hbNghZHMV3uNG3DZCigEmhRq+pmyrUAcifj4CO+49xciWqAe6p3pCJrNH1ATp5gH6KghQLrDnoB8GxaYPYFkhpONipjrl+wI61hQ8tB5EvYb4eTL5Ebhd8u/2f4EYfhvvWJpw9ZJ0LQfb5uxbMKi3pp5xVp30miexZHbRriHvUnojrKt7isXqWRBFQQNF2w3aYCPUl8/EREWzxtuE+pVI/wbkSGp0a51Nyg1F+L5/nel56xXgt+zcMgeC0FK27gdTzVoPXtI9DBuO2tRhJj94m3/A1GiDZXoM3d5AAAAAElFTkSuQmCC" /></span
+                  ><span class="fav" style="--c: #42b883" title="vuejs.org"
+                    ><b>V</b
+                    ><img
+                      alt=""
+                      src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAllBMVEX///9CuIM1SV4vtHsXNk9DvoU1Rl1Cu4Q0PVs0QFwmsnc1RF09t4E0QlwxRlw3tX59yqUYPVE+U2X2+/g+nXkhOlKvtrs4ZGZBrn8qQFeGkZo6fG4OMEvj5uhZaXc9knXDyMw2WGJApnydpaw5b2nx8/NxfonX7eI7hnHY3N7F5tViwZTk8+yMz66y3sid1rpwxp1SvYxyVPgMAAACJUlEQVRYhe2V21qCQBSFxzDxgIColUVpeSzN4v1frk9xZq8lDA52Wf+dzOxhsza/KPXP74m7njBoatKEtyWpWRpAQTdWw27D4I/aN5rxHdbfjc1Ce+RLRXeo1Fckv2/vW3ICHiD1rftb2R99HRYbwIO0MHmU+seJNPCA+4+rHx608NQzW9NnXf+cmou9J2jA+8jXtwGcKc8QvugDXkJ5AtgabE/rO8xx2jGbm7N8fdY0lzpTTHCn7/CJOb6aHsIwXw5NA61XTPBTQoIU/DcY5fywOIcRvkEDHkxpjzkuJIZ0qdRSEmwtMME9zjnDHCWFyUqplYywgwlm9KauMcdNX1p4f5cG+htMcM3vegwt+AmMEkaYQH0Qc71VCZlAUQLGpoQkWJSAgYBQCWkAJQiK9VYlTpRKwFiU0Afg/bdl9VYl8legXALGosQxQZsEjEWJmwoJGJsSVRIwGc4SUmjj9cxeb1OiUgLmG5WQDlCC76r6MyVOD9GploApUeKiBEwAD5ErgRIEZRIwBSUcJGBIiZ6TBAwr0e+7SMCQEkniJAExRCVGOELvwgg1qISP9RUSMA0LrvWkBCRYKQGDSpgRVkvADEtauCQBg0qcRnhRAqZ4QL16UuI4QgcJGPrgn3/MXeBR1hmhJoYYovOPuQuohKsEjCjhLgEjHVxXb0ZZf4SaXIlaEjD5v5vb/1g5ByXqSsBE9SVg9t61I9Rk9SVg1ldI8Of4Acs0JrpIAH5OAAAAAElFTkSuQmCC" /></span
+                  ><span class="fav" style="--c: #3178c6" title="typescriptlang.org"
+                    ><b>T</b
+                    ><img
+                      alt=""
+                      src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAKlBMVEUudMAwecgweMgxeMb+//8cbsIsdcVsnNXp8fklcsTG1+2qxeWKsN1Qi85F6xzDAAAAA3RSTlMIsFKVxQsGAAABm0lEQVRYhe2X2ZKEIAxFbelsQP7/d4fNXWyRp6kyvjQ0OXWD11AMwzCMH/MoPuOQ4mF6QnTmJ8LYk2/M2CcgSujLN+YFvIAX8AJewD8GoAgAiAhWAAinUZYLGCXyRKoIcgYQtWfhFFM6OZ6izB0A9D0LprAY1G4mHZwAoA4Q4m8PQHSX3wqAST/HTWGuAFBdDlsWl6GKlnSncZ16x6eAgEAJT1HCJGkoszQPghjdIERnb2FXCtPkF/AZME+YYoMKQGoAD/uljQBWwO3SmyVMmxg238gGcVPB8hrDiyCDvwAHBWZtpIiQa8BBQZjyays6hUvAUUGErj8mJmhUEG26FsEqjQqiS9UvKmzeygYFESG4FELSqiD/BVMh7gJQU5ARfl3DbQU4/8TS264ABwVCi4UnT1lsUBBkW6+SerxxD/Yg1h36UzgSfOlWsdvUAdWGwjx7KVfQ2g8eO/EAYPPjW4haeQVQy6vvmT1e98Rg+hRL5wjnaty/dFJ6Mktjq1z7MB7hsG1ekMe4mf80XjwRd+Ye+6++/Zfvzuv/H5vKOz0CRyQOAAAAAElFTkSuQmCC" /></span
+                  ><span class="fav" style="--c: #9e63ed" title="vite.dev"
+                    ><b>V</b
+                    ><img
+                      alt=""
+                      src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBwgHBgkIBwgKCgkLDRYPDQwMGBsgFRAWIB0lIiAdHyskKDQiIyYxJyolLT0tMS81Rjo6Iys/RD04OjQ5OjcBCgoKDgwNGg8QGzAmHyU1NTg3Ny0vMDUtNy0tLS0xLy43Ky8tLS0vNy8tNy01KzEuLS0rNy8vMi4tNzc1Ny03L//AABEIAC4AMAMBEQACEQEDEQH/xAAbAAABBQEBAAAAAAAAAAAAAAAHAAMEBQYCAf/EAC8QAAIBAwIFAgMJAQAAAAAAAAECAwAEBRFBBhIhMVFSYTJx8CIjQoGRscHR4Qf/xAAaAQABBQEAAAAAAAAAAAAAAAACAAMEBQYB/8QAKREAAgICAQIEBgMAAAAAAAAAAQIAAwQREiExBUHR8BMyUWGBoRRCkf/aAAwDAQACEQMRAD8AL3EWZhweMkvJvtN8MUe7vsPrapWJitk2hB+fsI5VWbG0IFLqS4yN5LeXjmSaVuZmP12rbIqVIK0HQS16KOIngi0pcoJMkRqBTZMYtbQlpg8VLmMhHaxdAesj+hdzUXKyFx6y59mUlvK2ziIX7eFLa3igiBEcSBFB8AaCse7F2LHuZLHSBfiviCXPZZpeV1tYSUgjOw3J9z/Q2ra4GEuLTr+x7+/tLimkVprzlakpA+E1JKwiseVgwoCNQCJ6TpXIxYuxCjwVDjrDCxSJdQNNcAPK3MNQfT+X761lvEmttvIKnQ7ev5lfw4mX63lqzBVuYSxOgAYamq81OOuj/k7ox+gnJFyd/BjLGa8um5Yol1Pk+APc07TS11grTuYSKXbiIFJphc3U9wI1iEsjOI17LqddBW2VeCBd70Ja60NRpmFGBG2jLDm7UY6SFdaqzR8E8LnL363NwGFnbsCx9bdwo/n/AGq3xLxD+PXwX5j+h9fSM13l+ohdrIRQQ/8AReIZshmXxsaSJa2blSCD95Ju3y2H671sPCMJaqfin5m/Q+nrLXFpCpy8zM6kxC9VIFWJXrHWE5L8x6V3WpAyLOAlxw9h58xfJbQ9AerueyLuah5eUuPWXPszPu75FvBe3nDFYWcGPs4rW1TlijGgHn3PvWNtta1y7dzLNVCjiJIpuFFSijN5GktpNHIoZGjYMp7EaUdZKuCJ0HRgFxttLeXMdvboZJZG5VUbmt9c61qWY6AjWcWY8Vhq4awkWEx6wro076NNIPxHx8htWJzMpsmzl5eUGikVLod5bVEj0VKKKlFOZF542XtqCK6Do7imS4E4VXDRNeXTRy3kmqqU15Y19tdz5q38U8QOQfhp0Ufsw7CC2xNfVPAipRT/2Q==" /></span
+                  ><span class="fav" style="--c: #679b41" title="nodejs.org"><b>N</b></span
+                  ><span class="fav" style="--c: #5141bd" title="eslint.org"
+                    ><b>E</b
+                    ><img
+                      alt=""
+                      src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAAsSAAALEgHS3X78AAACiElEQVQ4EaVTzU8TURCf2tJuS7tQtlRb6UKBIkQwkRRSEzkQgyEc6lkOKgcOph78Y+CgjXjDs2i44FXY9AMTlQRUELZapVlouy3d7kKtb0Zr0MSLTvL2zb75eL838xtTvV6H/xELBptMJojeXLCXyobnyog4YhzXYvmCFi6qVSfaeRdXdrfaU1areV5KykmX06rcvzumjY/1ggkR3Jh+bNf1mr8v1D5bLuvR3qDgFbvbBJYIrE1mCIoCrKxsHuzK+Rzvsi29+6DEbTZz9unijEYI8ObBgXOzlcrx9OAlXyDYKUCzwwrDQx1wVDGg089Dt+gR3mxmhcUnaWeoxwMbm/vzDFzmDEKMMNhquRqduT1KwXiGt0vre6iSeAUHNDE0d26NBtAXY9BACQyjFusKuL2Ry+IPb/Y9ZglwuVscdHaknUChqLF/O4jn3V5dP4mhgRJgwSYm+gV0Oi3XrvYB30yvhGa7BS70eGFHPoTJyQHhMK+F0ZesRVVznvXw5Ixv7/C10moEo6OZXbWvlFAF9FVZDOqEABUMRIkMd8GnLwVWg9/RkJF9sA4oDfYQAuzzjqzwvnaRUFxn/X2ZlmGLXAE7AL52B4xHgqAUqrC1nSNuoJkQtLkdqReszz/9aRvq90NOKdOS1nch8TpL555WDp49f3uAMXhACRjD5j4ykuCtf5PP7Fm1b0DIsl/VHGezzP1KwOiZQobFF9YyjSRYQETRENSlVzI8iK9mWlzckpSSCQHVALmN9Az1euDho9Xo8vKGd2rqooA8yBcrwHgCqYR0kMkWci08t/R+W4ljDCanWTg9TJGwGNaNk3vYZ7VUdeKsYJGFNkfSzjXNrSX20s4/h6kB81/271ghG17l+rPTAAAAAElFTkSuQmCC" /></span
+                  ><span class="fav" style="--c: #edaa33" title="pnpm.io"
+                    ><b>p</b
+                    ><img
+                      alt=""
+                      src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA+klEQVRYhe2WsU3EQBBF3+ysLDLohOvgjtSyHBFTy10FXAlHDiQugHMH0IHpADKEvLPEJJ4lQE72x09/n7TS18j3I0eDa5xc3HLz9cSZTF7iAryhnCxx73UG4SGasBHYejCAwBZZZgxEZ64ksPP6Moyh5OH/TBWoAlVgdYHV4+za7/R9vzjDADnn8flu2FvgpaDysPoXVIEqUAVWF4h/gXPOo8eIyGuOfGTDZQNM0rbtRlUvPXgYhrHrup2ILK5hSumzaZoppeQeuqr6HlX1KCIlR6mEENx5VdVxnud9CWtmdYqrQBWoAkTgBJwL+UMBM8UYJzNzWTM7/wDsi0tnAt+tEgAAAABJRU5ErkJggg==" /></span
+                  ><small>+1</small></span
+                ><time>今天 10:24</time>
+              </summary>
+              <div class="row">
+                <button class="pick" aria-label="选择GitHub · HubTab" aria-pressed="false">
+                  <span class="fav" style="--c: #343845" title="github.com"
+                    ><b>G</b
+                    ><img
+                      alt=""
+                      src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAb1BMVEX///8kKS74+PgsMTY+Q0f8/Pzw8PGRk5ZNUVXr6+xDSEzCxMUpLjLV1tYuMzc/Q0i3ubuUl5lbX2NTV1uLjpFKTlKxs7Xh4uOFh4rn5+h3en1vcnZ9gIPc3d6/wcJzd3o3PECmqKpjZ2rOz9CfoaRP5W5KAAABU0lEQVQ4jW1T7aKCIAzdEEUTSUuzLMtuvf8zXtiQVDx/lJ3DvgEIEPU9l1rL/F4LiFEMCQYkj2JDC6VxhaRJl3x2xgin7MePMuYRD7cQftrjrcL7ELk9nNt8yXXtyRm5mquzXADKA6LpzgZRlgBPZ1WO7yn/yrmqyGdGn95Zjav2hbNghZHMV3uNG3DZCigEmhRq+pmyrUAcifj4CO+49xciWqAe6p3pCJrNH1ATp5gH6KghQLrDnoB8GxaYPYFkhpONipjrl+wI61hQ8tB5EvYb4eTL5Ebhd8u/2f4EYfhvvWJpw9ZJ0LQfb5uxbMKi3pp5xVp30miexZHbRriHvUnojrKt7isXqWRBFQQNF2w3aYCPUl8/EREWzxtuE+pVI/wbkSGp0a51Nyg1F+L5/nel56xXgt+zcMgeC0FK27gdTzVoPXtI9DBuO2tRhJj94m3/A1GiDZXoM3d5AAAAAElFTkSuQmCC" /></span
+                  ><span class="box"></span></button
+                ><span class="title">GitHub · HubTab</span><small class="end">github.com</small>
+              </div>
+              <div class="row">
+                <button class="pick starred" aria-label="选择Vue.js 文档" aria-pressed="false">
+                  <span class="fav" style="--c: #42b883" title="vuejs.org"
+                    ><b>V</b
+                    ><img
+                      alt=""
+                      src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAllBMVEX///9CuIM1SV4vtHsXNk9DvoU1Rl1Cu4Q0PVs0QFwmsnc1RF09t4E0QlwxRlw3tX59yqUYPVE+U2X2+/g+nXkhOlKvtrs4ZGZBrn8qQFeGkZo6fG4OMEvj5uhZaXc9knXDyMw2WGJApnydpaw5b2nx8/NxfonX7eI7hnHY3N7F5tViwZTk8+yMz66y3sid1rpwxp1SvYxyVPgMAAACJUlEQVRYhe2V21qCQBSFxzDxgIColUVpeSzN4v1frk9xZq8lDA52Wf+dzOxhsza/KPXP74m7njBoatKEtyWpWRpAQTdWw27D4I/aN5rxHdbfjc1Ce+RLRXeo1Fckv2/vW3ICHiD1rftb2R99HRYbwIO0MHmU+seJNPCA+4+rHx608NQzW9NnXf+cmou9J2jA+8jXtwGcKc8QvugDXkJ5AtgabE/rO8xx2jGbm7N8fdY0lzpTTHCn7/CJOb6aHsIwXw5NA61XTPBTQoIU/DcY5fywOIcRvkEDHkxpjzkuJIZ0qdRSEmwtMME9zjnDHCWFyUqplYywgwlm9KauMcdNX1p4f5cG+htMcM3vegwt+AmMEkaYQH0Qc71VCZlAUQLGpoQkWJSAgYBQCWkAJQiK9VYlTpRKwFiU0Afg/bdl9VYl8legXALGosQxQZsEjEWJmwoJGJsSVRIwGc4SUmjj9cxeb1OiUgLmG5WQDlCC76r6MyVOD9GploApUeKiBEwAD5ErgRIEZRIwBSUcJGBIiZ6TBAwr0e+7SMCQEkniJAExRCVGOELvwgg1qISP9RUSMA0LrvWkBCRYKQGDSpgRVkvADEtauCQBg0qcRnhRAqZ4QL16UuI4QgcJGPrgn3/MXeBR1hmhJoYYovOPuQuohKsEjCjhLgEjHVxXb0ZZf4SaXIlaEjD5v5vb/1g5ByXqSsBE9SVg9t61I9Rk9SVg1ldI8Of4Acs0JrpIAH5OAAAAAElFTkSuQmCC" /></span
+                  ><span class="box"></span></button
+                ><span class="title">Vue.js 文档</span><small class="end">vuejs.org</small>
+              </div>
+              <div class="row">
+                <button class="pick" aria-label="选择TypeScript Handbook" aria-pressed="false">
+                  <span class="fav" style="--c: #3178c6" title="typescriptlang.org"
+                    ><b>T</b
+                    ><img
+                      alt=""
+                      src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAKlBMVEUudMAwecgweMgxeMb+//8cbsIsdcVsnNXp8fklcsTG1+2qxeWKsN1Qi85F6xzDAAAAA3RSTlMIsFKVxQsGAAABm0lEQVRYhe2X2ZKEIAxFbelsQP7/d4fNXWyRp6kyvjQ0OXWD11AMwzCMH/MoPuOQ4mF6QnTmJ8LYk2/M2CcgSujLN+YFvIAX8AJewD8GoAgAiAhWAAinUZYLGCXyRKoIcgYQtWfhFFM6OZ6izB0A9D0LprAY1G4mHZwAoA4Q4m8PQHSX3wqAST/HTWGuAFBdDlsWl6GKlnSncZ16x6eAgEAJT1HCJGkoszQPghjdIERnb2FXCtPkF/AZME+YYoMKQGoAD/uljQBWwO3SmyVMmxg238gGcVPB8hrDiyCDvwAHBWZtpIiQa8BBQZjyays6hUvAUUGErj8mJmhUEG26FsEqjQqiS9UvKmzeygYFESG4FELSqiD/BVMh7gJQU5ARfl3DbQU4/8TS264ABwVCi4UnT1lsUBBkW6+SerxxD/Yg1h36UzgSfOlWsdvUAdWGwjx7KVfQ2g8eO/EAYPPjW4haeQVQy6vvmT1e98Rg+hRL5wjnaty/dFJ6Mktjq1z7MB7hsG1ekMe4mf80XjwRd+Ye+6++/Zfvzuv/H5vKOz0CRyQOAAAAAElFTkSuQmCC" /></span
+                  ><span class="box"></span></button
+                ><span class="title">TypeScript Handbook</span><small class="end">typescriptlang.org</small>
+              </div>
+              <div class="row">
+                <button class="pick" aria-label="选择Vite · 构建工具" aria-pressed="false">
+                  <span class="fav" style="--c: #9e63ed" title="vite.dev"
+                    ><b>V</b
+                    ><img
+                      alt=""
+                      src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBwgHBgkIBwgKCgkLDRYPDQwMGBsgFRAWIB0lIiAdHyskKDQiIyYxJyolLT0tMS81Rjo6Iys/RD04OjQ5OjcBCgoKDgwNGg8QGzAmHyU1NTg3Ny0vMDUtNy0tLS0xLy43Ky8tLS0vNy8tNy01KzEuLS0rNy8vMi4tNzc1Ny03L//AABEIAC4AMAMBEQACEQEDEQH/xAAbAAABBQEBAAAAAAAAAAAAAAAHAAMEBQYCAf/EAC8QAAIBAwIFAgMJAQAAAAAAAAECAwAEBRFBBhIhMVFSYTJx8CIjQoGRscHR4Qf/xAAaAQABBQEAAAAAAAAAAAAAAAACAAMEBQYB/8QAKREAAgICAQIEBgMAAAAAAAAAAQIAAwQREiExBUHR8BMyUWGBoRRCkf/aAAwDAQACEQMRAD8AL3EWZhweMkvJvtN8MUe7vsPrapWJitk2hB+fsI5VWbG0IFLqS4yN5LeXjmSaVuZmP12rbIqVIK0HQS16KOIngi0pcoJMkRqBTZMYtbQlpg8VLmMhHaxdAesj+hdzUXKyFx6y59mUlvK2ziIX7eFLa3igiBEcSBFB8AaCse7F2LHuZLHSBfiviCXPZZpeV1tYSUgjOw3J9z/Q2ra4GEuLTr+x7+/tLimkVprzlakpA+E1JKwiseVgwoCNQCJ6TpXIxYuxCjwVDjrDCxSJdQNNcAPK3MNQfT+X761lvEmttvIKnQ7ev5lfw4mX63lqzBVuYSxOgAYamq81OOuj/k7ox+gnJFyd/BjLGa8um5Yol1Pk+APc07TS11grTuYSKXbiIFJphc3U9wI1iEsjOI17LqddBW2VeCBd70Ja60NRpmFGBG2jLDm7UY6SFdaqzR8E8LnL363NwGFnbsCx9bdwo/n/AGq3xLxD+PXwX5j+h9fSM13l+ohdrIRQQ/8AReIZshmXxsaSJa2blSCD95Ju3y2H671sPCMJaqfin5m/Q+nrLXFpCpy8zM6kxC9VIFWJXrHWE5L8x6V3WpAyLOAlxw9h58xfJbQ9AerueyLuah5eUuPWXPszPu75FvBe3nDFYWcGPs4rW1TlijGgHn3PvWNtta1y7dzLNVCjiJIpuFFSijN5GktpNHIoZGjYMp7EaUdZKuCJ0HRgFxttLeXMdvboZJZG5VUbmt9c61qWY6AjWcWY8Vhq4awkWEx6wro076NNIPxHx8htWJzMpsmzl5eUGikVLod5bVEj0VKKKlFOZF542XtqCK6Do7imS4E4VXDRNeXTRy3kmqqU15Y19tdz5q38U8QOQfhp0Ufsw7CC2xNfVPAipRT/2Q==" /></span
+                  ><span class="box"></span></button
+                ><span class="title">Vite · 构建工具</span><small class="end">vite.dev</small>
+              </div>
+              <div class="row">
+                <button class="pick" aria-label="选择Node.js API" aria-pressed="false">
+                  <span class="fav" style="--c: #679b41" title="nodejs.org"><b>N</b></span
+                  ><span class="box"></span></button
+                ><span class="title">Node.js API</span><small class="end">nodejs.org</small>
+              </div>
+              <div class="row">
+                <button class="pick" aria-label="选择ESLint 配置指南" aria-pressed="false">
+                  <span class="fav" style="--c: #5141bd" title="eslint.org"
+                    ><b>E</b
+                    ><img
+                      alt=""
+                      src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAAsSAAALEgHS3X78AAACiElEQVQ4EaVTzU8TURCf2tJuS7tQtlRb6UKBIkQwkRRSEzkQgyEc6lkOKgcOph78Y+CgjXjDs2i44FXY9AMTlQRUELZapVlouy3d7kKtb0Zr0MSLTvL2zb75eL838xtTvV6H/xELBptMJojeXLCXyobnyog4YhzXYvmCFi6qVSfaeRdXdrfaU1areV5KykmX06rcvzumjY/1ggkR3Jh+bNf1mr8v1D5bLuvR3qDgFbvbBJYIrE1mCIoCrKxsHuzK+Rzvsi29+6DEbTZz9unijEYI8ObBgXOzlcrx9OAlXyDYKUCzwwrDQx1wVDGg089Dt+gR3mxmhcUnaWeoxwMbm/vzDFzmDEKMMNhquRqduT1KwXiGt0vre6iSeAUHNDE0d26NBtAXY9BACQyjFusKuL2Ry+IPb/Y9ZglwuVscdHaknUChqLF/O4jn3V5dP4mhgRJgwSYm+gV0Oi3XrvYB30yvhGa7BS70eGFHPoTJyQHhMK+F0ZesRVVznvXw5Ixv7/C10moEo6OZXbWvlFAF9FVZDOqEABUMRIkMd8GnLwVWg9/RkJF9sA4oDfYQAuzzjqzwvnaRUFxn/X2ZlmGLXAE7AL52B4xHgqAUqrC1nSNuoJkQtLkdqReszz/9aRvq90NOKdOS1nch8TpL555WDp49f3uAMXhACRjD5j4ykuCtf5PP7Fm1b0DIsl/VHGezzP1KwOiZQobFF9YyjSRYQETRENSlVzI8iK9mWlzckpSSCQHVALmN9Az1euDho9Xo8vKGd2rqooA8yBcrwHgCqYR0kMkWci08t/R+W4ljDCanWTg9TJGwGNaNk3vYZ7VUdeKsYJGFNkfSzjXNrSX20s4/h6kB81/271ghG17l+rPTAAAAAElFTkSuQmCC" /></span
+                  ><span class="box"></span></button
+                ><span class="title">ESLint 配置指南</span><small class="end">eslint.org</small>
+              </div>
+              <div class="row">
+                <button class="pick" aria-label="选择pnpm 工作空间" aria-pressed="false">
+                  <span class="fav" style="--c: #edaa33" title="pnpm.io"
+                    ><b>p</b
+                    ><img
+                      alt=""
+                      src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA+klEQVRYhe2WsU3EQBBF3+ysLDLohOvgjtSyHBFTy10FXAlHDiQugHMH0IHpADKEvLPEJJ4lQE72x09/n7TS18j3I0eDa5xc3HLz9cSZTF7iAryhnCxx73UG4SGasBHYejCAwBZZZgxEZ64ksPP6Moyh5OH/TBWoAlVgdYHV4+za7/R9vzjDADnn8flu2FvgpaDysPoXVIEqUAVWF4h/gXPOo8eIyGuOfGTDZQNM0rbtRlUvPXgYhrHrup2ILK5hSumzaZoppeQeuqr6HlX1KCIlR6mEENx5VdVxnud9CWtmdYqrQBWoAkTgBJwL+UMBM8UYJzNzWTM7/wDsi0tnAt+tEgAAAABJRU5ErkJggg==" /></span
+                  ><span class="box"></span></button
+                ><span class="title">pnpm 工作空间</span><small class="end">pnpm.io</small>
+              </div>
+              <div class="row">
+                <button class="pick" aria-label="选择JavaScript 参考" aria-pressed="false">
+                  <span class="fav" style="--c: #e5be34" title="developer.mozilla.org"
+                    ><b>J</b
+                    ><img
+                      alt=""
+                      src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAZlBMVEUVFBr///8AAAD5+Pm7uruBgYO/v78AAATQ0NAAAAfMzMwREBbCwsPz8/QAAAvl5ea1tLZsbG7d3d2YmJrr6+upqapQT1KgoKKSkpMkJClHRkoKCBF3d3liYmSIiIo1NTkeHSMuLTLnF9JGAAABtUlEQVRYhe3W246DIBAGYJy2aAGtrT3T4/u/5DIgMGTTOslm75xEqwS+xl8UhZhrrrn+sSBWbqp/N30Zr1z1jWqG1L1eNUoZqVTDEOyxcnVwm0y9YedOTet2DABw7GLrdsvYW2s0b1xgj2NvFIAHArBgAfaJnberAmjc2Y4JwOD/jQIasGngAphXUwBrvJ7qzQNCXo8CAONO9sADQl62BPx95QIhLwp0dwSOlgXEvCgAPU4MECxgzKu4BGjDMQsA6fMSBLBXPzE6JhDyogCcqjCQA8S8CmDjDhUTiHkRQF/QXNVMYMyLAHD2V6BZQMqLAmFiCBaQ8spAmBhnLhDzykCNB9VFswD9inllwD9Im3A7JoGcFwGw6cQFUl4J6PDdWF0tCyB5JQCW7rcdn4kpgOSVARzUMwGSVwTCGnHvmEDOKwJ+jYiDpgCaVwJwjTBMwD9IbewcgDeatzUTIHlFYEgTYxoo8opAWCMECyjyigA2PbjAhuQVgN6/YYVmAbrIawRMmtrTQJnXCJCJIcZ58hk4GWlyZ3s3Uh7cZp46dVlKqb5kUH5C2fhVpcsuH8fPNddcf6ofl3MSWQ4aPYYAAAAASUVORK5CYII=" /></span
+                  ><span class="box"></span></button
+                ><span class="title">JavaScript 参考</span><small class="end">developer.mozilla.org</small>
+              </div>
+            </details>
+            <details open>
+              <summary>
+                <svg
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  fill="none"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="m6 9 6 6 6-6" /></svg
+                ><button class="pick" aria-label="选择设计参考" aria-pressed="false">
+                  <span class="mosaic"
+                    ><i style="background: #ec674d"></i><i style="background: #414249"></i
+                    ><i style="background: #21b8d4"></i><i style="background: #ff4785"></i></span
+                  ><span class="box"></span></button
+                ><span class="title">设计参考</span><small>4 个标签</small
+                ><span class="stack"
+                  ><span class="fav" style="--c: #ec674d" title="figma.com"><b>F</b></span
+                  ><span class="fav" style="--c: #414249" title="notion.so"><b>设</b></span
+                  ><span class="fav" style="--c: #21b8d4" title="tailwindcss.com"><b>T</b></span
+                  ><span class="fav" style="--c: #ff4785" title="storybook.js.org"><b>S</b></span></span
+                ><time>昨天 16:52</time>
+              </summary>
+              <div class="row">
+                <button class="pick starred" aria-label="选择Figma · 组件库" aria-pressed="false">
+                  <span class="fav" style="--c: #ec674d" title="figma.com"><b>F</b></span
+                  ><span class="box"></span></button
+                ><span class="title">Figma · 组件库</span><small class="end">figma.com</small>
+              </div>
+              <div class="row">
+                <button class="pick" aria-label="选择设计评审记录" aria-pressed="false">
+                  <span class="fav" style="--c: #414249" title="notion.so"><b>设</b></span
+                  ><span class="box"></span></button
+                ><span class="title">设计评审记录</span><small class="end">notion.so</small>
+              </div>
+              <div class="row">
+                <button class="pick" aria-label="选择Tailwind CSS 色板" aria-pressed="false">
+                  <span class="fav" style="--c: #21b8d4" title="tailwindcss.com"><b>T</b></span
+                  ><span class="box"></span></button
+                ><span class="title">Tailwind CSS 色板</span><small class="end">tailwindcss.com</small>
+              </div>
+              <div class="row">
+                <button class="pick" aria-label="选择Storybook · 组件示例" aria-pressed="false">
+                  <span class="fav" style="--c: #ff4785" title="storybook.js.org"><b>S</b></span
+                  ><span class="box"></span></button
+                ><span class="title">Storybook · 组件示例</span><small class="end">storybook.js.org</small>
+              </div>
+            </details>
+            <details open>
+              <summary>
+                <svg
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  fill="none"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="m6 9 6 6 6-6" /></svg
+                ><button class="pick" aria-label="选择12月11日 20:21" aria-pressed="false">
+                  <span class="mosaic"
+                    ><i style="background: #2496ed"></i><i style="background: #d84031"></i
+                    ><i style="background: #376c92"></i></span
+                  ><span class="box"></span></button
+                ><span class="title">12月11日 20:21</span><small>3 个标签</small
+                ><span class="stack"
+                  ><span class="fav" style="--c: #2496ed" title="hub.docker.com"><b>D</b></span
+                  ><span class="fav" style="--c: #d84031" title="redis.io"><b>R</b></span
+                  ><span class="fav" style="--c: #376c92" title="postgresql.org"><b>P</b></span></span
+                ><time></time>
+              </summary>
+              <div class="row">
+                <button class="pick" aria-label="选择Docker Hub" aria-pressed="false">
+                  <span class="fav" style="--c: #2496ed" title="hub.docker.com"><b>D</b></span
+                  ><span class="box"></span></button
+                ><span class="title">Docker Hub</span><small class="end">hub.docker.com</small>
+              </div>
+              <div class="row">
+                <button class="pick" aria-label="选择Redis 文档" aria-pressed="false">
+                  <span class="fav" style="--c: #d84031" title="redis.io"><b>R</b></span
+                  ><span class="box"></span></button
+                ><span class="title">Redis 文档</span><small class="end">redis.io</small>
+              </div>
+              <div class="row">
+                <button class="pick" aria-label="选择PostgreSQL" aria-pressed="false">
+                  <span class="fav" style="--c: #376c92" title="postgresql.org"><b>P</b></span
+                  ><span class="box"></span></button
+                ><span class="title">PostgreSQL</span><small class="end">postgresql.org</small>
+              </div>
+            </details>
+          </div>
+          <div class="dock" hidden>
+            <button title="取消选择" aria-label="取消选择">
+              <svg
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                fill="none"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg></button
+            ><span></span
+            ><button title="收藏或取消收藏" aria-label="收藏或取消收藏">
+              <svg
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                fill="none"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"
+                />
+              </svg></button
+            ><button title="移除所选示例" aria-label="移除所选示例">
+              <svg
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                fill="none"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M10 11v6" />
+                <path d="M14 11v6" />
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+                <path d="M3 6h18" />
+                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+              </svg>
+            </button>
+          </div>
+        </main>
+      </div>
+      <div class="right">
+        <div class="tabs"><span>本窗口</span>历史记录</div>
+        <div class="window">窗口 1　<small>当前</small><small class="end">收纳整窗</small></div>
+        <div class="live">
+          <div class="site">
+            <i class="badge" style="--shade: #e2e2e9">P</i>
+            <div>Penpot · 设计稿<small class="end">design.penpot.app</small></div>
+          </div>
+          <div class="site">
+            <i class="badge" style="--shade: #dae0e6">G</i>
+            <div>GitHub · HubTab<small class="end">github.com</small></div>
+          </div>
+          <div class="site">
+            <i class="badge" style="--shade: #e3e1ff">M</i>
+            <div>Material Design 3<small class="end">m3.material.io</small></div>
+          </div>
+          <div class="site">
+            <i class="badge" style="--shade: #f6f0ba">C</i>
+            <div>Chrome 标签组文档<small class="end">developer.chrome.com</small></div>
+          </div>
+        </div>
+        <div class="window">窗口 2<small class="end">收纳整窗</small></div>
+        <div class="other">
+          <div class="site">
+            <i class="badge" style="--shade: #c3f3e1">W</i>
+            <div>WXT 浏览器扩展框架<small class="end">wxt.dev</small></div>
+          </div>
+          <div class="site">
+            <i class="badge" style="--shade: #c3f3e1">V</i>
+            <div>Vue.js 组合式 API<small class="end">vuejs.org</small></div>
+          </div>
+          <div class="site">
+            <i class="badge" style="--shade: #ffdad3">L</i>
+            <div>Lucide 图标库<small class="end">lucide.dev</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      (function () {
+        const root = document.getElementById("hubtab");
+        const find = (q) => root.querySelector(q);
+        const groups = find(".groups"),
+          dock = find(".dock");
+        root.querySelectorAll("img").forEach((img) => {
+          const show = () => {
+            if (img.naturalWidth) img.parentElement.classList.add("loaded");
+          };
+          img.addEventListener("load", show);
+          show();
+        });
+        let mode = "",
+          selected = new Set();
+        function render() {
+          if (!selected.size) mode = "";
+          root.classList.toggle("pages", mode === "pages");
+          root.classList.toggle("sets", mode === "sets");
+          groups.querySelectorAll(".pick").forEach((btn) => {
+            const group = btn.parentElement.tagName === "SUMMARY";
+            btn.disabled = !!mode && group !== (mode === "sets");
+            btn.setAttribute("aria-pressed", String(selected.has(btn)));
+            (group ? btn.closest("details") : btn.parentElement).classList.toggle(
+              "chosen",
+              selected.has(btn),
+            );
+          });
+          dock.hidden = !selected.size;
+          dock.querySelector("span").textContent =
+            "已选 " + selected.size + (mode === "sets" ? " 个组" : " 个网页");
+          dock.children[2].classList.toggle(
+            "gold",
+            [...selected].every((b) => b.classList.contains("starred")),
+          );
+        }
+        function clear() {
+          selected.clear();
+          render();
+        }
+        groups.addEventListener("click", (e) => {
+          const row = e.target.closest(".row");
+          const btn = e.target.closest(".pick") || (row && mode === "pages" && row.querySelector(".pick"));
+          if (!btn || btn.disabled) return;
+          e.preventDefault();
+          mode = row ? "pages" : "sets";
+          if (selected.has(btn)) selected.delete(btn);
+          else selected.add(btn);
+          render();
+        });
+        dock.children[0].onclick = clear;
+        dock.children[2].onclick = () => {
+          const add = ![...selected].every((b) => b.classList.contains("starred"));
+          selected.forEach((b) => b.classList.toggle("starred", add));
+          render();
+        };
+        dock.children[3].onclick = () => {
+          selected.forEach((btn) => {
+            const group = btn.closest("details");
+            if (mode === "sets") group.remove();
+            else {
+              btn.parentElement.remove();
+              const rows = group.querySelectorAll(".row");
+              if (!rows.length) {
+                group.remove();
+                return;
+              }
+              group.querySelector("summary small").textContent = rows.length + " 个标签";
+              const icons = Array.from(rows, (r) => r.querySelector(".fav"));
+              group.querySelector(".stack").replaceChildren(...icons.map((icon) => icon.cloneNode(true)));
+              const tiles = icons.slice(0, 4).map((icon) => {
+                const tile = document.createElement("i");
+                tile.style.background = icon.style.getPropertyValue("--c");
+                return tile;
+              });
+              group.querySelector(".mosaic").replaceChildren(...tiles);
+            }
+          });
+          clear();
+          refresh();
+        };
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") clear();
+        });
+        root.querySelector(".left-toggle").onclick = () => root.classList.toggle("narrow");
+        root.querySelector(".right-toggle").onclick = () => root.classList.toggle("closed");
+        const fold = root.querySelector(".fold");
+        const sort = root.querySelector(".sort");
+        function updateLabel() {
+          fold.querySelector("span").textContent = groups.querySelector("details[open]")
+            ? "全部折叠"
+            : "全部展开";
+        }
+        groups.addEventListener("toggle", updateLabel, true);
+        fold.addEventListener("click", () => {
+          const expand = !groups.querySelector("details[open]");
+          groups.querySelectorAll("details").forEach((group) => {
+            group.open = expand;
+          });
+          updateLabel();
+        });
+        sort.addEventListener("click", () => {
+          const items = Array.from(groups.querySelectorAll("details"));
+          items.reverse().forEach((group) => groups.appendChild(group));
+          const label = sort.querySelector("span");
+          label.textContent = label.textContent.includes("↓") ? "收纳时间 ↑" : "收纳时间 ↓";
+        });
+        const sw = find(".switch");
+        const tag = document.createElement("div");
+        tag.className = "hint";
+        tag.hidden = true;
+        root.append(tag);
+        let current;
+        function hide() {
+          tag.hidden = true;
+          current = null;
+        }
+        function show(el) {
+          current = el;
+          const r = el.querySelector("b").getBoundingClientRect(),
+            p = root.getBoundingClientRect();
+          tag.textContent = el.getAttribute("aria-label");
+          tag.style.cssText = el.style.cssText;
+          tag.hidden = false;
+          tag.style.right = p.right - r.right - root.scrollLeft + "px";
+          tag.style.top = r.top - p.top + root.scrollTop + 8 + "px";
+        }
+        function marker(spec) {
+          const el = document.createElement("button");
+          el.className = "rail";
+          el.setAttribute("aria-label", spec[1]);
+          el.style.setProperty("--tone", spec[2]);
+          const b = document.createElement("b");
+          b.textContent = spec[1][0];
+          el.append(b);
+          el.onmouseenter = el.onfocus = () => show(el);
+          el.onmouseleave = el.onblur = hide;
+          el.onclick = () => show(el);
+          return el;
+        }
+        const data = [
+          [[1, "代码仓库", "#708cde"], [2, "前端开发", "#36ad91"], [4, "构建工具", "#a681dc"], [1]],
+          [
+            [2, "设计参考", "#df8298"],
+            [2, "组件库", "#d59739"],
+          ],
+          [[3, "数据库", "#6096c1"]],
+        ];
+        groups.querySelectorAll("details").forEach((d, i) => {
+          const rows = [...d.querySelectorAll(".row")];
+          const body = document.createElement("div");
+          body.className = "collection";
+          d.append(body);
+          data[i].forEach((spec) => {
+            const run = document.createElement("div");
+            run.className = "run";
+            body.append(run);
+            run.dataset.name = spec[1] || "";
+            run.style.setProperty("--tone", spec[2] || "transparent");
+            if (spec[1]) run.append(marker(spec));
+            rows.splice(0, spec[0]).forEach((row) => {
+              run.append(row);
+            });
+          });
+        });
+        Array.from(sw.children).forEach((icon, i) => {
+          const btn = document.createElement("button");
+          btn.setAttribute("aria-label", i ? "网格" : "列表");
+          btn.title = i ? "网格" : "列表";
+          icon.replaceWith(btn);
+          btn.append(icon);
+          btn.onclick = () => {
+            hide();
+            root.classList.toggle("tiles", !!i);
+            refresh();
+            Array.from(sw.children).forEach((b) => {
+              b.firstElementChild.classList.toggle("active", b === btn);
+              b.setAttribute("aria-pressed", String(b === btn));
+            });
+          };
+        });
+        groups.addEventListener("scroll", hide);
+        root.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") hide();
+        });
+        // List and grid reuse the same rows. Folding never changes selection or source order.
+        const runs = [...groups.querySelectorAll(".run")];
+        runs[2].classList.add("packed");
+        function refresh() {
+          for (const run of runs) {
+            const rows = [...run.querySelectorAll(".row")];
+            run.querySelectorAll(".strip,.qty,.back").forEach((el) => el.remove());
+            const name = run.dataset.name,
+              many = rows.length > 1,
+              packed = many && run.classList.contains("packed");
+            const last = rows.at(-1);
+            rows.forEach((row, i) => {
+              row.classList.toggle("behind", packed && row !== last);
+              row.classList.toggle("front", packed && row === last);
+              if (!row.querySelector(".shot")) {
+                const shot = document.createElement("div");
+                shot.className = "shot";
+                shot.setAttribute("aria-hidden", "true");
+                const domain = row.querySelector("small").textContent;
+                const title = row.querySelector(".title").textContent.split(" · ")[0];
+                const logo = row.querySelector(".fav").cloneNode(true);
+                const c = logo.style.getPropertyValue("--c");
+                shot.style.setProperty("--brand", c);
+                const hero = document.createElement("strong");
+                hero.textContent = title;
+                const caption = document.createElement("span");
+                caption.textContent = domain;
+                shot.append(caption, logo, hero);
+                if (domain.includes("notion")) {
+                  shot.classList.add("empty");
+                  hero.textContent = "暂无预览";
+                } else if (domain.includes("docker")) {
+                  shot.classList.add("pending");
+                  hero.textContent = "正在加载…";
+                } else if (/github|vite|eslint|redis/.test(domain)) shot.classList.add("dark");
+                else if (domain.includes("figma")) shot.classList.add("og");
+                row.append(shot);
+              }
+              if (!name) return;
+              function button(cls, label) {
+                const b = document.createElement("button");
+                b.className = cls;
+                b.textContent = label;
+                if (!many) b.disabled = true;
+                else {
+                  b.setAttribute("aria-expanded", String(!packed));
+                  b.setAttribute(
+                    "aria-label",
+                    (packed ? "展开" : "收起") + name + "，共" + rows.length + "个网页",
+                  );
+                  b.onclick = (e) => {
+                    e.stopPropagation();
+                    run.classList.toggle("packed");
+                    refresh();
+                    const target = (packed ? rows[0] : last).querySelector(".strip");
+                    if (!e.detail) target.focus({ preventScroll: true });
+                    target.scrollIntoView({ block: "nearest" });
+                  };
+                }
+                row.append(b);
+              }
+              button("strip", name);
+              if (packed && row === last) {
+                rows.slice(0, Math.min(2, rows.length - 1)).forEach((source) => {
+                  const back = document.createElement("div");
+                  back.className = "back";
+                  back.append(
+                    source.querySelector(".shot").cloneNode(true),
+                    source.querySelector(".fav").cloneNode(true),
+                  );
+                  row.append(back);
+                });
+                button("qty", "+" + (rows.length - 1));
+              }
+            });
+          }
+        }
+        refresh();
+        sw.children[0].setAttribute("aria-pressed", "true");
+        // Space editing is local to this preview.
+        const editor = document.createElement("dialog");
+        editor.setAttribute("aria-label", "编辑空间");
+        editor.innerHTML =
+          '<form><h3>编辑空间</h3><label>空间名称</label><div class="formline"><i class="badge"></i><input maxlength="24" required aria-label="空间名称"></div><fieldset><legend>空间颜色</legend></fieldset><footer><button type="button">取消</button><button>保存</button></footer></form>';
+        root.append(editor);
+        let editing, shade;
+        const field = editor.querySelector("input"),
+          badge = editor.querySelector(".badge");
+        const palette = ["#b0c6ff", "#ffdae6", "#c3f3e1", "#fdeadb", "#e3e1ff", "#d6eeff", "#e2e2e9"];
+        function preview() {
+          badge.textContent = Array.from(field.value.trim())[0] || "·";
+          badge.style.setProperty("--shade", shade);
+          editor
+            .querySelectorAll(".swatch")
+            .forEach((el, i) => el.setAttribute("aria-pressed", String(shade === palette[i])));
+        }
+        palette.forEach((color, i) => {
+          const el = document.createElement("button");
+          el.type = "button";
+          el.className = "swatch";
+          el.style.background = color;
+          el.setAttribute("aria-label", ["蓝", "粉", "绿", "橙", "紫", "青", "灰"][i]);
+          el.onclick = () => {
+            shade = color;
+            preview();
+          };
+          editor.querySelector("fieldset").append(el);
+        });
+        field.oninput = preview;
+        editor.querySelector("footer button").onclick = () => editor.close();
+        editor.querySelector("form").onsubmit = (e) => {
+          e.preventDefault();
+          const value = field.value.trim();
+          if (!value) return;
+          editing.querySelector("span").textContent = value;
+          const icon = editing.querySelector(".badge");
+          icon.style.setProperty("--shade", shade);
+          icon.textContent = badge.textContent;
+          editing.lastElementChild.setAttribute("aria-label", "编辑空间 " + value);
+          if (editing.classList.contains("active")) find("header b").textContent = value;
+          editor.close();
+        };
+        root.querySelectorAll(".spaces .nav").forEach((nav) => {
+          const edit = document.createElement("button");
+          edit.className = "edit";
+          edit.textContent = "•••";
+          edit.setAttribute("aria-label", "编辑空间 " + nav.querySelector("span").textContent);
+          nav.append(edit);
+          edit.onclick = () => {
+            editing = nav;
+            field.value = nav.querySelector("span").textContent;
+            shade = nav.querySelector(".badge").style.getPropertyValue("--shade").trim();
+            preview();
+            editor.showModal();
+          };
+        });
+      })();
+    </script>
+    <style>
+      #hubtab {
+        position: relative;
+      }
+      #hubtab .run {
+        position: relative;
+        padding-left: 30px;
+      }
+      #hubtab .run:not(:has(.row)),
+      #hubtab .row > .rail,
+      #hubtab.tiles .run > .rail {
+        display: none;
+      }
+      #hubtab .row {
+        padding-left: 3px;
+      }
+      #hubtab button.rail {
+        position: absolute;
+        left: 2px;
+        top: 0;
+        bottom: 0;
+        width: 26px;
+        padding: 0;
+        justify-content: center;
+        color: var(--tone);
+        cursor: help;
+      }
+      #hubtab .rail:before {
+        content: "";
+        position: absolute;
+        top: 20px;
+        bottom: 20px;
+        left: 12px;
+        width: 11px;
+        border: 1.5px solid;
+        border-right: none;
+        border-radius: 4px 0 0 4px;
+      }
+      #hubtab .run:not(:has(.row ~ .row)) .rail:before,
+      #hubtab.tiles .rail:before {
+        top: 50%;
+        height: 1.5px;
+        border: 0;
+        background: currentColor;
+        border-radius: 2px;
+        width: 13px;
+      }
+      #hubtab .rail b,
+      #hubtab .hint {
+        background: color-mix(in srgb, var(--tone) 21%, white);
+        color: color-mix(in srgb, var(--tone) 57%, #161b30);
+        border-radius: 4px;
+      }
+      #hubtab .rail b {
+        position: relative;
+        width: 16px;
+        height: 16px;
+        font: 500 11px/16px system-ui;
+      }
+      #hubtab .hint {
+        position: absolute;
+        pointer-events: none;
+        transform: translateY(-50%);
+        font-size: 12px;
+        line-height: 23px;
+        padding: 0 8px;
+        background: color-mix(in srgb, var(--tone) 13%, white);
+        z-index: 1;
+      }
+      /* Project token snapshot above supports file:// before the design package is built. */
+      #hubtab {
+        height: 100dvh;
+        font-family: var(--hub-type-body-medium-font);
+      }
+      #hubtab .workspace {
+        height: 100%;
+        min-height: 0;
+        grid-template-columns: clamp(168px, 15vw, 280px) minmax(0, 1fr);
+        background: var(--hub-color-surface);
+      }
+      #hubtab aside {
+        overflow: auto;
+        background: var(--hub-color-surface-container-low);
+      }
+      #hubtab .right {
+        width: 20%;
+        max-width: 350px;
+        overflow: auto;
+      }
+      #hubtab main {
+        padding-inline: var(--hub-spacing-6);
+      }
+      #hubtab .hint {
+        height: 16px;
+        line-height: 16px;
+        font-size: 11px;
+        font-weight: 500;
+        padding-inline: 5px;
+        white-space: nowrap;
+        background: color-mix(in srgb, var(--tone) 21%, white);
+        animation: extend 0.17s ease-out;
+      }
+      @keyframes extend {
+        from {
+          clip-path: inset(0 0 0 calc(100% - 16px) round 4px);
+        }
+        to {
+          clip-path: inset(0 round 4px);
+        }
+      }
+      #hubtab .row {
+        font-size: var(--hub-type-body-medium-size);
+      }
+      #hubtab .row :is(.strip, .qty, .shot, .back) {
+        display: none;
+      }
+      #hubtab .switch button {
+        padding: 0;
+      }
+      #hubtab.tiles .collection {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 256px), 1fr));
+        gap: var(--hub-spacing-4);
+        padding: 16px 1px;
+      }
+      #hubtab.tiles .run:has(.row) {
+        display: contents;
+      }
+      #hubtab.tiles .row {
+        --inset: 0px;
+        position: relative;
+        display: grid;
+        grid-template-columns: 24px minmax(0, 1fr);
+        grid-template-rows: auto 20px 18px;
+        align-content: start;
+        gap: 2px 10px;
+        padding: 0 0 12px;
+        isolation: isolate;
+        background: transparent;
+      }
+      #hubtab.tiles .row.behind {
+        display: none;
+      }
+      #hubtab.tiles .row:before {
+        content: "";
+        position: absolute;
+        inset: 0 0 0 var(--inset);
+        border: 1px solid color-mix(in srgb, var(--hub-color-outline-variant) 55%, transparent);
+        border-radius: var(--hub-corner-medium);
+        background: var(--hub-color-surface-container-lowest);
+        z-index: -1;
+      }
+      #hubtab.tiles .row.chosen:before {
+        background: var(--hub-color-container-primary);
+      }
+      #hubtab.tiles .row:after {
+        content: "";
+        grid-area: 1/1/2/-1;
+        aspect-ratio: 16/9;
+        width: 100%;
+        margin-bottom: 10px;
+        pointer-events: none;
+      }
+      #hubtab.tiles .row > .pick {
+        grid-area: 2/1/4/2;
+        margin-left: calc(var(--inset) + 12px);
+      }
+      #hubtab.tiles .row > .title,
+      #hubtab.tiles .row > small {
+        margin: 0 10px 0 calc(var(--inset) + 12px);
+        text-overflow: ellipsis;
+        overflow: hidden;
+      }
+      #hubtab.tiles .row > .title {
+        grid-area: 2/2;
+      }
+      #hubtab.tiles .row > small {
+        grid-area: 3/2;
+      }
+      #hubtab.tiles .shot {
+        position: absolute;
+        inset: 26px 1px 64px calc(var(--inset) + 1px);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        background: linear-gradient(150deg, white, color-mix(in srgb, var(--brand) 16%, white));
+        overflow: hidden;
+        color: #22314a;
+        font: 500 17px/1.2 system-ui;
+      }
+      #hubtab.tiles .shot > span:not(.fav) {
+        position: absolute;
+        top: 0;
+        width: 100%;
+        border-bottom: 1px solid #8882;
+        padding: 6px 10px;
+        font: 10px system-ui;
+      }
+      #hubtab.tiles .shot .fav {
+        width: 30px;
+        height: 30px;
+        margin-top: 12px;
+      }
+      #hubtab.tiles .shot.dark {
+        background: radial-gradient(ellipse at bottom right, var(--brand), #141825 75%);
+        color: white;
+      }
+      #hubtab.tiles .shot.og {
+        background: linear-gradient(130deg, #ff987d, #ffd482, #ab99ff);
+      }
+      #hubtab.tiles .shot:is(.pending, .empty) {
+        background: var(--hub-color-surface-container-low);
+        color: #676976;
+        font: 12px system-ui;
+      }
+      #hubtab.tiles .shot:is(.pending, .empty) > span:not(.fav) {
+        display: none;
+      }
+      #hubtab.tiles .run[data-name=""] .shot {
+        top: 1px;
+        border-radius: 11px 11px 0 0;
+      }
+      #hubtab.tiles button.strip {
+        position: absolute;
+        top: 1px;
+        left: calc(50% + var(--inset) / 2);
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 140px;
+        height: 25px;
+        font-size: 12px;
+        color: color-mix(in srgb, var(--tone) 52%, #121629);
+      }
+      #hubtab.tiles .strip:disabled {
+        cursor: default;
+      }
+      #hubtab.tiles .row.front {
+        --inset: 36px;
+      }
+      #hubtab.tiles .back {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 50px;
+        display: flex;
+        align-items: end;
+        padding: 0 0 20px 9px;
+        z-index: -3;
+        border-radius: 12px;
+        background: var(--hub-color-surface-container);
+        overflow: hidden;
+        pointer-events: none;
+      }
+      #hubtab.tiles .back .shot {
+        left: 0;
+        width: 180px;
+        align-items: start;
+        opacity: 0.7;
+        padding-left: 8px;
+      }
+      #hubtab.tiles .back + .back {
+        left: 36px;
+        z-index: -2;
+        background: var(--hub-color-surface-container-low);
+        border-left: 2px solid white;
+      }
+      #hubtab.tiles .row:has(.back + .back) {
+        --inset: 72px;
+      }
+      #hubtab.tiles button.qty {
+        display: block;
+        position: absolute;
+        right: 9px;
+        bottom: 72px;
+        width: 38px;
+        height: 28px;
+        background: #151b32bc;
+        color: white;
+        border-radius: 8px;
+      }
+      #hubtab.tiles .row:has(.strip:hover, .qty:hover) .box {
+        display: none;
+      }
+      #hubtab.tiles .row:has(.strip:hover, .qty:hover) .pick > :first-child {
+        opacity: 1;
+        filter: none;
+      }
+      #hubtab .dock {
+        z-index: 3;
+      }
+      @media (max-width: 950px) {
+        #hubtab .workspace {
+          grid-template-columns: 145px minmax(0, 1fr);
+        }
+        #hubtab main {
+          padding-inline: 12px;
+        }
+      }
+      @media (max-width: 770px) {
+        #hubtab .right {
+          display: none;
+        }
+      }
+      #hubtab.tiles .strip:before,
+      #hubtab.tiles .strip:after {
+        content: "";
+        background: var(--tone);
+        width: 20px;
+        height: 12px;
+        clip-path: polygon(0 50%, 0 42%, 8% 42%, 16% 42%, 100% 42%, 100% 58%, 16% 58%, 8% 58%, 0 58%);
+        transition:
+          transform 0.16s ease,
+          clip-path 0.16s ease;
+      }
+      #hubtab.tiles .strip:after {
+        scale: -1 1;
+      }
+      #hubtab.tiles .strip[aria-expanded="true"]:before {
+        scale: -1 1;
+      }
+      #hubtab.tiles .strip[aria-expanded="true"]:after {
+        scale: 1 1;
+      }
+      #hubtab.tiles
+        .run:has(.strip:enabled:hover, .strip:focus-visible)
+        .strip:is(:hover, :focus-visible):before,
+      #hubtab.tiles
+        .run:has(.strip:enabled:hover, .strip:focus-visible)
+        .strip:is(:hover, :focus-visible):after {
+        clip-path: polygon(0 50%, 30% 0, 36% 10%, 16% 43%, 100% 43%, 100% 57%, 16% 57%, 36% 90%, 30% 100%);
+        transform: translateX(-3px);
+      }
+      #hubtab.tiles .run:has(.strip:enabled:hover, .strip:focus-visible) .strip {
+        color: var(--hub-color-content-on-surface);
+      }
+      #hubtab.tiles .run:has(.strip:enabled:hover, .strip:focus-visible) .strip:before,
+      #hubtab.tiles .run:has(.strip:enabled:hover, .strip:focus-visible) .strip:after {
+        filter: saturate(1.6);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #hubtab.tiles .strip:before,
+        #hubtab.tiles .strip:after {
+          transition: none;
+        }
+      }
+      #hubtab.tiles .row {
+        height: auto;
+      }
+      #hubtab.tiles .row > .pick {
+        align-self: center;
+      }
+      #hubtab.tiles .row .shot .fav {
+        opacity: 1;
+        filter: none;
+      }
+      #hubtab .groups {
+        padding-bottom: 96px;
+      }
+      #hubtab .spaces .nav span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      #hubtab .nav .edit {
+        margin-left: auto;
+        opacity: 0;
+        font-size: 10px;
+      }
+      #hubtab .nav:is(:hover, .active, :focus-within) .edit {
+        opacity: 1;
+      }
+      #hubtab.narrow .nav .edit {
+        display: none;
+      }
+      #hubtab dialog {
+        width: min(380px, 94%);
+        border: none;
+        border-radius: var(--hub-corner-extra-large);
+        padding: 24px;
+        background: var(--hub-color-surface-container-highest);
+        color: inherit;
+      }
+      #hubtab dialog::backdrop {
+        background: #14162242;
+      }
+      #hubtab h3 {
+        margin: 0 0 20px;
+        font-size: 18px;
+      }
+      #hubtab .formline,
+      #hubtab fieldset,
+      #hubtab footer {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 8px 0 18px;
+        border: none;
+        padding: 0;
+      }
+      #hubtab legend {
+        margin-bottom: 10px;
+      }
+      #hubtab dialog input {
+        flex: 1;
+        min-width: 0;
+        font: inherit;
+        border: 1px solid var(--hub-color-outline-variant);
+        border-radius: 8px;
+        padding: 10px;
+      }
+      #hubtab dialog i {
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+      }
+      #hubtab .swatch {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+      }
+      #hubtab .swatch[aria-pressed="true"] {
+        outline: 2px solid var(--hub-color-surface-tint);
+        outline-offset: 2px;
+      }
+      #hubtab footer {
+        justify-content: end;
+        margin: 24px 0 0;
+      }
+      #hubtab footer button {
+        padding: 8px 16px;
+        border-radius: 20px;
+      }
+      #hubtab footer button:last-child {
+        background: var(--hub-color-surface-tint);
+        color: white;
+      }
+      #hubtab.tiles .shot strong {
+        max-width: 90%;
+        text-align: center;
+      }
+      #hubtab.tiles .shot:after {
+        content: "Get started     ↗";
+        background: var(--brand);
+        color: white;
+        padding: 5px 12px;
+        border-radius: 12px;
+        font-size: 9px;
+      }
+      #hubtab.tiles .shot:is(.empty, .pending, .og):after {
+        display: none;
+      }
+      #hubtab.tiles .shot .fav {
+        margin-top: 18px;
+      }
+      #hubtab.tiles .shot {
+        gap: 6px;
+      }
+      #hubtab.tiles .back .shot {
+        padding-left: 8px;
+        align-items: start;
+      }
+      #hubtab.tiles.pages .row:has(.strip:hover, .qty:hover) .box {
+        display: grid;
+      }
+      #hubtab.tiles .row > .pick[aria-pressed="true"] .box {
+        display: grid;
+      }
+      #hubtab .bar {
+        flex-shrink: 0;
+      }
+      #hubtab .spaces .badge {
+        flex: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #hubtab .hint {
+          animation: none;
+        }
+      }
+    </style>
+  </body>
+</html>
