@@ -198,7 +198,7 @@
         }
         #hubtab .workspace {
           flex: 1;
-          min-width: 586px;
+          min-width: 0;
           display: grid;
           grid-template-columns: 155px 1fr;
           grid-template-rows: 61px auto;
@@ -206,7 +206,7 @@
           border: 1px solid #c5c6d0;
           border-radius: 13px;
           overflow: hidden;
-          min-height: 635px;
+
         }
         #hubtab header,
         #hubtab .bar,
@@ -360,34 +360,7 @@
           border-radius: 6px;
         }
         #hubtab .right {
-          width: 22%;
-          min-width: 190px;
-          padding: 12px 10px;
           color: #44464f;
-        }
-        #hubtab .tabs {
-          gap: 14px;
-          padding-bottom: 15px;
-          border-bottom: 1px solid #dcdce5;
-        }
-        #hubtab .tabs span {
-          padding: 5px 9px;
-          background: #e1e2ec;
-          border-radius: 7px;
-          font-weight: 500;
-        }
-        #hubtab .site {
-          padding: 7px 4px;
-          font-size: 12px;
-        }
-        #hubtab .site small {
-          display: block;
-        }
-        #hubtab .window {
-          display: flex;
-          margin: 18px 4px 5px;
-          font-weight: 500;
-          font-size: 12px;
         }
         #hubtab .tools {
           display: flex;
@@ -407,11 +380,10 @@
         }
         #hubtab.narrow .workspace {
           grid-template-columns: 62px 1fr;
-          min-width: 505px;
+
         }
         #hubtab.narrow aside span:not(.mark),
-        #hubtab.narrow aside small,
-        #hubtab.closed .right {
+        #hubtab.narrow aside small {
           display: none;
         }
         #hubtab.narrow .nav {
@@ -488,7 +460,7 @@
           background: #ffdad6;
         }
         #hubtab .workspace {
-          height: 695px;
+
           grid-template-rows: 61px minmax(0, 1fr);
         }
         #hubtab main {
@@ -691,11 +663,9 @@
         @media (max-width: 820px) {
           #hubtab .workspace {
             grid-template-columns: 132px 1fr;
-            min-width: 558px;
+
           }
-          #hubtab .right {
-            min-width: 184px;
-          }
+
         }
       </style>
       <div class="workspace">
@@ -860,7 +830,7 @@
         </aside>
         <main>
           <div class="bar">
-            <span class="action" style="color: #475d91"
+            <button class="action" style="color: #475d91"
               ><svg
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -870,7 +840,7 @@
               >
                 <path d="M5 12h14" />
                 <path d="M12 5v14" /></svg
-              >新建组</span
+              >新建组</button
             ><button class="sort">
               <svg
                 viewBox="0 0 24 24"
@@ -1188,8 +1158,10 @@
         </main>
       </div>
       <div class="right">
-        <div class="tabs"><span>本窗口</span>历史记录</div>
-        <div class="window">窗口 1　<small>当前</small><small class="end">收纳整窗</small></div>
+        <div class="panel-inner">
+          <div class="tabs"><span aria-current="page">浏览器窗口</span><span>历史记录</span></div>
+          <div class="windows">
+        <div class="window"></div>
         <div class="live">
           <div class="site">
             <i class="badge" style="--shade: #e2e2e9">P</i>
@@ -1208,7 +1180,7 @@
             <div>Chrome 标签组文档<small class="end">developer.chrome.com</small></div>
           </div>
         </div>
-        <div class="window">窗口 2<small class="end">收纳整窗</small></div>
+        <div class="window"></div>
         <div class="other">
           <div class="site">
             <i class="badge" style="--shade: #c3f3e1">W</i>
@@ -1221,6 +1193,8 @@
           <div class="site">
             <i class="badge" style="--shade: #ffdad3">L</i>
             <div>Lucide 图标库<small class="end">lucide.dev</small></div>
+          </div>
+        </div>
           </div>
         </div>
       </div>
@@ -1414,7 +1388,7 @@
         const runs = [...groups.querySelectorAll(".run")];
         runs[2].classList.add("packed");
         function refresh() {
-          for (const run of runs) {
+          for (const run of groups.querySelectorAll(".run")) {
             const rows = [...run.querySelectorAll(".row")];
             run.querySelectorAll(".strip,.qty,.back").forEach((el) => el.remove());
             const name = run.dataset.name,
@@ -1546,6 +1520,233 @@
             editor.showModal();
           };
         });
+
+        // Browser-window preview. All changes stay in this document.
+        const panel = find(".right");
+        const chooser = document.createElement("dialog");
+        chooser.className = "chooser";
+        root.append(chooser);
+        const notice = document.createElement("div");
+        notice.className = "notice";
+        notice.hidden = true;
+        notice.setAttribute("role","status");
+        root.append(notice);
+        let timeout;
+        function message(text, undo) {
+          clearTimeout(timeout);
+          notice.hidden = false;
+          notice.replaceChildren(text);
+          if (undo) {
+            const button = document.createElement("button");
+            button.textContent = "撤销";
+            button.onclick = () => { undo(); notice.hidden = true };
+            notice.append(button);
+          }
+          timeout = setTimeout(() => notice.hidden = true, 6000);
+        }
+        const groupTemplate = groups.querySelector("details").cloneNode(true);
+        groupTemplate.querySelector(".collection").replaceChildren();
+        const rowTemplate = groups.querySelector(".row").cloneNode(true);
+        rowTemplate.querySelectorAll(".shot,.strip,.qty,.back").forEach(el => el.remove());
+        function recount(group) {
+          const icons = [...group.querySelectorAll(".row .pick .fav")];
+          group.querySelector("summary small").textContent = icons.length + " 个标签";
+          group.querySelector(".stack").replaceChildren(...icons.slice(0,7).map(icon => icon.cloneNode(true)));
+          group.querySelector(".mosaic").replaceChildren(...icons.slice(0,4).map(icon => {
+            const tile = document.createElement("i");
+            tile.style.background = icon.style.getPropertyValue("--c");
+            return tile;
+          }));
+          refresh();
+          render();
+        }
+        function createGroup(name) {
+          const group = groupTemplate.cloneNode(true);
+          group.querySelector(".title").textContent = name;
+          group.querySelector(".pick").setAttribute("aria-label","选择" + name);
+          group.querySelector("time").textContent = "刚刚";
+          groups.prepend(group);
+          groups.scrollTop = 0;
+          return group;
+        }
+        find(".action").onclick = () => {
+          chooser.innerHTML = '<form><h3>新建标签组</h3><input required maxlength="40" aria-label="标签组名称" placeholder="标签组名称" autofocus><footer><button type="button">取消</button><button>新建</button></footer></form>';
+          chooser.querySelector("button").onclick = () => chooser.close();
+          chooser.querySelector("form").onsubmit = e => {
+            e.preventDefault();
+            const name = chooser.querySelector("input").value.trim();
+            if (!name) return;
+            recount(createGroup(name));
+            chooser.close();
+          };
+          chooser.showModal();
+        };
+        function counts() {
+          for (const header of panel.querySelectorAll(".window")) {
+            const count = header.nextElementSibling.children.length;
+            header.querySelector("small").textContent = count;
+            header.lastElementChild.disabled = !count;
+            header.lastElementChild.setAttribute("aria-label", "收纳此窗口的全部 " + count + " 个标签到新组");
+          }
+        }
+        function save(sites, group) {
+          const wholeWindow = !group;
+          if (wholeWindow) {
+            const name = new Date().toLocaleString("zh-CN", {
+              month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false,
+            });
+            group = createGroup(name);
+          }
+          const run = document.createElement("div");
+          run.className = "run";
+          run.dataset.name = "";
+          const originals = sites.map(site => [site, site.parentElement, site.nextSibling]);
+          for (const site of sites) {
+            const row = rowTemplate.cloneNode(true);
+            const name = site.querySelector("div").firstChild.textContent;
+            const domain = site.querySelector("small").textContent;
+            row.querySelector(".title").textContent = name;
+            row.querySelector(".pick").setAttribute("aria-label","选择" + name);
+            row.querySelector("small").textContent = domain;
+            const icon = row.querySelector(".fav");
+            icon.title = domain;
+            icon.classList.remove("loaded");
+            icon.querySelector("img")?.remove();
+            icon.querySelector("b").textContent = site.querySelector("i").textContent;
+            icon.style.setProperty("--c",site.querySelector("i").style.getPropertyValue("--shade"));
+            run.append(row);
+            site.remove();
+          }
+          group.querySelector(".collection").prepend(run);
+          counts();
+          recount(group);
+          if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+            (group.open ? run : group.querySelector("summary")).animate([{background:"#d7e4ff"},{background:"transparent"}],800);
+          message("已收纳到「" + group.querySelector(".title").textContent + "」", () => {
+            run.remove();
+            for (const [site,parent,next] of originals.reverse())
+              parent.insertBefore(site,next?.parentNode === parent ? next : null);
+            counts();
+            clear();
+            if (wholeWindow) group.remove();
+            else recount(group);
+          });
+        }
+        panel.querySelectorAll(".window").forEach((header, i) => {
+          const list = header.nextElementSibling;
+          header.textContent = i ? "窗口 " + (i + 1) : "当前窗口";
+          header.insertAdjacentHTML("beforeend", `
+            <small class="end"></small>
+            <button>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="5" rx="1"/>
+                <path d="M5 8v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/>
+              </svg>
+            </button>`);
+          header.lastElementChild.onclick = () => save([...list.children]);
+        });
+        counts();
+        let source, target;
+        function highlight(group) {
+          if (target === group) return;
+          target?.classList.remove("over");
+          target = group;
+          target?.classList.add("over");
+        }
+        for (const site of panel.querySelectorAll(".site")) {
+          site.draggable = true;
+          const button = document.createElement("button");
+          button.setAttribute("aria-label", "切换到此标签页");
+          button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg>';
+          button.onclick = () => {
+            // Standalone preview cannot focus browser tabs.
+            if (!matchMedia("(prefers-reduced-motion: reduce)").matches) site.animate([{ background: "#dce5ff" }, { background: "transparent" }], 600);
+          };
+          site.append(button);
+          site.ondragstart = e => {
+            source = site;
+            e.dataTransfer.effectAllowed = "move";
+            e.dataTransfer.setData("text/plain",site.querySelector("div").firstChild.textContent);
+            requestAnimationFrame(() => { if (source) site.classList.add("dragging") });
+          };
+          site.ondragend = finishDrag;
+        }
+        function finishDrag() {
+          source?.classList.remove("dragging");
+          source = null;
+          highlight(null);
+        }
+        document.addEventListener("dragover", e => {
+          if (!source) return;
+          const group = e.target.closest(".groups details");
+          highlight(group);
+          if (groups.contains(e.target)) {
+            const bounds = groups.getBoundingClientRect();
+            if (e.clientY < bounds.top+36) groups.scrollTop -= 24;
+            if (e.clientY > bounds.bottom-36) groups.scrollTop += 24;
+          }
+          if (!group) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "move";
+        });
+        groups.ondrop = e => {
+          const group = e.target.closest("details");
+          if (!source || !group) return;
+          e.preventDefault();
+          const site = source;
+          finishDrag();
+          save([site],group);
+        };
+
+        // Share one viewport-positioned tooltip across icon controls.
+        const tip = document.createElement("div");
+        tip.className = "tip";
+        tip.hidden = true;
+        root.append(tip);
+        let delay;
+        function dismiss() {
+          clearTimeout(delay);
+          tip.hidden = true;
+        }
+        root.querySelectorAll("button[title]").forEach(button => button.removeAttribute("title"));
+        root.querySelectorAll("header > svg").forEach((svg,i) => {
+          svg.setAttribute("aria-label",i ? "同步状态" : "语言");
+          svg.setAttribute("tabindex","0");
+        });
+        function labels() {
+          find(".left-toggle").setAttribute("aria-label",root.classList.contains("narrow") ? "展开左栏" : "折叠左栏");
+          find(".right-toggle").setAttribute("aria-label",root.classList.contains("closed") ? "展开浏览器窗口" : "收起浏览器窗口");
+          panel.inert = root.classList.contains("closed");
+        }
+        labels();
+        for (const button of root.querySelectorAll(".left-toggle,.right-toggle"))
+          button.addEventListener("click",labels);
+        function tooltip(e) {
+          const el = e.target.closest("button[aria-label]:not(.rail),header > svg,.narrow .nav");
+          if (!el || el.contains(e.relatedTarget)) return;
+          dismiss();
+          delay = setTimeout(() => {
+            if (!el.isConnected || source) return;
+            tip.textContent = el.getAttribute("aria-label") || el.querySelector("span")?.textContent;
+            if (!tip.textContent) return;
+            tip.hidden = false;
+            const r = el.getBoundingClientRect();
+            const center = r.left + r.width/2;
+            const left = Math.max(6,Math.min(innerWidth-tip.offsetWidth-6,center-tip.offsetWidth/2));
+            const below = r.top < tip.offsetHeight+10;
+            tip.classList.toggle("below",below);
+            tip.style.left = left+"px";
+            tip.style.setProperty("--arrow",center-left-5+"px");
+            tip.style.top = (below ? r.bottom+7 : r.top-tip.offsetHeight-7)+"px";
+          },400);
+        }
+        root.addEventListener("mouseover",tooltip);
+        root.addEventListener("focusin",tooltip);
+        root.addEventListener("mouseout",e => {
+          if (!e.target.closest("button,header > svg,.nav")?.contains(e.relatedTarget)) dismiss();
+        });
+        for (const event of ["focusout","click","keydown","dragstart","scroll"])
+          root.addEventListener(event,dismiss,true);
       })();
     </script>
     <style>
@@ -1632,11 +1833,7 @@
         overflow: auto;
         background: var(--hub-color-surface-container-low);
       }
-      #hubtab .right {
-        width: 20%;
-        max-width: 350px;
-        overflow: auto;
-      }
+
       #hubtab main {
         padding-inline: var(--hub-spacing-6);
       }
@@ -1850,11 +2047,7 @@
           padding-inline: 12px;
         }
       }
-      @media (max-width: 770px) {
-        #hubtab .right {
-          display: none;
-        }
-      }
+
       #hubtab.tiles .strip:before,
       #hubtab.tiles .strip:after {
         content: "";
@@ -2030,6 +2223,108 @@
           animation: none;
         }
       }
+
+      #hubtab {
+        --panel: clamp(280px, 23vw, 360px);
+        --motion: 250ms cubic-bezier(.2,0,0,1);
+        box-sizing: border-box;
+        overflow: clip;
+        transition: padding var(--motion);
+      }
+      #hubtab.narrow aside span:not(.mark) { opacity:0 }
+      #hubtab.closed { --motion: 200ms cubic-bezier(.2,0,0,1) }
+      #hubtab .workspace, #hubtab.narrow .workspace {
+        min-width: 0;
+        transition: grid-template-columns var(--motion), border-radius var(--motion);
+      }
+      #hubtab.narrow .workspace { grid-template-columns: 62px minmax(0,1fr) }
+      #hubtab aside { overflow-x: hidden; white-space: nowrap }
+      #hubtab aside :is(.nav,.brand) span { transition: opacity var(--motion) }
+      #hubtab.narrow aside :is(.nav,.brand) span:not(.mark) { display:block; width:0; overflow:hidden; opacity:0 }
+      #hubtab.narrow aside :is(.nav,.brand) { gap:0 }
+      #hubtab header { position:relative; min-width:0; container-type:inline-size }
+      #hubtab .query {
+        position:absolute; left:50%; transform:translateX(-50%);
+        width:min(440px, 100% - 240px); height:40px; white-space:nowrap; overflow:hidden;
+      }
+      #hubtab header > svg:first-of-type { margin-left:auto }
+      @container (max-width: 410px) {
+        #hubtab .query { width:36px; font-size:0 }
+        #hubtab .query span { display:none }
+      }
+      #hubtab main { min-height:0 }
+      #hubtab .right {
+        display:block; width:var(--panel); min-width:0; max-width:none; flex:none;
+        padding:0; overflow:clip; transition:width var(--motion), visibility var(--motion);
+      }
+      #hubtab.closed .right { display:block; width:0; visibility:hidden }
+      #hubtab .panel-inner {
+        width:var(--panel); height:100%; display:flex; flex-direction:column; padding:0 6px 0 12px;
+      }
+      #hubtab .windows { flex:1; overflow:auto; scrollbar-width:thin; padding:0 4px 12px 0 }
+      /* Match the workspace border and its 61px header. */
+      #hubtab .tabs {
+        height:62px; flex:none; padding-top:1px; gap:0; border-bottom:1px solid #dedde6;
+      }
+      #hubtab .tabs span { flex:1; text-align:center; font-size:14px; position:relative; line-height:60px }
+      #hubtab .tabs [aria-current] { color:#42598e; font-weight:600 }
+      #hubtab .tabs [aria-current]::after {
+        content:""; position:absolute; bottom:-1px; height:3px; border-radius:3px 3px 0 0;
+        background:currentColor; left:50%; transform:translateX(-50%); width:4em;
+      }
+      #hubtab .window { display:flex; align-items:center; height:48px; padding-left:6px; font-weight:500 }
+      #hubtab .window:not(:first-child) { border-top:1px solid #d6d6e1; margin-top:12px }
+      #hubtab .window small {
+        min-width:24px; padding:0 6px; border-radius:10px; background:#dfe2ed;
+        color:#525b72; font:500 12px/20px system-ui; text-align:center;
+      }
+      #hubtab .window button, #hubtab .site button {
+        width:28px; height:28px; padding:6px; flex:none; border-radius:8px; color:#42598e;
+      }
+      #hubtab .window button { position:relative; margin-left:17px }
+      #hubtab .window button::before {
+        content:""; position:absolute; left:-9px; width:1px; height:14px; background:#c4c7d2;
+      }
+      #hubtab .window button:disabled { opacity:.4; cursor:default }
+      #hubtab .window button:enabled:hover, #hubtab .site button:hover { background:#dce5ff }
+      #hubtab .site {
+        cursor:grab; user-select:none; height:36px; padding:4px 0 4px 6px;
+        font-size:13px; color:#252735; border-radius:8px; transition:background .16s;
+      }
+      #hubtab .site > div { min-width:0; flex:1; white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
+      #hubtab .site small { display:none }
+      #hubtab .site i.badge { width:16px; height:16px; font-size:10px }
+      #hubtab .site button { opacity:0; pointer-events:none }
+      #hubtab .site:is(:hover,:focus-within) button { opacity:1; pointer-events:auto }
+      #hubtab .site:is(:hover,:focus-within) { background:#fafaff }
+      #hubtab .dragging { opacity:.4 }
+      #hubtab .groups details.over { background:#e9efff; outline:2px solid #536da7; outline-offset:-2px; border-radius:10px }
+      #hubtab .over summary::after { content:"松开以收纳"; color:#39558f; white-space:nowrap }
+      #hubtab .over summary :is(time,.stack) { display:none }
+      #hubtab .collection:empty::before { content:"拖动浏览器标签到这里"; display:block; padding:16px; text-align:center; border:1px dashed #aab5ce; border-radius:10px; color:#596b93 }
+      #hubtab .notice, #hubtab .tip { position:fixed; z-index:100; background:#344054; color:white; border-radius:6px; padding:5px 9px; font-size:12px }
+      #hubtab .notice { left:50%; bottom:22px; transform:translateX(-50%); padding:10px 16px }
+      #hubtab .notice button { color:#c4d8ff; margin-left:16px }
+      #hubtab .tip { pointer-events:none }
+      #hubtab .tip::after { content:""; position:absolute; left:var(--arrow); top:100%; border:5px solid transparent; border-top-color:#344054 }
+      #hubtab .tip.below::after { top:auto; bottom:100%; border-color:transparent transparent #344054 }
+      #hubtab .chooser button { display:block; width:100%; padding:10px; text-align:left; border-radius:8px }
+      #hubtab .chooser button:hover { background:#e2eaff }
+      @media(max-width:800px) {
+        #hubtab .right { position:absolute; right:0; top:0; height:100%; background:#eeedf4; z-index:8; box-shadow:-4px 0 16px #21243618 }
+        #hubtab .panel-inner { padding-right:10px }
+        #hubtab .tabs { padding-right:26px; padding-top:8px; height:69px }
+        #hubtab:not(.closed) .right-toggle { position:fixed; right:8px; top:18px; z-index:10 }
+        #hubtab header { container-type:normal }
+        #hubtab .query { width:36px; font-size:0 }
+        #hubtab .query span { display:none }
+      }
+      @media(prefers-reduced-motion:reduce) {
+        #hubtab, #hubtab * { transition:none!important }
+      }
+      #hubtab .right [hidden] { display:none }
+      #hubtab .chooser input { padding:10px; width:100%; border:1px solid #bfc5d2; border-radius:8px }
+      #hubtab .chooser footer button { width:auto }
     </style>
   </body>
 </html>
