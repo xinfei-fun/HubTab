@@ -1,7 +1,14 @@
 import { useDb } from './useDb'
-import type { Tab, TabGroup } from '@/types'
+import type { Category, Tab, TabGroup } from '@/types'
 
 const db = useDb()
+
+// 仅开发演示用：确保 __seed__ 写入的示例分组有对应空间（新用户默认只有“收纳箱”）。
+const DEMO_CATEGORIES: Omit<Category, 'createdAt' | 'updatedAt' | 'deletedAt'>[] = [
+  { id: 'work', name: '工作', nameKey: 'category.work', icon: 'work', color: 'color1', sortOrder: 1 },
+  { id: 'personal', name: '个人', nameKey: 'category.personal', icon: 'personal', color: 'color2', sortOrder: 2 },
+  { id: 'study', name: '学习', nameKey: 'category.study', icon: 'study', color: 'color3', sortOrder: 3 },
+]
 
 type MockTab = {
   title: string; url: string; domain: string; favicon: string
@@ -146,6 +153,16 @@ const MOCK_GROUPS: { sourceBrowser: string; categoryId: string; isFavorite: bool
 export async function seedMockData() {
   const count = await db.tabGroups.count()
   if (count > 0) return
+
+  // 补齐演示所需的空间（只补缺失的，不覆盖已有分类）。
+  const existingIds = new Set((await db.categories.toArray()).map((c) => c.id))
+  const missing = DEMO_CATEGORIES.filter((c) => !existingIds.has(c.id))
+  if (missing.length > 0) {
+    const seededAt = Date.now()
+    await db.categories.bulkAdd(
+      missing.map((c) => ({ ...c, createdAt: seededAt, updatedAt: seededAt, deletedAt: null }))
+    )
+  }
 
   const now = Date.now()
 

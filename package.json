@@ -9,6 +9,6 @@
     "zip": "pnpm --filter @hubtab/extension zip",
     "zip:firefox": "pnpm --filter @hubtab/extension zip:firefox",
     "compile": "pnpm --filter @hubtab/extension compile",
-    "design:tokens": "node packages/legal/public/design/gen-tokens.mjs"
+    "design:tokens": "pnpm --filter @hubtab/design all"
   }
 }

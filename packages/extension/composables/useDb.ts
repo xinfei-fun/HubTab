@@ -21,6 +21,29 @@ class HubTabDb extends Dexie {
     })
 
     this.version(2).stores({ favoriteLinks: 'url, savedAt' })
+
+    // v3：给分类补一个颜色 token（color1..color7）。老用户只会有这几个内置空间，
+    // 升级时按内置映射写死即可；仅新增非索引字段，schema 不变。
+    this.version(3).upgrade(async (tx) => {
+      const table = tx.table('categories')
+      const all = (await table.toArray()) as Category[]
+      if (all.length === 0) return
+      const BUILTIN_COLORS: Record<string, string> = {
+        uncategorized: 'color7',
+        work: 'color1',
+        personal: 'color2',
+        study: 'color3',
+      }
+      const now = Date.now()
+      const next = all.map((c) => {
+        const rec: Category = { ...c }
+        if (!rec.color) rec.color = BUILTIN_COLORS[rec.id] ?? 'color7'
+        rec.updatedAt = now
+        return rec
+      })
+      await table.bulkPut(next)
+    })
+
     this.favoriteLinks = this.table('favoriteLinks')
     this.tabGroups = this.table('tabGroups')
     this.tabs = this.table('tabs')

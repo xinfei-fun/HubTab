@@ -6,7 +6,7 @@
   "scripts": {
     "ref": "node ref/gen-tokens.mjs",
     "tokens": "node spec/gen-dtcg.mjs",
-    "build": "npx tz build",
+    "build": "tz build",
     "all": "pnpm run ref && pnpm run tokens && pnpm run build"
   },
   "dependencies": {
