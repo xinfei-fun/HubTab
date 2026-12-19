@@ -26,3 +26,70 @@ body {
   margin: 0;
   padding: 0;
 }
+
+/* 按钮基础重置：元素选择器天然低优先级，组件用类即可覆盖 */
+button {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* 全局滚动条。高对比度模式下交给系统绘制。 */
+@media (forced-colors: none) {
+  :root {
+    --scrollbar-thumb: color-mix(in srgb, var(--hub-color-content-on-surface) 16%, transparent); /* 滚动区域内的淡色滑块 */
+    --scrollbar-thumb-active: color-mix(in srgb, var(--hub-color-content-on-surface) 32%, transparent); /* 指针落到滑块时加深 */
+  }
+
+  /* 鼠标设备只在悬浮或键盘聚焦时显示。每层单独设置，避免继承父容器的悬浮状态。 */
+  @media (hover: hover) {
+    * {
+      --scrollbar-ink: transparent;
+    }
+
+    *:hover,
+    *:focus-visible,
+    *:has(:focus-visible) {
+      --scrollbar-ink: var(--scrollbar-thumb);
+    }
+  }
+
+  /* Chrome 等支持 WebKit 伪元素的浏览器。只改变绘制范围，避免悬浮时内容跳动。 */
+  @supports selector(::-webkit-scrollbar) {
+    *::-webkit-scrollbar {
+      width: var(--hub-spacing-1); /* 4px，纵向滚动条占宽 */
+      height: var(--hub-spacing-1); /* 4px，横向滚动条占高 */
+    }
+
+    *::-webkit-scrollbar-track,
+    *::-webkit-scrollbar-corner {
+      background: transparent; /* 轨道和横纵滚动条交角不着色 */
+    }
+
+    *::-webkit-scrollbar-thumb {
+      border: 1px solid transparent; /* 四周各留 1px，边框仍属于滑块的拖动范围 */
+      background-color: var(--scrollbar-ink, var(--scrollbar-thumb));
+      background-clip: padding-box; /* 背景只画在边框内侧，可见厚度为 4 - 1 - 1 = 2px */
+      border-radius: var(--hub-corner-full); /* 9999px，滑块两端全圆角 */
+    }
+
+    *::-webkit-scrollbar-thumb:hover,
+    *::-webkit-scrollbar-thumb:active {
+      background-color: var(--scrollbar-thumb-active);
+      background-clip: border-box; /* 背景延伸到透明边框下方，填满原有 4px */
+    }
+  }
+
+  /* Firefox 等使用标准属性，单独分支避免覆盖上面的精确尺寸。 */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin; /* 具体宽度由浏览器决定 */
+      scrollbar-color: var(--scrollbar-ink, var(--scrollbar-thumb)) transparent; /* 第一个颜色用于滑块，第二个用于轨道 */
+    }
+  }
+}

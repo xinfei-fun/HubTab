@@ -1,12 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { PanelLeft, PanelRight } from '@lucide/vue';
-import { useTabGroups } from '@/composables/useTabGroups';
-import { useCategories } from '@/composables/useCategories';
 import '@/composables/useSeed';
-import LogoBar from './aside/LogoBar.vue';
-import QuickNav from './aside/QuickNav.vue';
-import CategoryList from './aside/CategoryList.vue';
+import Sidebar from './aside/Sidebar.vue';
 import SearchBox from './main/head/SearchBox.vue';
 import ShareMenu from './main/head/ShareMenu.vue';
 import LocaleSwitcher from './main/head/LocaleSwitcher.vue';
@@ -16,22 +12,15 @@ import ImportDialog from '@/components/ImportDialog.vue';
 
 defineOptions({ name: 'App' })
 
-const { activeNav, setNav } = useTabGroups()
-const { seedDefaults } = useCategories()
-
 const asideCollapsed = ref(false)
 const rightCollapsed = ref(false)
-
-seedDefaults()
 </script>
 
 <template>
   <div class="page" :class="{ 'is-aside-collapsed': asideCollapsed, 'is-right-collapsed': rightCollapsed }">
     <div class="body">
       <aside class="aside">
-        <LogoBar />
-        <QuickNav :active="activeNav" @nav-click="setNav" />
-        <CategoryList :active="activeNav" @nav-click="setNav" />
+        <Sidebar :collapsed="asideCollapsed" />
       </aside>
 
       <main class="main">
@@ -98,15 +87,11 @@ seedDefaults()
     border-radius: var(--hub-corner-medium);
   }
 
-  // ===== 左栏（通高）=====
+  // ===== 左栏外层：决定侧栏尺寸（宽高由这里给）=====
   .aside {
     flex: none;
     width: 256px;
-    display: flex;
-    flex-direction: column;
     min-height: 0;
-    padding: var(--hub-spacing-4) var(--hub-spacing-3);
-    background: var(--hub-color-surface-container-low);
     overflow: hidden;
   }
 
@@ -175,9 +160,6 @@ seedDefaults()
       min-height: 0;
       overflow-y: auto;
       padding-top: var(--hub-spacing-4);
-      scrollbar-width: thin;
-      scrollbar-color: color-mix(in srgb, var(--hub-color-content-on-surface) 24%, transparent)
-        transparent;
 
       .placeholder {
         display: grid;
@@ -200,23 +182,12 @@ seedDefaults()
     padding: var(--hub-spacing-3);
     overflow-y: auto;
     color: var(--hub-color-content-on-surface-variant);
-    scrollbar-width: thin;
   }
 
-  // ===== 折叠态 =====
+  // ===== 左栏折叠：宽度由外层容器决定 =====
   &.is-aside-collapsed {
     .aside {
-      width: 62px;
-      padding-inline: 0;
-      align-items: center;
-
-      :deep(.title),
-      :deep(.desc),
-      :deep(.txt),
-      :deep(.num),
-      :deep(small) {
-        display: none;
-      }
+      width: 64px;
     }
   }
 

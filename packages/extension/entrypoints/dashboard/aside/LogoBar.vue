@@ -1,66 +1,46 @@
-<template>
-    <div class="logobar">
-        <img class="logo" src="@/assets/logo.svg" alt="logo">
-        <div class="titlebar">
-            <span class="title">HubTab</span>
-            <span class="desc">{{ t('tagline') }}</span>
-        </div>
-    </div>
-</template>
-
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n';
+defineOptions({ name: 'LogoBar' })
 
-defineOptions({
-    name: 'LogoBar'
-})
-
-const { t } = useI18n()
+defineProps<{
+  collapsed?: boolean
+}>()
 </script>
 
-<style lang="scss" scoped>
+<template>
+  <div class="logobar" :class="{ 'is-collapsed': collapsed }">
+    <img class="mark" src="@/assets/logo.svg" alt="HubTab" />
+    <span v-if="!collapsed" class="name">HubTab</span>
+  </div>
+</template>
 
-    .logobar {
-        width: 100%;
-        height: 64px;
-        padding-block: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: flex-start;
-        gap: 10px;
+<style scoped lang="scss">
+.logobar {
+  width: 100%;
+  height: 64px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--hub-spacing-2); // 8
 
-        .logo {
-            width: 40px;
-            height: 40px;
-            object-fit: contain;
-            object-position: center;
-            flex: none;
-        }
+  &.is-collapsed {
+    justify-content: center;
+  }
 
-        .titlebar {
-            min-width: 0;
-            height: 40px;
-            padding-block: 1px;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            justify-content: center;
-            gap: 2px;
+  .mark {
+    width: 32px;
+    height: 32px;
+    flex: none;
+    object-fit: contain;
+  }
 
-
-            .title {
-                font-size: 18px;
-                line-height: 22px;
-                font-weight: 700;
-                color: #1a1a1a;
-            }
-
-            .desc {
-                font-size: 12px;
-                line-height: 14px;
-                color: #8A93A5;
-            }
-        }
-    }
-
+  .name {
+    font-family: var(--hub-type-title-medium-font);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+    color: #191c25;
+    white-space: nowrap;
+  }
+}
 </style>

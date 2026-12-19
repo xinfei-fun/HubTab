@@ -1,3 +1,4 @@
+import { INBOX_CATEGORY_ID } from '@/constants/categories'
 import { useDb } from '@/composables/useDb'
 import { detectBrowser } from '@/composables/useBrowser'
 
@@ -21,6 +22,10 @@ function isCollectable(url?: string): boolean {
 
 export default defineBackground(() => {
   browser.runtime.onInstalled.addListener(async ({ reason }) => {
+    if (reason === 'install' || reason === 'update') {
+      db.open()
+    }
+
     if (reason === 'install') {
       const existing = await browser.tabs.query({ url: DASHBOARD_URL })
       if (existing.length === 0) {
@@ -56,7 +61,7 @@ export default defineBackground(() => {
         const bgId = tab.groupId != null && tab.groupId > -1 ? tab.groupId : -1
         const bgMeta = bgId > -1 ? (groupMetaMap.get(bgId) ?? null) : null
         return {
-          id, groupId, categoryId: 'uncategorized',
+          id, groupId, categoryId: INBOX_CATEGORY_ID,
           title: tab.title || '', url: tab.url || '',
           domain: extractDomain(tab.url || ''),
           favicon: tab.favIconUrl || `https://www.google.com/s2/favicons?domain=${extractDomain(tab.url || '')}&sz=32`, sortOrder: idx,
@@ -70,7 +75,7 @@ export default defineBackground(() => {
 
       await db.transaction('rw', [db.tabGroups, db.tabs], async () => {
         await db.tabGroups.add({
-          id: groupId, categoryId: 'uncategorized', isFavorite: false,
+          id: groupId, categoryId: INBOX_CATEGORY_ID, isFavorite: false,
           sourceBrowser: detectBrowser(), tabOrder,
           createdAt: now, updatedAt: now, deletedAt: null,
         })

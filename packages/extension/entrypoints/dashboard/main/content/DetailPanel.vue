@@ -535,22 +535,6 @@ watch([selectedGroup, tabs, selectedTabId], () => {
         flex-direction: column;
         min-height: 0;
         overflow-y: auto;
-
-        &::-webkit-scrollbar {
-            width: 3px;
-        }
-        &::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        &::-webkit-scrollbar-thumb {
-            background: transparent;
-            border-radius: 99px;
-        }
-        &:hover::-webkit-scrollbar-thumb {
-            background: rgba(0, 0, 0, 0.12);
-        }
-        scrollbar-width: thin;
-        scrollbar-color: transparent transparent;
     }
 
     .tab-list-title {

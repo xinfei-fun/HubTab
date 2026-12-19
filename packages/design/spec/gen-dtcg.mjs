@@ -149,6 +149,8 @@ function tokenType(name, value) {
   if (name.startsWith("--hub-palette-") || name.startsWith("--hub-color-")) return "color";
   if (name.startsWith("--hub-spacing-") || name.startsWith("--hub-corner-")) return "dimension";
   if (/(?:-size|-line-height|-letter-spacing)$/.test(name)) return "dimension";
+  // state-opacity 是百分比（如 8%）：以字符串保留 %，供 color-mix / opacity 直接使用；Terrazzo 不支持 % 作为 dimension 单位
+  if (name.startsWith("--hub-state-")) return "string";
   if (/(?:-weight|-opacity)$/.test(name)) return "number";
   return "string";
 }

@@ -575,8 +575,6 @@ async function onImport() {
     white-space: pre;
     overflow-x: auto;
     overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(148, 163, 184, 0.3) transparent;
 
     &::placeholder {
       color: #64748b;
@@ -669,7 +667,6 @@ async function onImport() {
     color: #718096;
     font-size: 13px;
     line-height: 1.55;
-    scrollbar-width: thin;
 
     &.ok {
       border-color: #bfe7d0;

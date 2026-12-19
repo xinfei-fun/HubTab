@@ -206,6 +206,8 @@ HubTab 使用系统字体栈。不要随意写字号，优先使用 type scale �
 | `--hub-state-pressed-opacity` | Pressed 叠层。 |
 | `--hub-state-dragged-opacity` | Dragged 叠层。 |
 
+> 这些令牌的值是**百分比**（例如 hover 为 `8%`），可直接作为 `color-mix()` 的权重或 `opacity` 的值使用。
+
 示例：
 
 ```scss

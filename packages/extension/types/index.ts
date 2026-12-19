@@ -35,6 +35,7 @@ export interface FavoriteLink extends SavedLink {
 
 export interface Category {
   id: string
+  /** 用户自定义名称，空字符串表示使用内置翻译 */
   name: string
   nameKey?: string
   icon: string

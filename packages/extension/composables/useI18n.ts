@@ -44,6 +44,7 @@ export function getCurrentLocale(): Locale {
 import type { Category } from '@/types'
 
 export function getCategoryDisplayName(cat: Category): string {
-  if (cat.nameKey) return i18n.global.t(cat.nameKey)
-  return cat.name
+  const name = cat.name.trim()
+  if (name) return name
+  return i18n.global.t(cat.nameKey || 'category.unnamed')
 }

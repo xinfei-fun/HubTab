@@ -1,3 +1,4 @@
+import { BUILTIN_COLORS } from '../constants/categories'
 import { useDb } from './useDb'
 import type { Category, Tab, TabGroup } from '@/types'
 
@@ -5,9 +6,9 @@ const db = useDb()
 
 // 仅开发演示用：确保 __seed__ 写入的示例分组有对应空间（新用户默认只有“收纳箱”）。
 const DEMO_CATEGORIES: Omit<Category, 'createdAt' | 'updatedAt' | 'deletedAt'>[] = [
-  { id: 'work', name: '工作', nameKey: 'category.work', icon: 'work', color: 'color1', sortOrder: 1 },
-  { id: 'personal', name: '个人', nameKey: 'category.personal', icon: 'personal', color: 'color2', sortOrder: 2 },
-  { id: 'study', name: '学习', nameKey: 'category.study', icon: 'study', color: 'color3', sortOrder: 3 },
+  { id: 'work', name: '', nameKey: 'category.work', icon: 'work', color: BUILTIN_COLORS.work, sortOrder: 1 },
+  { id: 'personal', name: '', nameKey: 'category.personal', icon: 'personal', color: BUILTIN_COLORS.personal, sortOrder: 2 },
+  { id: 'study', name: '', nameKey: 'category.study', icon: 'study', color: BUILTIN_COLORS.study, sortOrder: 3 },
 ]
 
 type MockTab = {

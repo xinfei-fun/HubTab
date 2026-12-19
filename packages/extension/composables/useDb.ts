@@ -1,5 +1,6 @@
 import Dexie, { type Table } from 'dexie'
 import type { Category, FavoriteLink, PendingChange, Tab, TabGroup } from '@/types'
+import { BUILTIN_COLORS, INBOX_CATEGORY_ID } from '../constants/categories'
 
 class HubTabDb extends Dexie {
   tabGroups!: Table<TabGroup, string>
@@ -22,26 +23,29 @@ class HubTabDb extends Dexie {
 
     this.version(2).stores({ favoriteLinks: 'url, savedAt' })
 
-    // v3：给分类补一个颜色 token（color1..color7）。老用户只会有这几个内置空间，
-    // 升级时按内置映射写死即可；仅新增非索引字段，schema 不变。
+    // V2 的内置名称是固定文案，清空后由 nameKey 提供翻译。update 不会创建缺失记录。
     this.version(3).upgrade(async (tx) => {
-      const table = tx.table('categories')
-      const all = (await table.toArray()) as Category[]
-      if (all.length === 0) return
-      const BUILTIN_COLORS: Record<string, string> = {
-        uncategorized: 'color7',
-        work: 'color1',
-        personal: 'color2',
-        study: 'color3',
-      }
+      const table = tx.table<Category, string>('categories')
       const now = Date.now()
-      const next = all.map((c) => {
-        const rec: Category = { ...c }
-        if (!rec.color) rec.color = BUILTIN_COLORS[rec.id] ?? 'color7'
-        rec.updatedAt = now
-        return rec
+      for (const [id, color] of Object.entries(BUILTIN_COLORS)) {
+        await table.update(id, { name: '', color, updatedAt: now })
+      }
+    })
+
+    // 新库只创建收纳箱，初始化与建库共用事务。
+    this.on('populate', async (tx) => {
+      const now = Date.now()
+      await tx.table<Category, string>('categories').add({
+        id: INBOX_CATEGORY_ID,
+        name: '',
+        nameKey: 'category.uncategorized',
+        icon: 'default',
+        color: BUILTIN_COLORS[INBOX_CATEGORY_ID],
+        sortOrder: 0,
+        createdAt: now,
+        updatedAt: now,
+        deletedAt: null,
       })
-      await table.bulkPut(next)
     })
 
     this.favoriteLinks = this.table('favoriteLinks')

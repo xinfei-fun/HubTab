@@ -1204,28 +1204,28 @@ elevation:
 state:
   normal:
     opacity:
-      $type: "number"
-      $value: 0
+      $type: "string"
+      $value: "0%"
       $description: "State layers / base / state-normal-opacity"
   hover:
     opacity:
-      $type: "number"
-      $value: 0.08
+      $type: "string"
+      $value: "8%"
       $description: "State layers / base / state-hover-opacity"
   focus:
     opacity:
-      $type: "number"
-      $value: 0.1
+      $type: "string"
+      $value: "10%"
       $description: "State layers / base / state-focus-opacity"
   pressed:
     opacity:
-      $type: "number"
-      $value: 0.1
+      $type: "string"
+      $value: "10%"
       $description: "State layers / base / state-pressed-opacity"
   dragged:
     opacity:
-      $type: "number"
-      $value: 0.16
+      $type: "string"
+      $value: "16%"
       $description: "State layers / base / state-dragged-opacity"
 color:
   surface:
