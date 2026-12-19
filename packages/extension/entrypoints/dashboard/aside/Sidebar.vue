@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ChartNoAxesCombined, Clock, Star } from '@lucide/vue';
+import { ChartNoAxesCombined, Clock, Star, Plus } from '@lucide/vue';
 import { useTabGroups } from '@/composables/useTabGroups';
 import { useCategories } from '@/composables/useCategories';
 import { useTabs } from '@/composables/useTabs';
 import { getCategoryDisplayName } from '@/composables/useI18n';
+import { TooltipProvider } from 'reka-ui';
+import ActionTooltip from '@/components/ActionTooltip.vue';
 import LogoBar from './LogoBar.vue';
 
 defineOptions({ name: 'Sidebar' })
@@ -97,7 +99,16 @@ async function onWorkspaceClick(id: string) {
 
     <!-- 工作空间：标题固定，仅列表滚动 -->
     <section class="workspace">
-      <div class="section-title">{{ t('category.mySpaces') }}</div>
+      <div class="section-title">
+        <span class="section-title__text">{{ t('category.mySpaces') }}</span>
+        <TooltipProvider>
+          <ActionTooltip :label="t('category.addSpace')">
+            <button type="button" class="add-space">
+              <Plus :size="20" />
+            </button>
+          </ActionTooltip>
+        </TooltipProvider>
+      </div>
       <div ref="listRef" class="list">
         <button
           v-for="item in workspaceItems"
@@ -218,27 +229,79 @@ async function onWorkspaceClick(id: string) {
     }
   }
 
-  // 工作空间：导航下方 16；标题 20（不滚）；列表撑满并独立滚动
+  // 工作空间：标题行上下各扩展 4px，保持文字和列表位置不变；列表撑满并独立滚动
   .workspace {
     flex: 1;
     min-height: 0;
-    margin-top: var(--hub-spacing-4);
+    margin-top: var(--hub-spacing-3); // 12px
     display: flex;
     flex-direction: column;
 
     .section-title {
       flex: none;
-      height: 20px;
-      line-height: 20px;
-      font-size: var(--hub-type-body-small-size);
-      font-weight: 500;
-      color: var(--hub-color-content-on-surface-variant);
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      .section-title__text {
+        line-height: 20px;
+        font-size: var(--hub-type-body-small-size);
+        font-weight: 500;
+        color: var(--hub-color-content-on-surface-variant);
+      }
+
+      .add-space {
+        flex: none;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        border-radius: var(--hub-corner-small); // 8px
+        color: var(--hub-color-content-on-surface-variant);
+        background: transparent;
+        transition:
+          background-color 120ms cubic-bezier(0.2, 0, 0, 1),
+          color 120ms cubic-bezier(0.2, 0, 0, 1);
+
+        &:hover {
+          background: color-mix(
+            in srgb,
+            var(--hub-color-content-on-surface) var(--hub-state-hover-opacity),
+            transparent
+          );
+          color: var(--hub-color-content-on-surface);
+        }
+
+        &:active {
+          background: color-mix(
+            in srgb,
+            var(--hub-color-content-on-surface) var(--hub-state-pressed-opacity),
+            transparent
+          );
+          color: var(--hub-color-content-on-surface);
+          transition-duration: 0s; // 按下立即反馈，松开 120ms 回弹
+        }
+
+        &:focus-visible {
+          background: color-mix(
+            in srgb,
+            var(--hub-color-content-on-surface) var(--hub-state-focus-opacity),
+            transparent
+          );
+          color: var(--hub-color-content-on-surface);
+          outline: 2px solid var(--hub-color-role-primary);
+          outline-offset: 2px;
+        }
+      }
     }
 
     .list {
       flex: 1;
       min-height: 0;
-      margin-top: var(--hub-spacing-2);
+      margin-top: var(--hub-spacing-1); // 4px
       display: flex;
       flex-direction: column;
       gap: var(--hub-spacing-1);
