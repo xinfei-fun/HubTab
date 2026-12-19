@@ -1,6 +1,6 @@
 # @hubtab/ui
 
-HubTab 的 Vue 组件库包。这个包先从小组件起步，目前包含一个 `HubButton` 样板组件，用来示范组件库的基本写法。
+HubTab 的 Vue 组件库包。目前提供 `HubButton`、`HubIconButton` 和 `HubTooltip`。
 
 ## 定位
 
@@ -43,6 +43,22 @@ packages/ui/
 Git 不会追踪空目录。`composables/.gitkeep`、`internal/.gitkeep` 是空目录占位文件，用来把目录边界提交进仓库。
 
 等对应目录里有真实文件后，可以删除这些 `.gitkeep`。
+
+## 图标按钮
+
+扩展在工作区内通过 `@hubtab/ui/source` 引入组件，直接编译 Vue 源码和样式，无需预先构建 UI 包。应用入口需加载 `@hubtab/design/tokens.css`。
+
+```vue
+<HubIconButton :icon="Plus" :label="t('category.addSpace')" size="sm" />
+```
+
+| 尺寸 | 图标 | 点击区域 | 圆角 |
+|---|---|---|---|
+| xs | 16px | 24 × 24px | 4px |
+| sm | 20px | 28 × 28px | 8px |
+| md（默认） | 20px | 32 × 32px | 8px |
+
+`label` 同时提供无障碍名称和提示文字。可用 `:tooltip="false"` 关闭提示，用 `:icon-size` 单独调整图标。按钮默认为 `type="button"`，原生事件和属性透传到按钮。
 
 ## 公共入口
 

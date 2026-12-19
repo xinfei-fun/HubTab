@@ -18,6 +18,7 @@
   "dependencies": {
     "@csstools/normalize.css": "^12.1.1",
     "@hubtab/design": "workspace:*",
+    "@hubtab/ui": "workspace:*",
     "@lucide/vue": "^1.16.0",
     "@vueuse/core": "^14.3.0",
     "dexie": "^4.4.2",
