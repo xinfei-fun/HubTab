@@ -26,7 +26,6 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./source": "./src/index.ts",
     "./styles.css": "./dist/styles.css",
     "./styles": {
       "sass": "./src/styles/_index.scss",

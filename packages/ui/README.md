@@ -46,7 +46,7 @@ Git 不会追踪空目录。`composables/.gitkeep`、`internal/.gitkeep` 是空�
 
 ## 图标按钮
 
-扩展在工作区内通过 `@hubtab/ui/source` 引入组件，直接编译 Vue 源码和样式，无需预先构建 UI 包。应用入口需加载 `@hubtab/design/tokens.css`。
+扩展通过 `@hubtab/ui` 引入构建后的组件，应用入口依次加载 `@hubtab/design/tokens.css` 和 `@hubtab/ui/styles.css`。首次启动扩展前及修改组件后，在仓库根目录执行 `pnpm ui:build`。
 
 ```vue
 <HubIconButton :icon="Plus" :label="t('category.addSpace')" size="sm" />

@@ -6,7 +6,7 @@ import { useTabGroups } from '@/composables/useTabGroups';
 import { useCategories } from '@/composables/useCategories';
 import { useTabs } from '@/composables/useTabs';
 import { getCategoryDisplayName } from '@/composables/useI18n';
-import { HubIconButton } from '@hubtab/ui/source';
+import { HubIconButton } from '@hubtab/ui';
 import LogoBar from './LogoBar.vue';
 
 defineOptions({ name: 'Sidebar' })
