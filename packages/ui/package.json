@@ -2,6 +2,7 @@
   "name": "@hubtab/ui",
   "version": "0.0.1",
   "private": true,
+  "sideEffects": ["**/*.css"],
   "type": "module",
   "scripts": {
     "build": "vite build && vue-tsc -p tsconfig.build.json --emitDeclarationOnly",
@@ -19,21 +20,13 @@
     "sass": "^1.99.0",
     "typescript": "^5.9.3",
     "vite": "^8.1.0",
+    "vite-plugin-lib-inject-css": "^2.2.2",
     "vue-tsc": "^3.2.5"
   },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    },
-    "./styles.css": "./dist/styles.css",
-    "./styles": {
-      "sass": "./src/styles/_index.scss",
-      "default": "./src/styles/_index.scss"
-    },
-    "./styles/*": {
-      "sass": "./src/styles/*",
-      "default": "./src/styles/*"
     }
   }
 }

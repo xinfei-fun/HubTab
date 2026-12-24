@@ -45,7 +45,7 @@
 </script>
 
 <style lang="scss" scoped>
-    @use "../../styles" as hub;
+    @use "@hubtab/design/utils/helper" as hub;
 
     .hub-button {
         position: relative;

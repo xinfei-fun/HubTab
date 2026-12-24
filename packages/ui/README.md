@@ -30,9 +30,7 @@ packages/ui/
 │   ├── types.ts          # 共享组件 API 类型
 │   ├── components/       # 组件实现
 │   ├── composables/      # 未来组件内部组合函数
-│   ├── internal/         # 内部实现适配层，不作为公共 API
-│   └── styles/
-│       └── _index.scss   # SCSS 入口，转发 @hubtab/design helpers
+│   └── internal/         # 内部实现适配层，不作为公共 API
 ├── vite.config.ts        # library build
 ├── tsconfig.json         # 类型检查
 └── tsconfig.build.json   # 声明文件输出
@@ -46,7 +44,7 @@ Git 不会追踪空目录。`composables/.gitkeep`、`internal/.gitkeep` 是空�
 
 ## 图标按钮
 
-扩展通过 `@hubtab/ui` 引入构建后的组件，应用入口依次加载 `@hubtab/design/tokens.css` 和 `@hubtab/ui/styles.css`。首次启动扩展前及修改组件后，在仓库根目录执行 `pnpm ui:build`。
+扩展通过 `@hubtab/ui` 引入构建后的组件，组件自动引入各自样式，应用入口只需加载 `@hubtab/design/tokens.css`。首次启动扩展前及修改组件后，在仓库根目录执行 `pnpm ui:build`。
 
 ```vue
 <HubIconButton :icon="Plus" :label="t('category.addSpace')" size="sm" />
@@ -79,7 +77,6 @@ Vue:
 ```vue
 <script setup lang="ts">
 import { HubButton } from "@hubtab/ui";
-import "@hubtab/ui/styles.css";
 </script>
 
 <template>
@@ -92,7 +89,7 @@ import "@hubtab/ui/styles.css";
 SCSS:
 
 ```scss
-@use "@hubtab/ui/styles" as hub;
+@use "@hubtab/design/utils/helper" as hub;
 
 .surface {
   background: hub.color(surface);
@@ -118,7 +115,7 @@ pnpm --filter @hubtab/ui build
 
 - 用 `<script setup lang="ts">` 定义 props。
 - props 只表达产品语义，例如 `size`、`tone`、`variant`。
-- 样式通过 `@hubtab/ui/styles` 使用 `@hubtab/design` token。
+- 样式通过 `@hubtab/design/utils/helper` 使用 `@hubtab/design` token。
 - 组件从 `components/Button/index.ts` 导出，再由 `src/index.ts` 统一公开。
 
 ```vue
@@ -129,6 +126,8 @@ pnpm --filter @hubtab/ui build
 ```
 
 ## 组件原则
+
+构建时自动扫描 `src/components/*/index.ts` 作为独立入口，公共导出由 `src/index.ts` 手动维护。组件样式以静态 CSS 导入关联到对应模块，应用无需额外引入组件库样式。
 
 - 基础视觉组件优先自己实现，例如 Button、IconButton、Badge、TextField。
 - Dialog、DropdownMenu、Tooltip、Popover、Select 这类复杂交互组件可以按需使用 `reka-ui`。

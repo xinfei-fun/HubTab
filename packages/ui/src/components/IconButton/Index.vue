@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Component } from "vue";
 import type { HubButtonType } from "../Button";
-import HubTooltip from "../Tooltip/Index.vue";
+import { HubTooltip } from "../Tooltip";
 
 defineOptions({ name: "HubIconButton", inheritAttrs: false });
 
