@@ -100,7 +100,7 @@ async function onWorkspaceClick(id: string) {
     <section class="workspace">
       <div class="section-title">
         <span class="section-title__text">{{ t('category.mySpaces') }}</span>
-        <HubIconButton :icon="Plus" :label="t('category.addSpace')" size="sm" />
+        <HubIconButton :icon="Plus" :label="t('category.addSpace')" size="xs" />
       </div>
       <div ref="listRef" class="list">
         <button

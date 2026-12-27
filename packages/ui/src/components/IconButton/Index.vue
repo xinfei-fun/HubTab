@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import type { Component } from "vue";
+import type { HubComponentSize } from "../../types";
 import type { HubButtonType } from "../Button";
 import { HubTooltip } from "../Tooltip";
 
 defineOptions({ name: "HubIconButton", inheritAttrs: false });
 
-export type HubIconButtonSize = "xs" | "sm" | "md";
+export type HubIconButtonSize = HubComponentSize;
+export type HubIconButtonVariant = "standard" | "filled" | "tonal" | "outlined";
 
 export interface HubIconButtonProps {
   icon: Component;
   label: string;
   size?: HubIconButtonSize;
+  variant?: HubIconButtonVariant;
   iconSize?: number;
   tooltip?: boolean;
   disabled?: boolean;
@@ -18,7 +21,8 @@ export interface HubIconButtonProps {
 }
 
 withDefaults(defineProps<HubIconButtonProps>(), {
-  size: "md",
+  size: "sm",
+  variant: "standard",
   tooltip: true,
   type: "button",
 });
@@ -32,9 +36,14 @@ withDefaults(defineProps<HubIconButtonProps>(), {
       v-bind="$attrs"
       :disabled="disabled"
       class="hub-icon-button"
-      :class="`hub-icon-button--${size}`"
+      :class="[`hub-icon-button--${size}`, `hub-icon-button--${variant}`]"
     >
-      <component :is="icon" :size="iconSize ?? (size === 'xs' ? 16 : 20)" aria-hidden="true" />
+      <component
+        :is="icon"
+        class="button-glyph"
+        :style="iconSize == null ? undefined : { '--glyph': iconSize + 'px' }"
+        aria-hidden="true"
+      />
     </button>
   </HubTooltip>
 </template>
@@ -52,58 +61,94 @@ withDefaults(defineProps<HubIconButtonProps>(), {
   border-radius: var(--hub-corner-small); // 8px
   cursor: pointer;
 
-  &--xs {
-    --button-size: 24px;
+  position: relative;
+  background: transparent;
+  color: var(--hub-color-content-on-surface-variant);
+  --glyph: var(--hub-icon-size-md); // 20px
+
+  .button-glyph {
+    width: var(--glyph);
+    height: var(--glyph);
+    flex: none;
+  }
+
+  &--xxs {
+    --button-size: var(--hub-control-height-xxs); // 24px
+    --glyph: var(--hub-icon-size-sm); // 16px
     border-radius: var(--hub-corner-extra-small); // 4px
   }
 
-  &--sm {
-    --button-size: 28px;
+  &--xs { --button-size: var(--hub-control-height-xs); } // 28px
+  &--sm { --button-size: var(--hub-control-height-sm); } // 32px
+  &--md { --button-size: var(--hub-control-height-md); } // 36px
+
+  &--lg {
+    --button-size: var(--hub-control-height-lg); // 40px
+    --glyph: var(--hub-icon-size-lg); // 24px
   }
 
-  &--md {
-    --button-size: 32px;
+  &--standard {
+    transition: color 120ms ease;
+
+    &:enabled:is(:hover, :focus-visible, :active) {
+      color: var(--hub-color-content-on-surface);
+    }
+
+    &:active { transition-duration: 0s; }
+  }
+
+  &--filled {
+    background: var(--hub-color-role-primary);
+    color: var(--hub-color-role-on-primary);
+  }
+
+  &--tonal {
+    background: var(--hub-color-container-secondary);
+    color: var(--hub-color-container-on-secondary);
+  }
+
+  &--outlined {
+    box-shadow: inset 0 0 0 1px var(--hub-color-outline);
+  }
+
+  // 共用一个状态层，悬浮、聚焦和按下的透明度不会累加。
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 120ms ease;
+  }
+
+  &:enabled:hover::before { opacity: var(--hub-state-hover-opacity); } // 8%
+
+  &:focus-visible {
+    outline: 2px solid var(--hub-color-role-primary);
+    outline-offset: 2px;
+
+    &::before { opacity: var(--hub-state-focus-opacity); } // 10%
+  }
+
+  &:enabled:active::before {
+    opacity: var(--hub-state-pressed-opacity); // 10%
+    transition-duration: 0s;
   }
 
   &:disabled {
     cursor: default;
-    opacity: 0.38;
+    color: color-mix(in srgb, var(--hub-color-content-on-surface) 38%, transparent);
+    box-shadow: none;
   }
 
-  color: var(--hub-color-content-on-surface-variant);
-  background: transparent;
-  transition:
-    background-color 120ms cubic-bezier(0.2, 0, 0, 1),
-    color 120ms cubic-bezier(0.2, 0, 0, 1);
-
-  &:enabled:hover {
-    background: color-mix(
-      in srgb,
-      var(--hub-color-content-on-surface) var(--hub-state-hover-opacity),
-      transparent
-    );
-    color: var(--hub-color-content-on-surface);
+  &--filled:disabled, &--tonal:disabled {
+    background: color-mix(in srgb, var(--hub-color-content-on-surface) 12%, transparent);
   }
 
-  &:enabled:active {
-    background: color-mix(
-      in srgb,
-      var(--hub-color-content-on-surface) var(--hub-state-pressed-opacity),
-      transparent
-    );
-    color: var(--hub-color-content-on-surface);
-    transition-duration: 0s; // 按下立即反馈，松开 120ms 过渡
-  }
-
-  &:focus-visible {
-    background: color-mix(
-      in srgb,
-      var(--hub-color-content-on-surface) var(--hub-state-focus-opacity),
-      transparent
-    );
-    color: var(--hub-color-content-on-surface);
-    outline: 2px solid var(--hub-color-role-primary);
-    outline-offset: 2px;
+  &--outlined:disabled {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hub-color-content-on-surface) 12%, transparent);
   }
 }
 </style>

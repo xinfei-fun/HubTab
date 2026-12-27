@@ -42,59 +42,36 @@ Git 不会追踪空目录。`composables/.gitkeep`、`internal/.gitkeep` 是空�
 
 等对应目录里有真实文件后，可以删除这些 `.gitkeep`。
 
-## 图标按钮
+## 按钮
 
-扩展通过 `@hubtab/ui` 引入构建后的组件，组件自动引入各自样式，应用入口只需加载 `@hubtab/design/tokens.css`。首次启动扩展前及修改组件后，在仓库根目录执行 `pnpm ui:build`。
+首次启动扩展前和修改组件后，运行 `pnpm ui:build`。应用入口引入 `@hubtab/design/tokens.css`，组件自动关联各自样式。完整尺寸和状态见[设计规范](../design/spec/spec.md)。
 
-```vue
-<HubIconButton :icon="Plus" :label="t('category.addSpace')" size="sm" />
-```
+| 尺寸 | 高度 | 图文按钮图标 | 独立图标 | 图标按钮圆角 |
+|---|---:|---:|---:|---:|
+| xxs | 24 | 16 | 16 | 4 |
+| xs | 28 | 16 | 20 | 8 |
+| sm | 32 | 20 | 20 | 8 |
+| md | 36 | 20 | 20 | 8 |
+| lg | 40 | 20 | 24 | 8 |
 
-| 尺寸 | 图标 | 点击区域 | 圆角 |
-|---|---|---|---|
-| xs | 16px | 24 × 24px | 4px |
-| sm | 20px | 28 × 28px | 8px |
-| md（默认） | 20px | 32 × 32px | 8px |
-
-`label` 同时提供无障碍名称和提示文字。可用 `:tooltip="false"` 关闭提示，用 `:icon-size` 单独调整图标。按钮默认为 `type="button"`，原生事件和属性透传到按钮。
-
-## 公共入口
-
-TypeScript:
-
-```ts
-import { HubButton } from "@hubtab/ui";
-
-import type {
-  HubComponentSize,
-  HubComponentTone,
-  HubComponentVariant,
-} from "@hubtab/ui";
-```
-
-Vue:
+- `HubButton` 默认 md、filled，支持 filled、tonal、elevated、outlined、text。默认字重 normal，可用 `<strong>` 强调。通过 icon 和 trailingIcon 指定前后图标，图标所在侧减少 4px 留白。
+- `HubIconButton` 默认 sm、standard，另支持 filled、tonal、outlined。label 同时提供无障碍名称和提示。可用 `:tooltip="false"` 关闭提示，`:icon-size` 单独调整图标。
+- 两者共享 HubComponentSize，默认 type 为 button，支持 disabled 和原生按钮事件。旧图标按钮的 xs、sm、md 迁移为 xxs、xs、sm 可保持原尺寸。
+- 旧 solid、soft、outline、ghost 分别迁移为 filled、tonal、outlined、text。颜色由变体决定，普通操作省略 tone，危险操作使用 danger。
 
 ```vue
 <script setup lang="ts">
-import { HubButton } from "@hubtab/ui";
+import { HubButton, HubIconButton } from '@hubtab/ui'
+import { Plus, ChevronDown } from '@lucide/vue'
 </script>
 
 <template>
-  <HubButton tone="primary">
-    Save changes
-  </HubButton>
+  <HubIconButton :icon="Plus" label="新增空间" size="xs" />
+  <HubButton variant="tonal" :icon="Plus">新建分组</HubButton>
+  <HubButton variant="outlined" :trailing-icon="ChevronDown">排序</HubButton>
+  <HubButton variant="text">取消</HubButton>
+  <HubButton tone="danger" type="submit">删除空间</HubButton>
 </template>
-```
-
-SCSS:
-
-```scss
-@use "@hubtab/design/utils/helper" as hub;
-
-.surface {
-  background: hub.color(surface);
-  border-radius: hub.corner(medium);
-}
 ```
 
 ## 命令
@@ -108,22 +85,6 @@ pnpm --filter @hubtab/ui build
 - `build`：输出 ESM 入口和 `.d.ts` 类型声明。
 
 构建产物在 `dist/`，不提交到 Git。
-
-## Button 样板
-
-`HubButton` 展示了一个组件起手时要处理的几件事：
-
-- 用 `<script setup lang="ts">` 定义 props。
-- props 只表达产品语义，例如 `size`、`tone`、`variant`。
-- 样式通过 `@hubtab/design/utils/helper` 使用 `@hubtab/design` token。
-- 组件从 `components/Button/index.ts` 导出，再由 `src/index.ts` 统一公开。
-
-```vue
-<HubButton>Default</HubButton>
-<HubButton tone="primary">Primary</HubButton>
-<HubButton tone="danger" variant="soft">Delete</HubButton>
-<HubButton variant="ghost" size="sm">Cancel</HubButton>
-```
 
 ## 组件原则
 
