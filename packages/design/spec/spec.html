@@ -7,6 +7,7 @@
   <title>HubTab · Material 3 设计规范</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../ref/source-token.css">
+  <link rel="stylesheet" href="../dist/tokens.css">
   <style>
     *, *::before, *::after { box-sizing: border-box; }
 
@@ -140,10 +141,10 @@
       outline-offset: 2px;
     }
 
-    .nav-sub {
-      padding-left: 32px !important;
-      font-size: 12px !important;
-      min-height: 40px !important;
+    .nav a.nav-sub {
+      padding-left: 32px;
+      font-size: 12px;
+      min-height: 32px;
     }
 
     .nav-count {
@@ -1190,7 +1191,7 @@
       .nav { display: flex; gap: 2px; overflow-x: auto; padding-right: 100px; scrollbar-width: none; }
       .nav::-webkit-scrollbar { display: none; }
       .nav a { min-height: 40px; flex: none; padding: 0 13px; font-size: 11px; }
-      .nav-sub { padding-left: 20px !important; }
+      .nav a.nav-sub { padding-left: 20px; }
       .nav-count { display: none; }
       .main { margin-left: 0; padding: 0 20px 80px; }
       .hero { grid-template-columns: 1fr; min-height: auto; gap: 36px; padding: 72px 0 48px; }
@@ -1231,6 +1232,65 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
     }
+    .control-table { overflow:auto; border:1px solid var(--hub-color-outline-variant); border-radius:16px; }
+    .control-table table { width:100%; border-collapse:collapse; white-space:nowrap; font-size:13px; }
+    .control-table :is(th,td) { padding:16px 12px; text-align:center; }
+    .control-table thead { background:var(--hub-color-surface-container); }
+    .control-table tr + tr { border-top:1px solid var(--hub-color-outline-variant); }
+    .control-table td:first-child { text-align:left; padding-left:20px; }
+    .control-table small { display:block; margin-top:4px; color:var(--hub-color-content-on-surface-variant); }
+    @media (min-width: 1081px) {
+      .nav a { min-height:36px; }
+    }
+    .guide { --ink:var(--hub-color-content-on-surface); --accent:var(--hub-color-role-primary); }
+    .guide h3 { margin:32px 0 14px; font-size:16px; }
+    .guide .examples, .guide .pair { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+    .guide .examples { gap:20px; padding:24px; background:var(--hub-color-surface-container-low); border-radius:16px; }
+    .guide .pair { justify-content:center; flex-wrap:nowrap; }
+    .guide .sample { display:grid; justify-items:center; gap:12px; flex:1; }
+    .guide small { color:var(--hub-color-content-on-surface-variant); font-size:12px; }
+    .guide .demo {
+      position:relative; display:inline-flex; align-items:center; justify-content:center; flex:none;
+      height:var(--h); padding:0 var(--pad); gap:var(--gap); border-radius:999px; border:0;
+      font-size:var(--fs); line-height:var(--lh); font-weight:var(--weight,normal); white-space:nowrap;
+      background:transparent; color:var(--accent); vertical-align:middle;
+    }
+    .demo svg { width:var(--glyph); height:var(--glyph); }
+    .demo.text { --trim:4px; }
+    .guide .demo:not(.solo) {
+      padding-left:max(8px,calc(var(--pad) - var(--trim,0px) - var(--lead,0px)));
+      padding-right:max(8px,calc(var(--pad) - var(--trim,0px) - var(--trail,0px)));
+    }
+    .demo.leading { --lead:4px; }
+    .demo.trailing { --trail:4px; }
+    .demo.solo { width:var(--h); padding:0; border-radius:var(--radius); }
+    .demo.solo svg { width:var(--standalone); height:var(--standalone); }
+    .demo.danger { --accent:var(--hub-color-role-error); }
+    .demo.filled { background:var(--accent); color:var(--hub-color-role-on-primary); }
+    .demo.filled.danger { color:var(--hub-color-role-on-error); }
+    .demo.tonal { background:var(--hub-color-container-secondary); color:var(--hub-color-container-on-secondary); }
+    .demo.tonal.danger { background:var(--hub-color-container-error); color:var(--hub-color-container-on-error); }
+    .demo.elevated { background:var(--hub-color-surface-container-low); box-shadow:var(--hub-elevation-level-1); }
+    .demo.elevated:is(.hover,:enabled:hover) { box-shadow:var(--hub-elevation-level-2); }
+    .demo.outlined { box-shadow:inset 0 0 0 1px var(--hub-color-outline); }
+    .demo.standard, .demo.outlined.solo { color:var(--hub-color-content-on-surface-variant); }
+    .demo.standard:is(.hover,.pressed,.focus,:enabled:hover,:focus-visible,:enabled:active) { color:var(--ink); }
+    .demo::before { content:""; position:absolute; inset:0; border-radius:inherit; background:currentColor; opacity:0; transition:opacity 120ms; }
+    .demo:is(.hover,:enabled:hover)::before { opacity:var(--hub-state-hover-opacity); }
+    .demo:is(.focus,:focus-visible) { outline:2px solid var(--accent); outline-offset:2px; }
+    .demo:is(.focus,:focus-visible)::before { opacity:var(--hub-state-focus-opacity); }
+    .demo:is(.pressed,:enabled:active)::before { opacity:var(--hub-state-pressed-opacity); transition:none; }
+    .demo:disabled { color:color-mix(in srgb,var(--ink) 38%,transparent); box-shadow:none; }
+    .demo:disabled:is(.filled,.tonal,.elevated) { background:color-mix(in srgb,var(--ink) 12%,transparent); }
+    .demo.outlined:disabled { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 12%,transparent); }
+    .guide .dialog-actions { flex:1; min-width:210px; display:flex; justify-content:flex-end; gap:8px; background:var(--hub-color-surface-container-high); padding:16px; border-radius:16px; }
+    .dialog-actions .text { min-width:64px; }
+    .dialog-actions .filled { min-width:80px; }
+    .guide label { display:grid; gap:6px; font-size:13px; }
+    .guide select,.guide input,.guide .reset { background:var(--hub-color-surface); color:inherit; padding:8px; border:1px solid var(--hub-color-outline); border-radius:8px; font:inherit; }
+    .guide .result { display:grid; justify-items:center; align-content:center; gap:20px; min-height:168px; text-align:center; }
+    .guide .result output { font-size:13px; }
+    @media(min-width: 1081px) { .sidebar { overflow-y:auto; } }
   </style>
 </head>
 <body>
@@ -1255,6 +1315,14 @@
         <a href="#spacing">Spacing <span class="nav-count">9</span></a>
         <a href="#radius">Radius <span class="nav-count">10</span></a>
         <a href="#elevation">Elevation <span class="nav-count">6</span></a>
+        <a href="#states">State Layers</a>
+        <a href="#controls">Controls</a>
+        <a href="#controls" class="nav-sub">Control Sizes</a>
+        <a href="#icons" class="nav-sub">Icon Sizes</a>
+        <a href="#buttons">Components</a>
+        <a href="#buttons" class="nav-sub">Button</a>
+        <a href="#icon-buttons" class="nav-sub">Icon Button</a>
+        <a href="#lab">Playground</a>
       </nav>
 
       <div class="sidebar-footer">
@@ -1336,6 +1404,48 @@
             <p class="section-description">Tonal elevation 已在 Surface ladder 中定义；这里仅记录需要从复杂背景中脱离时使用的 shadow token。</p>
           </div>
           <div class="elevation-grid" id="elevationContent"></div>
+        </section>
+        <section class="section guide" id="states" aria-labelledby="statesTitle">
+          <div class="section-head">
+            <h2 class="section-title" id="statesTitle">State Layers</h2>
+            <p class="section-description">状态层叠加在容器上，取当前前景色。拖动仅适用于可拖动元素。</p>
+          </div>
+          <div id="statesPreview"></div>
+        </section>
+        <section class="section guide" id="controls" aria-labelledby="controlsTitle">
+          <div class="section-head">
+            <h2 class="section-title" id="controlsTitle">Control Sizes</h2>
+            <p class="section-description">目标规范 · 同档按钮并排等高。文字默认 Normal，强调用 Bold。下表尺寸单位为 px。</p>
+          </div>
+          <div id="controlsPreview"></div>
+        </section>
+        <section class="section guide" id="icons" aria-labelledby="iconsTitle">
+          <div class="section-head">
+            <h2 class="section-title" id="iconsTitle">Icon Sizes</h2>
+            <p class="section-description">独立图标按画布计量。带文字的图标与文字行高一致。左栏加号保持 20 / 28。</p>
+          </div>
+          <div id="iconsPreview"></div>
+        </section>
+        <section class="section guide" id="buttons" aria-labelledby="buttonsTitle">
+          <div class="section-head">
+            <h2 class="section-title" id="buttonsTitle">Button</h2>
+            <p class="section-description">普通按钮默认 md。用填充强调主操作，用色调填充突出次级操作。图标侧减少 4px 留白。</p>
+          </div>
+          <div id="buttonsPreview"></div>
+        </section>
+        <section class="section guide" id="icon-buttons" aria-labelledby="icon-buttonsTitle">
+          <div class="section-head">
+            <h2 class="section-title" id="icon-buttonsTitle">Icon Button</h2>
+            <p class="section-description">默认 sm，外框为圆角方形。保留现有 Tooltip 样式与可访问名称。</p>
+          </div>
+          <div id="icon-buttonsPreview"></div>
+        </section>
+        <section class="section guide" id="lab" aria-labelledby="labTitle">
+          <div class="section-head">
+            <h2 class="section-title" id="labTitle">Playground</h2>
+            <p class="section-description">在这里比较中文和英文、字重与留白。调整仅影响本区，左侧主题开关可切换全页明暗模式。</p>
+          </div>
+          <div id="labPreview"></div>
         </section>
       </div>
     </main>
@@ -1833,6 +1943,84 @@ line-height: ${lineHeight};`;
       '16': ['Layout', '大章节节奏', '首屏、落地页段落、大型区域之间'],
     };
 
+    function renderControls() {
+      const sizes = {
+        xxs: [12,16,12,4,'sm'], xs: [12,16,16,4,'md'], sm: [14,20,16,8,'md'],
+        md: [14,20,20,8,'md'], lg: [14,20,24,8,'lg']
+      };
+      const variants = ['filled','tonal','elevated','outlined','text'];
+      const iconVariants = ['standard','filled','tonal','outlined'];
+      const shapes = {
+        plus: 'M5 12h14M12 5v14', down: 'm6 9 6 6 6-6', more:'M5 12h.1M12 12h.1M19 12h.1',
+        search:'M17 17l4 4M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0',
+        close:'M6 6l12 12M18 6 6 18'
+      };
+      const names = {plus:'新建空间', down:'展开', more:'更多操作', search:'搜索', close:'关闭'};
+      const svg = key => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${key==='more'?3:2}" stroke-linecap="round" stroke-linejoin="round"><path d="${shapes[key]}"/></svg>`;
+      function demo(variant='filled', size='md', label='创建', placement='', state='', glyph='plus', pad, weight='normal') {
+        const [fs,lh,inset,gap,icon] = sizes[size];
+        const solo = placement === 'solo';
+        const style = `--h:var(--hub-control-height-${size});--fs:${fs}px;--lh:${lh}px;--pad:${pad??inset}px;--weight:${weight};--gap:${gap}px;--glyph:var(--hub-icon-size-${lh===16?'sm':'md'});--standalone:var(--hub-icon-size-${icon});--radius:var(--hub-corner-${size==='xxs'?'extra-small':'small'})`;
+        const tag = state && state !== 'disabled' ? 'span' : 'button';
+        const attrs = solo ? `aria-label="${names[glyph]}" title="${names[glyph]}"` : '';
+        const content = solo ? svg(glyph) : (placement==='leading'?svg(glyph):'') + label + (placement==='trailing'?svg('down'):'');
+        return `<${tag} class="demo ${variant} ${placement} ${state}" style="${style}" ${attrs} ${state==='disabled'?'disabled':''}>${content}</${tag}>`;
+      }
+      const show = (id, html) => document.getElementById(id+'Preview').innerHTML = html;
+      const group = items => `<div class="examples">${items.join('')}</div>`;
+      const sample = (label,content) => `<div class="sample">${content}<small>${label}</small></div>`;
+      const pair = (...items) => `<div class="pair">${items.join('')}</div>`;
+      const table = (headers,rows) => `<div class="control-table" tabindex="0"><table><thead><tr>${headers.map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody>${rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`;
+      const states = ['','hover','pressed','focus','disabled'];
+      const matrix = (list,solo=false) => table(['类型','默认','悬浮','按下','键盘焦点','禁用'],list.map(v=>[v,...states.map(s=>demo(v,solo?'sm':'md','创建',solo?'solo':'',s))]));
+      show('states',group(['normal','hover','focus','pressed','dragged'].map((key,i)=>{
+        const token = '--hub-state-'+key+'-opacity';
+        return sample(['默认','悬浮','聚焦','按下','拖动'][i]+' · '+cssValue(token),
+          `<div style="width:100%;min-width:76px;text-align:center;border-radius:12px;padding:18px 0;background:color-mix(in srgb,var(--ink) var(${token}),var(--hub-color-surface))">Aa</div>`);
+      }))+'<p>悬浮与松开过渡 120ms，按下立即反馈。键盘焦点描边 2px，偏移 2px。禁用内容 38%，底色或描边 12%。</p>');
+      const keys = Object.keys(sizes);
+      show('controls',table(['高度','字号 / 行高','留白 / 间距','纯文字','前置图标','后置图标','等高组合'],keys.map(k=>{
+        const [fs,lh,pad,gap] = sizes[k];
+        return [k+' · '+cssValue('--hub-control-height-'+k),fs+' / '+lh,pad+' / '+gap,demo('filled',k),demo('tonal',k,'新建','leading'),demo('outlined',k,'排序','trailing'),pair(demo('filled',k),demo('standard',k,'','solo','hover','more'))];
+      }))+'<p>留白为纯文字按钮的单侧内边距，间距为图标与文字的距离。末列固定展示更多按钮的悬浮背景。</p>');
+      show('icons',group(keys.map(k=>sample(k+' · '+cssValue('--hub-icon-size-'+sizes[k][4]),pair(...['plus','search','close'].map(g=>demo('standard',k,'','solo','',g)))))));
+      show('buttons',group(variants.map((v,i)=>sample(v,demo(v,'md',['创建','添加','导入','导出','取消'][i]))))+
+        '<h3>前置图标</h3>'+group(variants.map(v=>demo(v,'md','新建','leading')))+
+        '<h3>交互状态</h3>'+matrix(variants)+
+        '<h3>危险操作</h3>'+group(variants.filter(v=>v!=='elevated').map(v=>sample(v,demo(v+' danger','md','删除'))))+
+        '<h3>弹窗操作区</h3>'+group(['创建','删除','保存'].map((label,i)=>'<div class="dialog-actions">'+(i===2?demo('text danger','md','删除'):'')+demo('text','md','取消')+demo(i===1?'filled danger':'filled','md',label)+'</div>')));
+      show('icon-buttons',group(iconVariants.map(v=>sample(v,demo(v,'sm','','solo'))))+
+        '<h3>交互状态</h3>'+matrix(iconVariants,true)+
+        '<h3>侧栏、工具栏与列表</h3>'+group([
+          sample('侧栏 · xs',pair('我的工作空间',demo('standard','xs','','solo'))),
+          sample('工具栏 · sm',pair(demo('tonal','sm','新建分组','leading'),demo('standard','sm','','solo','','more'))),
+          sample('列表 · xxs',pair('旅行',demo('standard','xxs','','solo','','more')))])+
+        '<h3>提示样式</h3>'+group([sample('HubTooltip · 12 / 16','<span style="padding:4px 8px;border-radius:4px;background:var(--hub-color-inverse-surface);color:var(--hub-color-inverse-on-surface);font-size:12px;line-height:16px">新增空间</span>')]));
+      const select = (name,title,values,initial) => `<label>${title}<select name="${name}">${values.map(v=>`<option ${v===initial?'selected':''}>${v}</option>`).join('')}</select></label>`;
+      show('lab','<form class="examples">'+[
+        select('language','语言',['中文','English']),select('weight','字重',['normal','bold']),
+        select('size','尺寸',keys,'md'),select('variant','样式',variants),
+        select('position','图标',['无','前置','后置']),
+        '<label>单侧留白 (px)<input name="pad" type="range" min="8" max="32" value="20"></label>',
+        '<button class="reset" type="reset">重置</button>'
+      ].join('')+'</form><div class="result" aria-live="polite"></div>');
+      const form = document.querySelector('#lab form');
+      function update(event) {
+        const {language,weight,size,variant,position,pad} = form.elements;
+        if(event?.target===size) pad.value=sizes[size.value][2];
+        const label = language.selectedIndex ? 'Create space' : '新建空间';
+        const button = demo(variant.value,size.value,label,['','leading','trailing'][position.selectedIndex],'','plus',pad.value,weight.value);
+        const result = document.querySelector('#lab .result');
+        result.innerHTML = pair(button,demo('standard',size.value,'','solo','hover','more'))+'<output></output>';
+        const el = result.querySelector('.demo');
+        const css = getComputedStyle(el);
+        result.querySelector('output').textContent = `${el.offsetWidth} × ${el.offsetHeight}px · 左 ${css.paddingLeft} / 右 ${css.paddingRight} · ${weight.value}`;
+      }
+      form.oninput = update;
+      form.onreset = () => requestAnimationFrame(()=>update());
+      update();
+    }
+
     function renderSpacing() {
       const items = namesWith('--md-sys-spacing-')
         .map((name) => ({ name, key: name.replace('--md-sys-spacing-', ''), value: cssValue(name) }))
@@ -1951,6 +2139,7 @@ line-height: ${lineHeight};`;
       renderPalettes();
       renderSemantic();
       renderTypography();
+      renderControls();
       renderSpacing();
       renderRadius();
       renderElevation();
@@ -1983,14 +2172,23 @@ line-height: ${lineHeight};`;
     const sections = [...document.querySelectorAll('.section[id]')];
     const navLinks = [...document.querySelectorAll('.nav a')];
 
-    const observer = new IntersectionObserver((entries) => {
-      const visible = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (!visible) return;
-      navLinks.forEach((link) => link.classList.toggle('active', link.hash === `#${visible.target.id}`));
-    }, { rootMargin: '-20% 0px -65% 0px', threshold: [0, 0.1, 0.4] });
-    sections.forEach((section) => observer.observe(section));
+    // 父项和首个子项共用锚点，只标记具体章节。
+    const linksByHash = new Map(navLinks.map(link => [link.hash, link]));
+    let currentLink;
+    function updateNavigation() {
+      const atEnd = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+      const section = atEnd ? sections.at(-1) :
+        sections.findLast(item => item.getBoundingClientRect().top <= innerHeight * 0.25) || sections[0];
+      const link = linksByHash.get('#' + section.id);
+      if (link === currentLink) return;
+      currentLink?.classList.remove('active');
+      currentLink?.removeAttribute('aria-current');
+      currentLink = link;
+      link.classList.add('active');
+      link.setAttribute('aria-current', 'location');
+    }
+    window.addEventListener('scroll', updateNavigation, { passive: true });
+    window.addEventListener('resize', updateNavigation);
 
     window.addEventListener('DOMContentLoaded', () => {
       const savedTheme = localStorage.getItem('hubtab-spec-theme');
@@ -1998,7 +2196,7 @@ line-height: ${lineHeight};`;
       root.dataset.theme = savedTheme || (systemDark ? 'dark' : 'light');
       renderAll();
       updateThemeControl();
-      if (navLinks[0]) navLinks[0].classList.add('active');
+      updateNavigation();
     });
   </script>
 </body>

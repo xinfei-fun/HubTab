@@ -169,6 +169,22 @@ HubTab 使用系统字体栈。不要随意写字号，优先使用 type scale �
 
 扩展工具界面中优先使用 `spacing-2` 到 `spacing-6`。更大的间距只用于主要布局分隔。
 
+## 控件尺寸
+
+[查看五档实尺寸对照](./spec.html#controls)。这是组件迁移的目标规范。尺寸单位为 CSS px，图标按 SVG 画布计算。
+
+| 尺寸 | 高度 | 字号 / 行高 | 纯文字单侧留白 | 图文间距 | 文字按钮内图标 | 独立图标 | 图标按钮圆角 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| xxs | 24 | 12 / 16 | 12 | 4 | 16 | 16 | 4 |
+| xs | 28 | 12 / 16 | 16 | 4 | 16 | 20 | 8 |
+| sm | 32 | 14 / 20 | 16 | 8 | 20 | 20 | 8 |
+| md | 36 | 14 / 20 | 20 | 8 | 20 | 20 | 8 |
+| lg | 40 | 14 / 20 | 24 | 8 | 20 | 24 | 8 |
+
+- 外框使用 `--hub-control-height-{size}`，图标使用 `--hub-icon-size-{sm,md,lg}`。同档并排等高、垂直居中，组内间距 8。图标与文字行高匹配，独立图标允许视觉补偿。
+- 文字默认 `normal`，需要明确强调时才用 `bold`。按钮只借用排版令牌的字号与行高，不继承字重。保留系统字体。
+- 视觉高度与点击热区分别检查。密集行内优先扩大透明热区，避免遮住邻近操作。
+
 ## 圆角
 
 | 令牌 | 用途 |
@@ -224,7 +240,7 @@ HubTab 使用系统字体栈。不要随意写字号，优先使用 type scale �
 
 ```scss
 :focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--hub-color-role-primary) 42%, transparent);
+  outline: 2px solid var(--hub-color-role-primary);
   outline-offset: 2px;
 }
 ```
@@ -258,24 +274,41 @@ HubTab 使用系统字体栈。不要随意写字号，优先使用 type scale �
 
 ### Dialog 与 Popover
 
-- 背景使用 `surface-container-highest`。
-- 阴影使用 `elevation-level-3`。
-- 遮罩使用 `color-mix(in srgb, var(--hub-color-scrim) 32%, transparent)`。
-- Dialog 圆角使用 `corner-extra-large`；紧凑 Popover 使用 `corner-medium`。
+- Dialog 用 Surface Container High、16px 圆角、Elevation 3、Scrim 32%。新建空间宽 360px，内边距 24px。底部操作间距 8px，取消和创建的最小宽度分别为 64 和 80px。
+- 紧凑 Popover 保持 Surface Container Highest、Elevation 3 和 Medium 圆角。
 
-### 按钮
+## Button
 
-- 主按钮：`role-primary` / `role-on-primary`。
-- 次级填充或低强调选中态：`container-primary` / `container-on-primary`。
-- 中性按钮：透明或 `surface-container-high`，文字使用 `content-on-surface`。
-- 危险按钮：高强调用 `role-error` / `role-on-error`，低强调用 `container-error` / `container-on-error`。
+[查看变体、状态与组合](./spec.html#buttons)。默认 md，胶囊形，按文案自然增长。前置、后置图标只在图标所在侧减少 4px 留白。Text 两侧各减 4px，每侧至少 8px。
+
+| 类型 | 背景 | 前景 | 用途 |
+|---|---|---|---|
+| Filled | Primary | On Primary | 创建、保存等主操作 |
+| Tonal | Secondary Container | On Secondary Container | 添加、导入等次级操作 |
+| Elevated | Surface Container Low | Primary | 需要与背景分离的操作，默认阴影 1，悬浮 2 |
+| Outlined | 透明，1px Outline 描边 | Primary | 导出等辅助操作 |
+| Text | 透明 | Primary | 取消、返回 |
+
+同组优先只放一个 Filled。危险操作用明确动词。Filled 用 Error / On Error，Tonal 用 Error Container / On Error Container，Outlined 和 Text 用 Error 前景。编辑时用 Text 删除入口，确认删除时用 Filled。
+
+## IconButton
+
+[查看图标按钮](./spec.html#icon-buttons)。默认 sm，正方形。Standard 使用透明底和 On Surface Variant，交互时前景变为 On Surface。Filled 和 Tonal 沿用文字按钮配色，Outlined 使用 Outline 描边与 On Surface Variant 前景。左栏加号保持 20/28，迁移时旧 sm 对应新 xs。
+
+每个按钮必须具有可访问名称。保留 HubTooltip 的现有视觉，默认以名称作为提示，支持悬浮和键盘聚焦。背景 Inverse Surface、文字 Inverse On Surface，字号 12、行高 16、上下内边距 4、左右 8、圆角 4。
+
+### 两类按钮的交互
+
+- [状态层](./spec.html#states)取当前前景色，默认 0%，悬浮 8%，聚焦和按下 10%。拖动 16% 仅供可拖动元素使用。状态不累加。
+- 键盘焦点外框 Primary 2px，偏移 2px。按下立即反馈，无位移，松开及悬浮过渡 120ms。
+- 禁用时内容用 On Surface 38%，有底色的背景或描边用 On Surface 12%。去除阴影，禁止交互。
 
 ## 可访问性
 
 - 正文文字对比度至少 4.5:1；大字和图标至少 3:1。
 - 不要只用颜色表达状态；配合图标、文字、选中标记或位置变化。
 - 所有可交互元素都要有可见 focus 状态。
-- 高密度区域点击目标至少 32px；主要控件建议 40px 以上。
+- 桌面点击热区优先达到 32 × 32px，主要控件建议 40px 以上。空间有限时允许 24 或 28px 的独立目标，热区不得重叠。
 - 尊重 `prefers-reduced-motion`；不要让理解依赖动画。
 
 ## 禁止事项

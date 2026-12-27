@@ -1059,6 +1059,58 @@ type:
         value: 0.4
         unit: "px"
       $description: "Typography / base / type-body-small-letter-spacing"
+control:
+  height:
+    xxs:
+      $type: "dimension"
+      $value:
+        value: 24
+        unit: "px"
+      $description: "Controls / base / control-height-xxs"
+    xs:
+      $type: "dimension"
+      $value:
+        value: 28
+        unit: "px"
+      $description: "Controls / base / control-height-xs"
+    sm:
+      $type: "dimension"
+      $value:
+        value: 32
+        unit: "px"
+      $description: "Controls / base / control-height-sm"
+    md:
+      $type: "dimension"
+      $value:
+        value: 36
+        unit: "px"
+      $description: "Controls / base / control-height-md"
+    lg:
+      $type: "dimension"
+      $value:
+        value: 40
+        unit: "px"
+      $description: "Controls / base / control-height-lg"
+icon:
+  size:
+    sm:
+      $type: "dimension"
+      $value:
+        value: 16
+        unit: "px"
+      $description: "Controls / base / icon-size-sm"
+    md:
+      $type: "dimension"
+      $value:
+        value: 20
+        unit: "px"
+      $description: "Controls / base / icon-size-md"
+    lg:
+      $type: "dimension"
+      $value:
+        value: 24
+        unit: "px"
+      $description: "Controls / base / icon-size-lg"
 spacing:
   "1":
     $type: "dimension"

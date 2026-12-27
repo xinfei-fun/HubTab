@@ -17,7 +17,7 @@ HubTab 的设计令牌包。它使用 Material 3 作为第一阶段参考生成�
 ```text
 ref/                  Material 3 参考产物
   ↓
-spec/spec.html        早期给人看的选择 / 校准页面
+spec/spec.html        设计令牌与控件规范预览
 spec/tokens.scss      项目令牌源文件
   ↓
 token.d/*.yaml        生成给 Terrazzo 使用的 DTCG 令牌
@@ -31,7 +31,7 @@ dist/tokens.css       应用实际消费的 CSS 变量
 |------|------|
 | `ref/gen-tokens.mjs` | 根据种子色生成 Material 3 参考文件。 |
 | `ref/source-token.*` | M3 原始参考产物，只用于观察，不给产品代码引用。 |
-| `spec/spec.html` | 早期人工审阅和选择页面。 |
+| `spec/spec.html` | 设计令牌与控件规范预览。 |
 | `spec/spec.md` | 最终给 agent 使用的项目设计规范。 |
 | `spec/tokens.scss` | 人工可编辑的项目令牌源。改令牌优先改这里。 |
 | `spec/gen-dtcg.mjs` | 从 `spec/tokens.scss` 生成 DTCG YAML。 |
@@ -59,7 +59,7 @@ pnpm --filter @hubtab/design all
 - 改项目令牌时编辑 `spec/tokens.scss`。
 - 不要手改 `token.d/*.yaml` 或 `dist/tokens.css`。
 - 语义色应使用 `tone(palette, tone)` 表达；只有明确的项目偏移才允许写成 override。
-- `spec/spec.html` 不依赖 `dist/`；它是早期选择页面，不是最终消费产物。
+- `spec/spec.html` 的控件尺寸示例读取 `dist/tokens.css`。
 - 应用和组件只引用 `dist/tokens.css`。
 - 组件 SCSS 可以 `@use "@hubtab/design/utils/helper" as helper;`，但 helper 输出的仍然是 CSS 变量。
 
@@ -101,3 +101,9 @@ M3 的色彩 primitive 是 tone 坐标，不是每组等长的静态色板。Hub
 ```
 
 这些 helper 会编译成 `var(--hub-*)`，不会把颜色编译成静态 hex，因此亮暗主题仍由 `dist/tokens.css` 在运行时控制。
+
+## 控件规范预览与 Cloudflare Pages
+
+在仓库根目录运行 `pnpm --filter @hubtab/design all` 后，打开 [控件尺寸](./spec/spec.html#controls)。修改规范后运行 `pnpm --filter @hubtab/design preview:sync`，将页面和项目令牌同步到 `legal/design/spec.html` 与 `legal/design/hub-tokens.css`。原有 M3 参考样式由 `legal/design/tokens.css` 提供。
+
+同步只更新本地文件。生产域名对应的 Cloudflare Pages 项目为 `hubtab`，生产分支为 `main`，发布根目录为 `legal/`。本地 `legal/wrangler.toml` 中的名称为 `hubtab-pages`，手动发布时需显式指定项目 `hubtab`。发布后访问[控件规范](https://hubtab.hubgpt.cc/design/spec#controls)。该目录还包含帮助、隐私和分享服务，部署前检查整站改动。

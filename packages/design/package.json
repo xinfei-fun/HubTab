@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "preview:sync": "node spec/sync-preview.mjs",
     "ref": "node ref/gen-tokens.mjs",
     "tokens": "node spec/gen-dtcg.mjs",
     "build": "tz build",

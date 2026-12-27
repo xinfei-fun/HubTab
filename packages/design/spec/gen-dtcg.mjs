@@ -35,6 +35,12 @@ const BRIDGE_SCSS = `
     --hub-type-#{$name}-letter-spacing: #{map.get($spec, letter-spacing)};
   }
 
+  @each $name, $value in tokens.$control-height {
+    --hub-control-height-#{$name}: #{$value};
+  }
+  @each $name, $value in tokens.$icon-size {
+    --hub-icon-size-#{$name}: #{$value};
+  }
   @each $name, $value in tokens.$spacing {
     --hub-spacing-#{$name}: #{$value};
   }
@@ -129,6 +135,7 @@ function cssVarToPath(name) {
     return ["type", match[1], match[2]];
   }
 
+  if (token.startsWith("control-height-") || token.startsWith("icon-size-")) return token.split("-");
   if (token.startsWith("spacing-")) return ["spacing", token.replace(/^spacing-/, "")];
   if (token.startsWith("corner-")) return ["corner", token.replace(/^corner-/, "")];
 
@@ -146,6 +153,7 @@ function cssVarToPath(name) {
 }
 
 function tokenType(name, value) {
+  if (/^--hub-(control-height|icon-size)-/.test(name)) return "dimension";
   if (name.startsWith("--hub-palette-") || name.startsWith("--hub-color-")) return "color";
   if (name.startsWith("--hub-spacing-") || name.startsWith("--hub-corner-")) return "dimension";
   if (/(?:-size|-line-height|-letter-spacing)$/.test(name)) return "dimension";
@@ -216,6 +224,7 @@ function buildTree(values, mode) {
 }
 
 function descriptionFor(name, mode) {
+  if (/^--hub-(control-height|icon-size)-/.test(name)) return `Controls / ${mode} / ${name.slice(6)}`;
   const section = name.startsWith("--hub-palette-")
     ? "Color palettes"
     : name.startsWith("--hub-color-")
