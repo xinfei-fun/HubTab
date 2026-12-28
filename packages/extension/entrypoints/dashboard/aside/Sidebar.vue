@@ -6,7 +6,7 @@ import { useTabGroups } from '@/composables/useTabGroups';
 import { useCategories } from '@/composables/useCategories';
 import { useTabs } from '@/composables/useTabs';
 import { getCategoryDisplayName } from '@/composables/useI18n';
-import { HubIconButton } from '@hubtab/ui';
+import { HubDialog, HubIconButton } from '@hubtab/ui';
 import LogoBar from './LogoBar.vue';
 
 defineOptions({ name: 'Sidebar' })
@@ -100,7 +100,11 @@ async function onWorkspaceClick(id: string) {
     <section class="workspace">
       <div class="section-title">
         <span class="section-title__text">{{ t('category.mySpaces') }}</span>
-        <HubIconButton :icon="Plus" :label="t('category.addSpace')" size="xs" />
+        <HubDialog :title="t('category.addSpace')" :close-label="t('common.close')" :width="360">
+          <template #trigger>
+            <HubIconButton :icon="Plus" :label="t('category.addSpace')" size="xs" />
+          </template>
+        </HubDialog>
       </div>
       <div ref="listRef" class="list">
         <button

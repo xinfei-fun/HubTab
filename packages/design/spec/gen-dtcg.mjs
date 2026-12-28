@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 import { mkdirSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { compileString } from "sass";
 
-const SOURCE = new URL("./tokens.scss", import.meta.url);
+const SPEC_DIR = fileURLToPath(new URL(".", import.meta.url));
 const OUT_DIR = new URL("../token.d/", import.meta.url);
 
 const BRIDGE_SCSS = `
@@ -285,7 +286,7 @@ function fileHeader(title) {
 
 try {
   const source = compileString(BRIDGE_SCSS, {
-    loadPaths: [new URL(".", SOURCE).pathname],
+    loadPaths: [SPEC_DIR],
     style: "expanded",
   }).css;
   const blocks = readBlocks(source);

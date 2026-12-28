@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { writeFileSync, mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import {
   argbFromHex,
   Hct,
@@ -400,7 +401,7 @@ try {
   writeFileSync(new URL('./source-token.css', OUT_DIR), buildCSS(params));
   writeFileSync(new URL('./source-token.md', OUT_DIR), buildMarkdown(params));
   writeFileSync(new URL('./source-token.html', OUT_DIR), buildHTML(params));
-  console.log(`Wrote ${OUT_DIR.pathname}source-token.css + .md + .html`);
+  console.log(`Wrote ${fileURLToPath(OUT_DIR)}source-token.css + .md + .html`);
 } catch (error) {
   console.error(error.message);
   process.exit(1);

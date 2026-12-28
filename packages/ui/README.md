@@ -1,6 +1,26 @@
 # @hubtab/ui
 
-HubTab 的 Vue 组件库包。目前提供 `HubButton`、`HubIconButton` 和 `HubTooltip`。
+HubTab 的 Vue 组件库包。目前提供 `HubButton`、`HubIconButton`、`HubTooltip` 和 `HubDialog`。
+
+## HubDialog
+
+按[弹窗规范](../design/spec/spec.md#dialog)渲染到 body。可使用 `v-model:open` 控制，或仅用 `trigger` 插槽管理开关。
+
+```vue
+<HubDialog v-model:open="open" title="新增空间" :width="360" close-label="关闭">
+  <template #trigger><HubButton>新增空间</HubButton></template>
+  <form id="space" @submit.prevent="save"><!-- 表单字段 --></form>
+  <template #footer>
+    <HubButton variant="text" @click="open = false">取消</HubButton>
+    <HubButton type="submit" form="space">创建</HubButton>
+  </template>
+</HubDialog>
+```
+
+- `title` 必填，支持同名插槽。可选 `description` 在默认插槽之前展示。`width` 为数字，单位 px，默认 400。
+- `showClose`、`closeOnEscape`、`closeOnOverlayClick` 默认开启。`closeLabel` 默认“关闭”，多语言页面传入翻译。
+- `trigger` 放单个可聚焦按钮。使用 `openAutoFocus`、`closeAutoFocus` 事件自定义焦点时先调用 `event.preventDefault()`。无触发按钮时由调用方负责恢复焦点。
+- `footer` 中的操作由业务组件处理，保存成功后设置 `open = false`。
 
 ## 定位
 

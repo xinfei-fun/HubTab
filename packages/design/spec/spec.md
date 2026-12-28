@@ -81,8 +81,8 @@ SCSS helper 只负责提升书写体验，输出仍应是 `var(--hub-*)`。不�
 | `--hub-color-surface-container-lowest` | 最低浮层、亮色模式下的白色卡片。 |
 | `--hub-color-surface-container-low` | 侧栏、应用框架、低强调面板。 |
 | `--hub-color-surface-container` | 卡片、列表组、详情面板。 |
-| `--hub-color-surface-container-high` | 抬升控件、hover 表面、popover 主体。 |
-| `--hub-color-surface-container-highest` | Dialog、Command Palette、最高局部表面。 |
+| `--hub-color-surface-container-high` | Dialog、抬升控件、hover 表面、popover 主体。 |
+| `--hub-color-surface-container-highest` | Command Palette、最高局部表面。 |
 | `--hub-color-surface-variant` | 弱表面、预览区、空状态区域。 |
 
 ### 内容与工具色
@@ -192,8 +192,8 @@ HubTab 使用系统字体栈。不要随意写字号，优先使用 type scale �
 | `--hub-corner-extra-small` | 极小控件、checkbox。 |
 | `--hub-corner-small` | 按钮、输入框、Chip、紧凑卡片。 |
 | `--hub-corner-medium` | 标准卡片和面板。 |
-| `--hub-corner-large` | 大侧栏、大分组容器。 |
-| `--hub-corner-extra-large` | Dialog、Command Palette。 |
+| `--hub-corner-large` | Dialog、大侧栏、大分组容器。 |
+| `--hub-corner-extra-large` | Command Palette。 |
 | `--hub-corner-full` | Pill、圆形图标、头像。 |
 
 卡片通常使用 `small` 或 `medium`。工具型界面避免大面积过圆容器。
@@ -274,8 +274,22 @@ HubTab 使用系统字体栈。不要随意写字号，优先使用 type scale �
 
 ### Dialog 与 Popover
 
-- Dialog 用 Surface Container High、16px 圆角、Elevation 3、Scrim 32%。新建空间宽 360px，内边距 24px。底部操作间距 8px，取消和创建的最小宽度分别为 64 和 80px。
+- 模态任务使用 HubDialog，具体尺寸与交互见下方 Dialog 规范。
 - 紧凑 Popover 保持 Surface Container Highest、Elevation 3 和 Medium 圆角。
+
+## Dialog
+
+HubTab 参考 M3 的弹窗结构，采用项目自己的圆角和排版。用于短表单与确认操作。
+
+| 部位 | 规范 |
+| --- | --- |
+| 容器 | Surface Container High，Large 圆角 16px，Elevation 3，内边距 24px。遮罩为 Scrim 32%。 |
+| 宽度 | `width` 指含内边距的外宽，默认 400px，通常限制为 280–560px。新建空间传 360px，内容宽 312px。窄屏优先保留左右各 24px。 |
+| 标题 | Title Large，右侧可放 xs 关闭按钮。 |
+| 正文 | 描述使用 Body Medium。各区域间距 16px，高度随内容变化，长正文独立滚动。 |
+| 操作区 | 可选，靠右排列，间距 8px，空间不足时换行。新建空间的取消和创建按钮最小宽度分别为 64 和 80px。 |
+
+打开后焦点留在弹窗内，关闭后回到触发按钮。默认允许 Esc 和点击遮罩关闭。禁用关闭方式时应保留可用的退出操作。表单由业务层负责校验与提交，失败时保留输入。
 
 ## Button
 

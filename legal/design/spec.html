@@ -1283,7 +1283,36 @@
     .demo:disabled { color:color-mix(in srgb,var(--ink) 38%,transparent); box-shadow:none; }
     .demo:disabled:is(.filled,.tonal,.elevated) { background:color-mix(in srgb,var(--ink) 12%,transparent); }
     .demo.outlined:disabled { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 12%,transparent); }
-    .guide .dialog-actions { flex:1; min-width:210px; display:flex; justify-content:flex-end; gap:8px; background:var(--hub-color-surface-container-high); padding:16px; border-radius:16px; }
+    .guide .dialog-actions { flex:1; min-width:210px; display:flex; justify-content:flex-end; gap:var(--hub-spacing-2); background:var(--hub-color-surface-container-high); padding:var(--hub-spacing-6); border-radius:var(--hub-corner-large); }
+    .dialog-figure { width:min(100%, var(--outer)); margin:auto; }
+    .dialog-ruler {
+      display:grid; grid-template-columns:var(--hub-spacing-6) 1fr var(--hub-spacing-6);
+      margin-bottom:var(--hub-spacing-4); color:var(--accent); font-size:12px; text-align:center;
+      border-bottom:1px solid currentColor;
+    }
+    .dialog-ruler span { border-left:1px solid; padding-bottom:4px; }
+    .dialog-ruler span:last-child { border-right:1px solid; }
+    .dialog-specimen {
+      box-sizing:border-box; width:100%; padding:var(--hub-spacing-6); border:0;
+      border-radius:var(--hub-corner-large); box-shadow:var(--hub-elevation-level-3);
+      background:var(--hub-color-surface-container-high); color:var(--hub-color-content-on-surface);
+      flex-direction:column; gap:var(--hub-spacing-4); overflow-wrap:anywhere;
+    }
+    .dialog-specimen:not(dialog), dialog.dialog-specimen[open] { display:flex; }
+    dialog.dialog-specimen {
+      width:var(--outer); max-width:calc(100% - 2 * var(--hub-spacing-6));
+      max-height:calc(100dvh - 2 * var(--hub-spacing-6)); margin:auto;
+    }
+    .dialog-specimen::backdrop { background:color-mix(in srgb,var(--hub-color-scrim) 32%,transparent); }
+    .dialog-heading, .dialog-footer { display:flex; align-items:center; gap:var(--hub-spacing-2); flex:none; }
+    .dialog-heading { justify-content:space-between; font-size:var(--hub-type-title-large-size); line-height:var(--hub-type-title-large-line-height); font-weight:var(--hub-type-title-large-weight); }
+    .dialog-copy { overflow-y:auto; overscroll-behavior:contain; color:var(--hub-color-content-on-surface-variant); font-size:var(--hub-type-body-medium-size); line-height:var(--hub-type-body-medium-line-height); }
+    .dialog-footer { justify-content:flex-end; flex-wrap:wrap; }
+    .dialog-footer .demo:not(.solo) {
+      font:400 var(--hub-type-label-large-size)/var(--hub-type-label-large-line-height) var(--hub-type-label-large-font);
+      border-radius:var(--hub-corner-full);
+    }
+    .dialog-figure figcaption { text-align:center; margin-top:var(--hub-spacing-6); }
     .dialog-actions .text { min-width:64px; }
     .dialog-actions .filled { min-width:80px; }
     .guide label { display:grid; gap:6px; font-size:13px; }
@@ -1322,6 +1351,7 @@
         <a href="#buttons">Components</a>
         <a href="#buttons" class="nav-sub">Button</a>
         <a href="#icon-buttons" class="nav-sub">Icon Button</a>
+        <a href="#dialog" class="nav-sub">Dialog</a>
         <a href="#lab">Playground</a>
       </nav>
 
@@ -1439,6 +1469,13 @@
             <p class="section-description">默认 sm，外框为圆角方形。保留现有 Tooltip 样式与可访问名称。</p>
           </div>
           <div id="icon-buttonsPreview"></div>
+        </section>
+        <section class="section guide" id="dialog" aria-labelledby="dialogTitle">
+          <div class="section-head">
+            <h2 class="section-title" id="dialogTitle">Dialog</h2>
+            <p class="section-description">用于短表单和需要确认的操作。标题说明要做什么，正文补充影响，主按钮用具体动词。只有需要用户先完成当前任务时才使用模态弹窗。</p>
+          </div>
+          <div id="dialogPreview"></div>
         </section>
         <section class="section guide" id="lab" aria-labelledby="labTitle">
           <div class="section-head">
@@ -1997,6 +2034,80 @@ line-height: ${lineHeight};`;
           sample('列表 · xxs',pair('旅行',demo('standard','xxs','','solo','','more')))])+
         '<h3>提示样式</h3>'+group([sample('HubTooltip · 12 / 16','<span style="padding:4px 8px;border-radius:4px;background:var(--hub-color-inverse-surface);color:var(--hub-color-inverse-on-surface);font-size:12px;line-height:16px">新增空间</span>')]));
       const select = (name,title,values,initial) => `<label>${title}<select name="${name}">${values.map(v=>`<option ${v===initial?'selected':''}>${v}</option>`).join('')}</select></label>`;
+      const dialogExample = (modal) => `
+        <div class="dialog-heading"><span ${modal?'id="exampleTitle"':''}>恢复标签组</span>${demo('standard','xs','','solo','','close')}</div>
+        <div class="dialog-copy" ${modal?'id="exampleCopy"':''}>将在当前窗口打开「设计参考」中的 8 个标签页。</div>
+        <div class="dialog-footer">${demo('text','md','取消')}${demo('filled','md','恢复')}</div>`;
+      const value = key => cssValue('--hub-'+key);
+      const token = key => '<code>--hub-'+key+'</code>';
+      const typeRow = (label,key,color) => [label, value(key+'-size')+' / '+value(key+'-line-height'),
+        token(key+'-size')+'<br>'+token(key+'-line-height')+'<br>'+token(color)];
+      show('dialog', `
+        <div class="examples">
+          <figure class="dialog-figure">
+            <div class="dialog-ruler mono"><span></span><span></span><span></span></div>
+            <div class="dialog-specimen" inert>${dialogExample(false)}</div>
+            <figcaption><small>确认操作示例 · 标注单位为 px</small></figcaption>
+          </figure>
+        </div>
+        <h3>宽度与留白</h3>
+        <p>width 包含两侧内边距。默认外宽 400px，新增空间取 360px。常规范围为 280–560px，窄屏优先保留两侧各 24px 的视口边距。</p>
+        <div class="examples" id="dialogOptions">
+          ${select('width','外宽（px）',['280','360','400','560'],'360')}
+          ${select('content','弹窗正文',['简短描述','长内容'],'简短描述')}
+          ${demo('tonal','md','预览弹窗')}
+          <small>仅演示操作，不会打开标签页。</small>
+        </div>
+        <h3>结构与令牌</h3>` + table(['部位','取值','设计令牌'],[
+          ['容器','Surface Container High',token('color-surface-container-high')],
+          ['圆角',value('corner-large'),token('corner-large')],
+          ['阴影','Level 3',token('elevation-level-3')],
+          ['遮罩','Scrim × 32%',token('color-scrim')],
+          ['四周内边距',value('spacing-6'),token('spacing-6')],
+          ['标题、正文、操作区之间',value('spacing-4'),token('spacing-4')],
+          ['按钮之间',value('spacing-2'),token('spacing-2')],
+          typeRow('标题 · Title Large','type-title-large','color-content-on-surface'),
+          typeRow('描述 · Body Medium','type-body-medium','color-content-on-surface-variant'),
+          ['关闭按钮 · xs',value('icon-size-md')+' / '+value('control-height-xs'),token('icon-size-md')+'<br>'+token('control-height-xs')],
+          ['底部操作 · md',value('control-height-md'),token('control-height-md')]
+        ])+`
+        <h3>交互与焦点</h3>
+        <p>打开后焦点留在弹窗内。长正文独立滚动，标题和底部操作保持可见。默认可按 Esc、点击遮罩或关闭按钮退出，焦点回到触发按钮。</p>
+        <dialog class="dialog-specimen" aria-labelledby="exampleTitle" aria-describedby="exampleCopy">${dialogExample(true)}</dialog>`);
+      const preview = document.getElementById('dialogPreview');
+      const modal = preview.querySelector('dialog');
+      const options = document.getElementById('dialogOptions');
+      const figure = preview.querySelector('figure');
+      const measure = () => {
+        const width = Math.round(figure.getBoundingClientRect().width);
+        const inset = parseFloat(value('spacing-6'));
+        const labels = [inset, '内容 '+(width-2*inset), inset];
+        figure.querySelectorAll('.dialog-ruler span').forEach((el,i)=>el.textContent=labels[i]);
+        figure.querySelector('small').textContent = '确认操作示例 · 外宽 '+width+'px';
+      };
+      const updateWidth = () => preview.style.setProperty('--outer',options.querySelector('[name=width]').value+'px');
+      updateWidth();
+      new ResizeObserver(measure).observe(figure);
+      options.addEventListener('change',updateWidth);
+      const copy = modal.querySelector('.dialog-copy');
+      const summary = copy.textContent;
+      options.querySelector('button').onclick = () => {
+        copy.textContent = summary;
+        if (options.querySelector('[name=content]').value==='长内容') {
+          for (const name of ['色彩','排版','间距','圆角','阴影','状态层','按钮','弹窗']) {
+            const item = document.createElement('p');
+            item.textContent = name+' · HubTab 设计规范';
+            copy.append(item);
+          }
+        }
+        modal.showModal();
+        copy.scrollTop = 0;
+      };
+      modal.onclick = event => {
+        const rect = modal.getBoundingClientRect();
+        if (event.target.closest('button') || event.clientX < rect.left || event.clientX > rect.right ||
+            event.clientY < rect.top || event.clientY > rect.bottom) modal.close();
+      };
       show('lab','<form class="examples">'+[
         select('language','语言',['中文','English']),select('weight','字重',['normal','bold']),
         select('size','尺寸',keys,'md'),select('variant','样式',variants),
