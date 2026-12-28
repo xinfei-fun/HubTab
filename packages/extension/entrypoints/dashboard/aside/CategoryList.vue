@@ -12,7 +12,7 @@
         :class="{ item_act: active === item.id }"
         @click="$emit('navClick', item.id)"
       >
-        <span class="badge" :class="item.color">{{ item.initial }}</span>
+        <span class="badge" :style="{ backgroundColor: item.color }">{{ item.initial }}</span>
         <span class="txt">{{ item.label }}</span>
         <span class="num">{{ item.count }}</span>
       </div>
@@ -26,6 +26,7 @@ import { useI18n } from 'vue-i18n'
 import { useCategories } from '@/composables/useCategories'
 import { useTabs } from '@/composables/useTabs'
 import { getCategoryDisplayName } from '@/composables/useI18n'
+import { getWorkspaceColor } from '@/constants/categories'
 
 defineOptions({ name: 'CategoryList' })
 
@@ -61,7 +62,7 @@ const items = computed(() =>
       id: cat.id,
       label,
       initial: firstChar(label),
-      color: cat.color,
+      color: getWorkspaceColor(cat.color),
       count: tabCounts.value[cat.id] || 0,
     }
   })
@@ -117,35 +118,7 @@ const items = computed(() =>
         border-radius: var(--hub-corner-full);
         font-size: 12px;
         font-weight: 600;
-        color: var(--hub-color-content-on-surface);
-
-        &.color1 {
-          background-color: #b0c6ff;
-        }
-
-        &.color2 {
-          background-color: #ffdae6;
-        }
-
-        &.color3 {
-          background-color: #c3f3e1;
-        }
-
-        &.color4 {
-          background-color: #fdeadb;
-        }
-
-        &.color5 {
-          background-color: #e3e1ff;
-        }
-
-        &.color6 {
-          background-color: #d6eeff;
-        }
-
-        &.color7 {
-          background-color: #e2e2e9;
-        }
+        color: #242937;
       }
 
       .txt {

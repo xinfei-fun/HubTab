@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue';
+import { computed, nextTick, ref, watchPostEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ChartNoAxesCombined, Clock, Star, Plus } from '@lucide/vue';
+import { ChartNoAxesCombined, Clock, Star } from '@lucide/vue';
 import { useTabGroups } from '@/composables/useTabGroups';
-import { useCategories } from '@/composables/useCategories';
+import { spaceInitial, useCategories } from '@/composables/useCategories';
 import { useTabs } from '@/composables/useTabs';
 import { getCategoryDisplayName } from '@/composables/useI18n';
-import { HubDialog, HubIconButton } from '@hubtab/ui';
+import { getWorkspaceColor } from '@/constants/categories';
+import CreateWorkspaceDialog from './CreateWorkspaceDialog.vue';
 import LogoBar from './LogoBar.vue';
 
 defineOptions({ name: 'Sidebar' })
@@ -19,7 +20,7 @@ defineProps<{
 const { t } = useI18n()
 const { activeNav, setNav, counts } = useTabGroups()
 
-const { list: categories } = useCategories()
+const { list: categories, defaultCategoryId } = useCategories()
 const { allTabs } = useTabs()
 
 const tabCounts = computed(() => {
@@ -35,13 +36,22 @@ const workspaceItems = computed(() => categories.value.map(space => {
   return {
     id: space.id,
     label,
-    initial: Array.from(label)[0] || '·',
-    color: space.color,
+    initial: spaceInitial(label),
+    color: getWorkspaceColor(space.color),
     count: tabCounts.value.get(space.id) ?? 0,
   }
 }))
 
 const listRef = ref<HTMLElement | null>(null)
+const pendingSpace = ref('')
+
+// Dexie 的列表更新可能晚于创建事务完成，等新行渲染后再选中。
+watchPostEffect(() => {
+  const id = pendingSpace.value
+  if (!id || !workspaceItems.value.some(item => item.id === id)) return
+  pendingSpace.value = ''
+  onWorkspaceClick(id)
+})
 
 async function onWorkspaceClick(id: string) {
   setNav(id)
@@ -100,11 +110,7 @@ async function onWorkspaceClick(id: string) {
     <section class="workspace">
       <div class="section-title">
         <span class="section-title__text">{{ t('category.mySpaces') }}</span>
-        <HubDialog :title="t('category.addSpace')" :close-label="t('common.close')" :width="360">
-          <template #trigger>
-            <HubIconButton :icon="Plus" :label="t('category.addSpace')" size="xs" />
-          </template>
-        </HubDialog>
+        <CreateWorkspaceDialog @created="pendingSpace = $event" />
       </div>
       <div ref="listRef" class="list">
         <button
@@ -117,8 +123,9 @@ async function onWorkspaceClick(id: string) {
           :aria-current="activeNav === item.id ? 'page' : undefined"
           @click="onWorkspaceClick(item.id)"
         >
-          <span class="ws-badge" :class="item.color">{{ item.initial }}</span>
+          <span class="ws-badge" :style="{ backgroundColor: item.color }">{{ item.initial }}</span>
           <span class="ws-label">{{ item.label }}</span>
+          <span v-if="item.id === defaultCategoryId" class="ws-default">{{ t('category.default') }}</span>
           <span class="ws-count">{{ item.count }}</span>
         </button>
       </div>
@@ -301,14 +308,6 @@ async function onWorkspaceClick(id: string) {
           font-size: 12px;
           font-weight: 600;
           color: #242937;
-          background: #e2e2e9; // color7 及未知颜色
-
-          &.color1 { background: #b0c6ff; }
-          &.color2 { background: #ffdae6; }
-          &.color3 { background: #c3f3e1; }
-          &.color4 { background: #fdeadb; }
-          &.color5 { background: #e3e1ff; }
-          &.color6 { background: #d6eeff; }
         }
 
         .ws-label {
@@ -318,6 +317,16 @@ async function onWorkspaceClick(id: string) {
           white-space: nowrap;
           text-overflow: ellipsis;
           font-size: 14px;
+        }
+
+        .ws-default {
+          flex: none;
+          padding-inline: var(--hub-spacing-1);
+          border-radius: var(--hub-corner-extra-small);
+          background: var(--hub-color-surface-container-high);
+          color: var(--hub-color-content-on-surface-variant);
+          font-size: var(--hub-type-body-small-size);
+          line-height: var(--hub-type-body-small-line-height);
         }
 
         .ws-count {

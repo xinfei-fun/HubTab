@@ -1,5 +1,4 @@
-import { INBOX_CATEGORY_ID } from '@/constants/categories'
-import { useDb } from '@/composables/useDb'
+import { getDefaultCategoryId, useDb } from '@/composables/useDb'
 import { detectBrowser } from '@/composables/useBrowser'
 
 const DASHBOARD_URL = browser.runtime.getURL('/dashboard.html')
@@ -61,7 +60,7 @@ export default defineBackground(() => {
         const bgId = tab.groupId != null && tab.groupId > -1 ? tab.groupId : -1
         const bgMeta = bgId > -1 ? (groupMetaMap.get(bgId) ?? null) : null
         return {
-          id, groupId, categoryId: INBOX_CATEGORY_ID,
+          id, groupId,
           title: tab.title || '', url: tab.url || '',
           domain: extractDomain(tab.url || ''),
           favicon: tab.favIconUrl || `https://www.google.com/s2/favicons?domain=${extractDomain(tab.url || '')}&sz=32`, sortOrder: idx,
@@ -73,13 +72,15 @@ export default defineBackground(() => {
         }
       })
 
-      await db.transaction('rw', [db.tabGroups, db.tabs], async () => {
+      await db.transaction('rw', [db.meta, db.categories, db.tabGroups, db.tabs], async () => {
+        const categoryId = await getDefaultCategoryId()
+        if (!categoryId) throw new Error('No active workspace available')
         await db.tabGroups.add({
-          id: groupId, categoryId: INBOX_CATEGORY_ID, isFavorite: false,
+          id: groupId, categoryId, isFavorite: false,
           sourceBrowser: detectBrowser(), tabOrder,
           createdAt: now, updatedAt: now, deletedAt: null,
         })
-        await db.tabs.bulkAdd(tabs)
+        await db.tabs.bulkAdd(tabs.map(tab => ({ ...tab, categoryId })))
       })
 
       const tabIds = collectable.map(t => t.id!).filter((id): id is number => id !== undefined)

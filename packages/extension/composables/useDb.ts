@@ -59,6 +59,18 @@ class HubTabDb extends Dexie {
 
 const db = new HubTabDb()
 
+export const DEFAULT_CATEGORY_KEY = 'defaultCategoryId'
+
+// 前后台使用相同的回退顺序。旧库可能没有收纳箱，不能写入不存在的空间。
+export async function getDefaultCategoryId(): Promise<string | undefined> {
+  const saved = (await db.meta.get(DEFAULT_CATEGORY_KEY))?.value
+  const preferred = typeof saved === 'string' ? saved : INBOX_CATEGORY_ID
+  const category = await db.categories.get(preferred)
+  if (category && !category.deletedAt) return category.id
+  const active = await db.categories.filter(item => !item.deletedAt).sortBy('sortOrder')
+  return active.find(item => item.id === INBOX_CATEGORY_ID)?.id ?? active[0]?.id
+}
+
 export function useDb() {
   return db
 }

@@ -170,7 +170,7 @@ defineOptions({ name: 'ImportDialog' });
 type Phase = 'idle' | 'importing' | 'success' | 'error';
 
 const { t } = useI18n();
-const { list: categories } = useCategories();
+const { list: categories, defaultCategoryId } = useCategories();
 const { allGroups } = useTabGroups();
 const {
   importDialogOpen,
@@ -286,7 +286,7 @@ const totalTabs = computed(() => parseGroups.value.reduce((sum, g) => sum + g.ta
 const canImport = computed(() =>
   parseErrors.value.length === 0 &&
   totalTabs.value > 0 &&
-  Boolean(currentCategoryId.value) &&
+  Boolean(currentCategory.value) &&
   (!isAppendMode.value || Boolean(currentGroup.value))
 );
 
@@ -338,12 +338,19 @@ function resetState() {
   buttonSuccess.value = false;
   consolePulse.value = false;
 
-  // 根据入口预设分类，否则默认选中「未分类」
-  const presetId = importDialogCategoryId.value;
-  const exists = presetId && categories.value.some(c => c.id === presetId);
-  const defaultCategory = categories.value.find(c => c.id === 'uncategorized');
-  targetCategoryId.value = exists ? presetId! : defaultCategory?.id ?? categories.value[0]?.id ?? '';
+  targetCategoryId.value = '';
+  initTarget();
 }
+
+function initTarget() {
+  // 列表和默认空间可能先后加载。保留入口指定的目标及用户已做的选择。
+  if (!importDialogOpen.value || isAppendMode.value || targetCategoryId.value) return;
+  const preset = categories.value.find(c => c.id === importDialogCategoryId.value);
+  const fallback = categories.value.find(c => c.id === defaultCategoryId.value);
+  targetCategoryId.value = preset?.id ?? fallback?.id ?? '';
+}
+
+watch([categories, defaultCategoryId], initTarget);
 
 function onClose() {
   importDialogOpen.value = false;

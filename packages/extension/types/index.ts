@@ -39,7 +39,7 @@ export interface Category {
   name: string
   nameKey?: string
   icon: string
-  /** 空间标识颜色：色板 token（color1..colorN），真正的色值只在 Sass 映射 */
+  /** 空间标识色号，实际色值见 constants/categories.ts 的 WORKSPACE_COLORS */
   color: string
   sortOrder: number
   createdAt: number
