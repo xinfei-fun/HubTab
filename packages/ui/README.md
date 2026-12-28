@@ -1,13 +1,49 @@
 # @hubtab/ui
 
-HubTab 的 Vue 组件库包。目前提供 `HubButton`、`HubIconButton`、`HubTooltip` 和 `HubDialog`。
+HubTab 的 Vue 组件库包。目前提供 `HubButton`、`HubIconButton`、`HubTooltip`、`HubTextField`、`HubCheckbox` 和 `HubDialog`。
+
+## HubCheckbox
+
+按[复选框规范](../design/spec/spec.md#checkbox)提供五档尺寸，默认 `md`。文字和方框都可以点击，键盘聚焦时按空格切换。
+
+```vue
+<HubCheckbox v-model="makeDefault" label="设为默认收纳位置" />
+<HubCheckbox v-model="selected" size="sm" aria-label="选择标签组" />
+```
+
+- 普通选项使用布尔值，默认未选。全选框由业务层根据子项计算 `HubCheckboxValue`，部分选中时传入 `'indeterminate'`，此时点击或按空格会发出 `true`。
+- 文案可用 `label` 或默认插槽。无文字时提供 `aria-label` 或 `aria-labelledby`。按钮或链接放在复选框外。
+- 支持 `disabled`、`name`、`value` 和 `required`。表单中只有已选且启用的具名项提交值，默认值为 `on`。半选只用于汇总展示，必填校验应放在实际提交的选项上。
+
+## HubTextField
+
+单行文本输入，使用字符串 `v-model`。支持 [五档控件尺寸](../design/spec/spec.md#控件尺寸)，默认 `md`。标签和说明不计入输入框高度。
+
+```vue
+<HubTextField
+  v-model="name"
+  label="空间名称"
+  placeholder="输入空间名称"
+  size="lg"
+  :error="nameError"
+  clearable
+  clear-label="清除内容"
+/>
+```
+
+- 使用 `label` 属性或同名插槽。外部标签通过 `for` 对应传入的 `id`，无可见标签时提供 `aria-label`。
+- `leading`、`trailing` 插槽支持图标和操作。直接放入的 SVG 按内嵌图标尺寸显示。装饰图标应标记 `aria-hidden="true"`。
+- `description` 提供辅助说明。`error` 非空时替换说明，输入框自动关联提示并标记无效。业务层负责校验与翻译。
+- `clearable` 默认关闭。可编辑且有值时显示清除按钮，清除后焦点返回输入框。多语言页面传入 `clear-label`。
+- `show-count` 与原生 `maxlength` 均按 UTF-16 码元计数。按用户可见字符限制长度的表单需自行分段校验。
+- `class` 和 `style` 用于外层布局，其余原生属性和事件透传给输入框。组件引用提供 `focus()`、`blur()`、`select()`。
 
 ## HubDialog
 
 按[弹窗规范](../design/spec/spec.md#dialog)渲染到 body。可使用 `v-model:open` 控制，或仅用 `trigger` 插槽管理开关。
 
 ```vue
-<HubDialog v-model:open="open" title="新增空间" :width="360" close-label="关闭">
+<HubDialog v-model:open="open" title="新增空间" :width="440" close-label="关闭">
   <template #trigger><HubButton>新增空间</HubButton></template>
   <form id="space" @submit.prevent="save"><!-- 表单字段 --></form>
   <template #footer>

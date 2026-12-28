@@ -1,3 +1,5 @@
+export { HubCheckbox } from "./components/Checkbox";
+export type { HubCheckboxProps, HubCheckboxSize, HubCheckboxValue } from "./components/Checkbox";
 export { HubDialog } from "./components/Dialog";
 export type { HubDialogProps } from "./components/Dialog";
 export { HubButton } from "./components/Button";
@@ -5,4 +7,6 @@ export type { HubButtonProps, HubButtonTone, HubButtonType, HubButtonVariant } f
 export { HubIconButton } from "./components/IconButton";
 export type { HubIconButtonProps, HubIconButtonSize, HubIconButtonVariant } from "./components/IconButton";
 export { HubTooltip } from "./components/Tooltip";
+export { HubTextField } from "./components/TextField";
+export type { HubTextFieldProps, HubTextFieldSize } from "./components/TextField";
 export type { HubComponentSize, HubElementTag } from "./types";

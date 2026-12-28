@@ -1246,7 +1246,7 @@
     .guide h3 { margin:32px 0 14px; font-size:16px; }
     .guide .examples, .guide .pair { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
     .guide .examples { gap:20px; padding:24px; background:var(--hub-color-surface-container-low); border-radius:16px; }
-    .guide .pair { justify-content:center; flex-wrap:nowrap; }
+    .guide .pair { justify-content:center; flex-wrap:nowrap; gap:var(--hub-spacing-2); }
     .guide .sample { display:grid; justify-items:center; gap:12px; flex:1; }
     .guide small { color:var(--hub-color-content-on-surface-variant); font-size:12px; }
     .guide .demo {
@@ -1317,6 +1317,65 @@
     .dialog-actions .filled { min-width:80px; }
     .guide label { display:grid; gap:6px; font-size:13px; }
     .guide select,.guide input,.guide .reset { background:var(--hub-color-surface); color:inherit; padding:8px; border:1px solid var(--hub-color-outline); border-radius:8px; font:inherit; }
+    .guide .field-demo {
+      --stroke:var(--hub-color-outline-variant);
+      display:flex; align-items:center; gap:var(--field-gap); width:100%; min-width:0;
+      height:var(--field-height); padding-inline:var(--field-inset); border-radius:var(--field-radius);
+      color:var(--ink); background:var(--hub-color-surface-container-lowest);
+      box-shadow:inset 0 0 0 var(--stroke-width,1px) var(--stroke);
+      font-size:var(--field-size); line-height:var(--field-line); font-weight:400;
+    }
+    .field-demo svg { flex:none; width:var(--field-icon); height:var(--field-icon); color:var(--hub-color-content-on-surface-variant); }
+    .field-demo input { flex:1; min-width:0; width:100%; padding:0; background:transparent; border:0; border-radius:0; outline:none; caret-color:var(--accent); }
+    .field-demo input::placeholder { color:var(--hub-color-content-on-surface-variant); opacity:1; }
+    .field-demo:is(:hover,.hover) { --stroke:var(--hub-color-outline); }
+    .field-demo:is(:focus-within,.focus) { --stroke:var(--accent); --stroke-width:2px; }
+    .field-demo.error { --stroke:var(--hub-color-role-error); }
+    .field-demo.disabled { --stroke:var(--hub-color-outline-variant); opacity:.38; }
+    .control-table .field-demo { width:180px; }
+    #text-fields .sample { flex:1 1 180px; }
+    .guide .field-example { flex:1 1 180px; display:grid; gap:var(--hub-spacing-2); font-size:var(--hub-type-label-large-size); line-height:var(--hub-type-label-large-line-height); font-weight:var(--hub-type-label-large-weight); }
+    .field-example small { margin-top:calc(-1 * var(--hub-spacing-1)); font-size:var(--hub-type-body-small-size); line-height:var(--hub-type-body-small-line-height); font-weight:var(--hub-type-body-small-weight); }
+    .field-example .error + small { color:var(--hub-color-role-error); }
+    .guide .check-demo {
+      position:relative; display:inline-flex; align-items:flex-start; vertical-align:middle;
+      min-height:var(--row); padding-block:calc((var(--row) - var(--box)) / 2);
+      gap:var(--check-gap); color:var(--ink); cursor:pointer; user-select:none;
+      font:var(--check-weight) var(--check-size)/var(--check-line) var(--check-font);
+      text-align:left; overflow-wrap:anywhere;
+    }
+    .check-demo.icon-only { width:var(--row); justify-content:center; }
+    .check-demo input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:inherit; }
+    .check-mark {
+      position:relative; pointer-events:none; flex:none; width:var(--box); height:var(--box);
+      border-radius:var(--hub-corner-extra-small); box-shadow:inset 0 0 0 2px var(--check-outline,var(--hub-color-outline));
+      transition:box-shadow 120ms ease;
+    }
+    .check-mark::before {
+      content:""; position:absolute; inset:0; border-radius:inherit;
+      background:var(--check-layer,var(--accent)); opacity:0; transition:opacity 120ms ease;
+    }
+    .check-mark svg { position:relative; display:block; width:100%; height:100%; color:var(--hub-color-role-on-primary); }
+    .check-mark path { display:none; }
+    .check-demo input:is(:checked,:indeterminate) + .check-mark {
+      --check-layer:var(--hub-color-role-on-primary); background:var(--accent); box-shadow:none;
+    }
+    .check-demo input:checked:not(:indeterminate) + .check-mark .tick,
+    .check-demo input:indeterminate + .check-mark .dash { display:block; }
+    .check-demo:is(:hover,.hover,:active,.pressed) input:enabled + .check-mark { --check-outline:var(--accent); }
+    .check-demo:is(:hover,.hover) input:enabled + .check-mark::before { opacity:var(--hub-state-hover-opacity); }
+    .check-demo:is(:active,.pressed) input:enabled + .check-mark { transition-duration:0s; }
+    .check-demo:is(:active,.pressed) input:enabled + .check-mark::before { opacity:var(--hub-state-pressed-opacity); transition-duration:0s; }
+    .check-demo input:focus-visible + .check-mark, .check-demo.focus .check-mark {
+      outline:2px solid var(--accent); outline-offset:2px;
+    }
+    .check-demo:has(input:disabled) { opacity:.38; cursor:not-allowed; }
+    .check-tree { display:grid; justify-items:start; }
+    .check-tree .check-demo + .check-demo { margin-inline-start:calc(var(--box) + var(--check-gap)); }
+    @media (forced-colors:active) {
+      .check-mark { outline:1px solid CanvasText; }
+      .check-mark svg { color:CanvasText; }
+    }
     .guide .result { display:grid; justify-items:center; align-content:center; gap:20px; min-height:168px; text-align:center; }
     .guide .result output { font-size:13px; }
     @media(min-width: 1081px) { .sidebar { overflow-y:auto; } }
@@ -1351,6 +1410,8 @@
         <a href="#buttons">Components</a>
         <a href="#buttons" class="nav-sub">Button</a>
         <a href="#icon-buttons" class="nav-sub">Icon Button</a>
+        <a href="#text-fields" class="nav-sub">Text Field</a>
+        <a href="#checkbox" class="nav-sub">Checkbox</a>
         <a href="#dialog" class="nav-sub">Dialog</a>
         <a href="#lab">Playground</a>
       </nav>
@@ -1445,7 +1506,7 @@
         <section class="section guide" id="controls" aria-labelledby="controlsTitle">
           <div class="section-head">
             <h2 class="section-title" id="controlsTitle">Control Sizes</h2>
-            <p class="section-description">目标规范 · 同档按钮并排等高。文字默认 Normal，强调用 Bold。下表尺寸单位为 px。</p>
+            <p class="section-description">同档输入框、按钮和复选框的点击区域等高，控件之间留 8px。复选框方框和内嵌图标与文字行高一致。下表单位为 px。</p>
           </div>
           <div id="controlsPreview"></div>
         </section>
@@ -1469,6 +1530,20 @@
             <p class="section-description">默认 sm，外框为圆角方形。保留现有 Tooltip 样式与可访问名称。</p>
           </div>
           <div id="icon-buttonsPreview"></div>
+        </section>
+        <section class="section guide" id="text-fields" aria-labelledby="fieldsTitle">
+          <div class="section-head">
+            <h2 class="section-title" id="fieldsTitle">Text Field</h2>
+            <p class="section-description">单行输入默认 md，宽度随容器。标签和说明放在输入框外，不计入控件高度。新增空间使用 lg，与 40px 空间标识对齐。</p>
+          </div>
+          <div id="text-fieldsPreview"></div>
+        </section>
+        <section class="section guide" id="checkbox" aria-labelledby="checkboxTitle">
+          <div class="section-head">
+            <h2 class="section-title" id="checkboxTitle">Checkbox</h2>
+            <p class="section-description">用于独立选项和多选列表。默认 md。方框跟随文字行高，整行点击区域跟随控件高度。点击文字或方框均可切换，也可以按 Tab 聚焦后用空格切换。</p>
+          </div>
+          <div id="checkboxPreview"></div>
         </section>
         <section class="section guide" id="dialog" aria-labelledby="dialogTitle">
           <div class="section-head">
@@ -2016,7 +2091,47 @@ line-height: ${lineHeight};`;
           `<div style="width:100%;min-width:76px;text-align:center;border-radius:12px;padding:18px 0;background:color-mix(in srgb,var(--ink) var(${token}),var(--hub-color-surface))">Aa</div>`);
       }))+'<p>悬浮与松开过渡 120ms，按下立即反馈。键盘焦点描边 2px，偏移 2px。禁用内容 38%，底色或描边 12%。</p>');
       const keys = Object.keys(sizes);
-      show('controls',table(['高度','字号 / 行高','留白 / 间距','纯文字','前置图标','后置图标','等高组合'],keys.map(k=>{
+      const value = key => cssValue('--hub-'+key);
+      const token = key => '<code>--hub-'+key+'</code>';
+      function fieldMetrics(k) {
+        const compact = sizes[k][1] === 16;
+        return {
+          height:'control-height-'+k,
+          size:compact?'type-body-small-size':'type-body-medium-size',
+          line:compact?'type-body-small-line-height':'type-body-medium-line-height',
+          icon:compact?'icon-size-sm':'icon-size-md',
+          inset:compact?'spacing-2':'spacing-3',
+          gap:compact?'spacing-1':'spacing-2',
+          radius:k==='xxs'?'corner-extra-small':'corner-small'
+        };
+      }
+      function field(k, {state='', icon=false, text='', label='输入示例', id=''}={}) {
+        const style = Object.entries(fieldMetrics(k)).map(([prop,key])=>'--field-'+prop+':var(--hub-'+key+')').join(';');
+        const attrs = id ? `id="${id}" aria-describedby="${id}-hint"` : `aria-label="${label} · ${k}"`;
+        return `<div class="field-demo ${state}" style="${style}">${icon?svg('search'):''}
+          <input ${attrs} value="${text}" placeholder="${icon?'搜索标签页':'输入空间名称'}"
+            ${state==='error'?'aria-invalid="true"':''} ${['disabled','readonly'].includes(state)?state:''}></div>`;
+      }
+      function checkbox(k, label, selected='off', state='', standalone=false) {
+        const m = fieldMetrics(k);
+        const type = sizes[k][1]===16?'body-small':'body-medium';
+        const style = `--row:var(--hub-${m.height});--box:var(--hub-${m.icon});--check-gap:var(--hub-${m.gap});
+          --check-size:var(--hub-${m.size});--check-line:var(--hub-${m.line});
+          --check-font:var(--hub-type-${type}-font);--check-weight:var(--hub-type-${type}-weight)`;
+        return `<label class="check-demo ${state} ${standalone?'icon-only':''}" style="${style}">
+          <input type="checkbox" ${standalone?'aria-label="'+label+'"':''} ${selected==='on'?'checked':''}
+            ${selected==='mixed'?'data-mixed':''} ${state==='disabled'?'disabled':''}>
+          <span class="check-mark" aria-hidden="true">
+            <svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+              <path class="tick" d="M4.5 10l3.5 3.5 7.5-7.5"/><path class="dash" d="M5 10h10"/>
+            </svg>
+          </span>${standalone?'':'<span>'+label+'</span>'}</label>`;
+      }
+      show('controls',table(['尺寸','高度','字号 / 行高','内嵌 / 独立图标','同档组合'],keys.map(k=>{
+        const m = fieldMetrics(k);
+        return [k,value(m.height),sizes[k].slice(0,2).join(' / '),value(m.icon)+' / '+value('icon-size-'+sizes[k][4]),
+          pair(field(k,{icon:true,text:'设计参考',label:'搜索标签页'}),checkbox(k,'仅收藏'),demo('filled',k,'搜索'),demo('standard',k,'','solo','hover','more'))];
+      }))+'<h3>按钮留白与图标位置</h3>'+table(['高度','字号 / 行高','留白 / 间距','纯文字','前置图标','后置图标','等高组合'],keys.map(k=>{
         const [fs,lh,pad,gap] = sizes[k];
         return [k+' · '+cssValue('--hub-control-height-'+k),fs+' / '+lh,pad+' / '+gap,demo('filled',k),demo('tonal',k,'新建','leading'),demo('outlined',k,'排序','trailing'),pair(demo('filled',k),demo('standard',k,'','solo','hover','more'))];
       }))+'<p>留白为纯文字按钮的单侧内边距，间距为图标与文字的距离。末列固定展示更多按钮的悬浮背景。</p>');
@@ -2038,8 +2153,74 @@ line-height: ${lineHeight};`;
         <div class="dialog-heading"><span ${modal?'id="exampleTitle"':''}>恢复标签组</span>${demo('standard','xs','','solo','','close')}</div>
         <div class="dialog-copy" ${modal?'id="exampleCopy"':''}>将在当前窗口打开「设计参考」中的 8 个标签页。</div>
         <div class="dialog-footer">${demo('text','md','取消')}${demo('filled','md','恢复')}</div>`;
-      const value = key => cssValue('--hub-'+key);
-      const token = key => '<code>--hub-'+key+'</code>';
+      show('checkbox',group([
+        sample('新增空间 · 默认未选',checkbox('md','设为默认收纳位置')),
+        sample('多选列表 · 部分选中',`<div class="check-tree" role="group" aria-label="选择标签组">
+          ${checkbox('md','全选')}${checkbox('md','设计参考','on')}${checkbox('md','开发文档')}</div>`)
+      ])+'<h3>尺寸与对齐</h3>'+table(['尺寸','带文字','独立使用','点击高度','方框','字号 / 行高','间距','上下各留'],keys.map(k=>{
+        const m = fieldMetrics(k);
+        return [k,checkbox(k,'选择标签组'),checkbox(k,'选择标签组 · '+k,'on','',true),
+          value(m.height),value(m.icon),sizes[k].slice(0,2).join(' / '),value(m.gap),
+          (parseFloat(value(m.height))-parseFloat(value(m.icon)))/2+'px'];
+      }))+'<p>方框左边缘对齐表单内容。长标签换行时与首行对齐。独立使用时方框居中，点击区为同档正方形，需提供可访问名称。</p>'+
+        '<h3>选择与反馈</h3><div class="check-states">'+table(['选择状态','默认','悬浮','按下','键盘焦点','禁用'],
+          [['off','未选'],['on','已选'],['mixed','半选']].map(([key,label])=>[label,...['','hover','pressed','focus','disabled'].map((state,i)=>
+            checkbox('md',label+' · '+['默认','悬浮','按下','键盘焦点','禁用'][i],key,state,true))]))+
+        '</div><p>悬浮时，未选方框的描边变为主色，框内染上浅主色。已选和半选时只改变填充色，对勾和横线保持原色。只有键盘聚焦显示外框。</p>'+
+        '<p>上表固定展示各状态。试用顶部的全选示例，选中部分子项时显示横线，再点击全选即可选中全部。普通选项只在未选与已选间切换。</p>'+
+        '<h3>结构与令牌</h3>'+table(['部位','取值','设计令牌'],[
+          ['方框 · xxs / xs','16px',token('icon-size-sm')],
+          ['方框 · sm / md / lg','20px',token('icon-size-md')],
+          ['文字','Body Small / Body Medium',token('color-content-on-surface')],
+          ['图文间距',value('spacing-1')+' / '+value('spacing-2'),token('spacing-1')+'<br>'+token('spacing-2')],
+          ['圆角',value('corner-extra-small'),token('corner-extra-small')],
+          ['未选描边','2px',token('color-outline')],
+          ['选中与半选','填充 / 标记',token('color-role-primary')+'<br>'+token('color-role-on-primary')],
+          ['框内叠色','未选 / 已选及半选',token('color-role-primary')+'<br>'+token('color-role-on-primary')],
+          ['悬浮 / 按下',value('state-hover-opacity')+' / '+value('state-pressed-opacity'),token('state-hover-opacity')+'<br>'+token('state-pressed-opacity')],
+          ['键盘焦点','2px，偏移 2px',token('color-role-primary')],
+          ['禁用','整体不透明度 38%','保留原选择标记']
+        ]));
+      const checkPreview = document.getElementById('checkboxPreview');
+      checkPreview.querySelectorAll('.check-states label').forEach(label=>label.inert=true);
+      checkPreview.querySelectorAll('[data-mixed]').forEach(input=>input.indeterminate=true);
+      const [master,...children] = checkPreview.querySelectorAll('.check-tree input');
+      function syncSelection() {
+        const count = children.filter(input=>input.checked).length;
+        master.checked = count===children.length;
+        master.indeterminate = count>0 && count<children.length;
+      }
+      master.onchange = () => children.forEach(input=>input.checked=master.checked);
+      children.forEach(input=>input.onchange=syncSelection);
+      syncSelection();
+      const fieldExample = (id,text,hint,state='') => `<div class="field-example">
+        <label for="${id}">空间名称</label>${field('lg',{id,text,state})}<small id="${id}-hint">${hint}</small></div>`;
+      show('text-fields',group([
+        fieldExample('fieldEmpty','','最多输入 16 个字符'),
+        fieldExample('fieldFilled','设计参考','最多输入 16 个字符'),
+        fieldExample('fieldError','工作','该空间名称已存在','error')
+      ])+'<h3>尺寸与留白</h3>'+table(['尺寸','输入示例','高度','左右各','上下各','图文间距','圆角'],keys.map(k=>{
+        const m = fieldMetrics(k);
+        return [k,field(k,{icon:true,label:'搜索标签页'}),value(m.height),value(m.inset),
+          (parseFloat(value(m.height))-parseFloat(value(m.line)))/2+'px',value(m.gap),value(m.radius)];
+      }))+'<p>上下留白由文字行高和容器高度决定。描边向内绘制，聚焦时文字与图标位置保持不变。</p>'+
+        '<h3>交互状态</h3>'+group([['','默认'],['hover','悬浮'],['focus','聚焦'],['error','错误'],['readonly','只读'],['disabled','禁用']]
+          .map(([state,label])=>sample(label,field('md',{state,label,text:'设计参考'}))))+
+        '<p>状态示例固定展示。只读内容可选择和复制。错误说明替换辅助文字，聚焦后保留错误色。</p>'+
+        '<h3>结构与令牌</h3>'+table(['部位','xxs / xs','sm / md / lg'],[
+          ['字号与行高','size'],['内嵌图标','icon'],['水平内边距','inset'],['图文间距','gap']
+        ].map(([name,prop])=>[name,...['xs','md'].map(k=>{
+          const m = fieldMetrics(k);
+          return token(m[prop])+(prop==='size'?'<br>'+token(m.line):'');
+        })]))+ '<p>圆角跟随图标按钮。xxs 使用 '+token('corner-extra-small')+'，其余使用 '+token('corner-small')+'。</p>'+
+        table(['部位','取值','设计令牌'],[
+          ['底色','Surface Container Lowest',token('color-surface-container-lowest')],
+          ['标签与输入文字','On Surface',token('color-content-on-surface')],
+          ['占位文字、说明与图标','On Surface Variant',token('color-content-on-surface-variant')],
+          ['默认 / 悬浮','1px',token('color-outline-variant')+'<br>'+token('color-outline')],
+          ['聚焦 / 光标','2px 描边',token('color-role-primary')],
+          ['错误','1px，聚焦时 2px',token('color-role-error')]
+        ]));
       const typeRow = (label,key,color) => [label, value(key+'-size')+' / '+value(key+'-line-height'),
         token(key+'-size')+'<br>'+token(key+'-line-height')+'<br>'+token(color)];
       show('dialog', `
@@ -2051,9 +2232,9 @@ line-height: ${lineHeight};`;
           </figure>
         </div>
         <h3>宽度与留白</h3>
-        <p>width 包含两侧内边距。默认外宽 400px，新增空间取 360px。常规范围为 280–560px，窄屏优先保留两侧各 24px 的视口边距。</p>
+        <p>width 包含两侧内边距。默认外宽 400px，新增空间取 440px。常规范围为 280–560px，窄屏优先保留两侧各 24px 的视口边距。</p>
         <div class="examples" id="dialogOptions">
-          ${select('width','外宽（px）',['280','360','400','560'],'360')}
+          ${select('width','外宽（px）',['280','360','400','440','560'],'400')}
           ${select('content','弹窗正文',['简短描述','长内容'],'简短描述')}
           ${demo('tonal','md','预览弹窗')}
           <small>仅演示操作，不会打开标签页。</small>

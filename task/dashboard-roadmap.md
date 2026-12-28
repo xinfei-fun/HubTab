@@ -1,6 +1,6 @@
 # HubTab 工作台开发计划
 
-当前在 `dev` 分支。**HubDialog 已接入展开态左栏，下一步做 HubTextField 和新建空间表单。**
+当前在 `dev` 分支。**通用表单控件和空间 18 色配置已完成。下一步在侧栏新增业务弹窗，内联展示空间首字预览，不单独抽取 WorkspaceBadge。**
 
 ## 换机接续
 
@@ -16,8 +16,8 @@ pnpm dev
 
 - [设计规范](https://hubtab.hubgpt.cc/design/spec#controls)与[按钮用法](../packages/ui/README.md)。扩展从 `@hubtab/ui` 引用构建产物，组件样式按需引入。修改 UI 后重新执行 `pnpm ui:build`。
 - Penpot 第三页「侧边栏，左侧」的「03 · 新建空间」为当前依据。弹窗宽 360，圆角 16，内边距 24，Surface Container High，Scrim 32%。标题、关闭、默认内容和底部操作插槽由 HubDialog 承载。复用 Reka UI，验证焦点恢复、Esc、遮罩关闭及 Portal 样式。
-- [Sidebar.vue](../packages/extension/entrypoints/dashboard/aside/Sidebar.vue) 的加号已接通弹窗开关，目前只有标题和关闭按钮。下一步做名称输入、首字预览和 18 色选择，保留现有 7 个色号含义。最后接入 `useCategories.addCategory`，验证创建、选中、滚动与失败保留输入。默认收纳位置保持不变。
-- 待确认重名与长度规则、色板用尽后的推荐策略。编辑、删除、默认收纳位置设置后续再做。
+- [Sidebar.vue](../packages/extension/entrypoints/dashboard/aside/Sidebar.vue) 的加号已接通弹窗开关，目前只有标题和关闭按钮。表单需要名称输入、首字预览、18 色选择和“设为默认收纳位置”复选框。创建成功后选中并滚动至新空间，失败时保留输入。仅勾选时更改默认收纳位置。
+- 名称最多 16 个字符，不允许重名。空间颜色允许重复，作为扩展业务配置单独维护，保留原有 7 个色号含义。色板用尽后的推荐策略待确认。
 
 以 [HTML 原型](../packages/design/prototype/index.html) 向客户展示外观，视觉和交互仅供参考。禁止从原型 DOM、示例数据或脚本推导组件结构、数据模型或业务规则。以已确认需求、工程类型和真实数据流为依据，在 [Dashboard](../packages/extension/entrypoints/dashboard/) 分阶段实现。原型和工程有差异时，优先遵循下方已确认的取舍。每次完成一个阶段，更新任务勾选、验证结果和待决问题。
 
@@ -53,7 +53,10 @@ pnpm dev
 - [x] **空间初始化与迁移。** Dexie populate 只为新库创建收纳箱。V3 更新旧库已有的四个内置空间，保留 ID 和排序，不补建缺失记录。名称优先 name，空字符串回退到 nameKey。
 - [x] **按钮组件与新增入口。** 两种按钮共享五档尺寸。加号使用 xs，图标 20、按钮 28、圆角 8，沿用 HubTooltip。
 - [x] **HubDialog 与加号开关。** UI 与扩展类型检查、构建通过。独立 Chrome 测试页验证尺寸、长正文滚动、Esc、关闭按钮、遮罩关闭和焦点恢复。待在扩展中连同表单验收。
-- [ ] **新建空间。** HubTextField 与空间标识、色板 → 数据写入与选中。
+- [x] **HubTextField。** UI 与扩展类型检查、构建通过。独立 Chrome 测试页验证构建产物五档等高、内嵌图标、聚焦、清除、错误信息关联、模拟输入法组合事件和明暗主题。
+- [x] **HubCheckbox。** 独立 Chrome 测试页验证构建产物五档高度和方框尺寸、框内悬浮与按下反馈、点击文字、空格切换、半选、禁用和表单提交。
+- [x] **空间颜色配置。** 色号和展示顺序集中在 `packages/extension/constants/categories.ts`。已校验 18 色唯一、旧 7 色兼容、未知色号回退和扩展构建。新增 11 色为初稿，待弹窗试色。
+- [ ] **新建空间。** 名称输入、空间标识、色板与默认收纳选项 → 创建并按需设置默认收纳位置 → 选中与滚动。
 - [ ] **统一收纳目标。** 前后台共用持久化的默认空间 ID。替换 background.ts 中标签组和标签两处写死的 uncategorized，确保一次收纳写入同一有效空间。
 
 - [x] **明确组件边界与滚动区。** 保持 Logo 和快捷导航固定。让 Sidebar 的 .list 占据剩余高度，允许容器收缩，只有内部列表纵向滚动。列表标题固定，底部入口接入时留在滚动区外。
