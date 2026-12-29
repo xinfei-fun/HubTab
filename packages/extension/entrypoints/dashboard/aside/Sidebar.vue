@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watchPostEffect } from 'vue';
+import { computed, nextTick, ref, watch, watchPostEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ChartNoAxesCombined, CircleUserRound, Clock, Pencil, Settings, Star, Trash2 } from '@lucide/vue';
-import { HubIconButton } from '@hubtab/ui';
+import { ChartNoAxesCombined, CircleUserRound, Clock, Pencil, Plus, Settings, Star, Trash2 } from '@lucide/vue';
+import { useLayout } from '@/composables/useLayout';
+import { HubIconButton, HubTooltip } from '@hubtab/ui';
 import { useTabGroups } from '@/composables/useTabGroups';
 import { spaceInitial, useCategories } from '@/composables/useCategories';
 import { useTabs } from '@/composables/useTabs';
@@ -15,16 +16,27 @@ import LogoBar from './components/LogoBar.vue';
 
 defineOptions({ name: 'Sidebar' })
 
-// 折叠状态由外层 App 传入（折叠按钮在中间顶栏）
-defineProps<{
-  collapsed?: boolean
-}>()
-
+const { asideCollapsed: collapsed } = useLayout()
 const { t } = useI18n()
 const { activeNav, setNav, counts } = useTabGroups()
 
 const { list: categories, defaultCategoryId } = useCategories()
 const { allTabs } = useTabs()
+
+const quickItems = computed(() => [
+  { id: 'overview', icon: ChartNoAxesCombined, label: t('nav.overview') },
+  { id: 'recent', icon: Clock, label: t('nav.recent'), count: counts.value.recent },
+  { id: 'favorites', icon: Star, label: t('nav.favorites'), count: counts.value.favorites },
+].map(item => ({
+  ...item,
+  hint: item.count == null ? item.label : item.label + ' · ' + item.count,
+})))
+
+const footerItems = [
+  { icon: Trash2, label: 'nav.trash' },
+  { icon: Settings, label: 'user.settings' },
+  { icon: CircleUserRound, label: 'user.login' },
+]
 
 const tabCounts = computed(() => {
   const totals = new Map<string, number>()
@@ -40,6 +52,7 @@ const workspaceItems = computed(() => categories.value.map(space => {
     space,
     id: space.id,
     label,
+    hint: label + ' · ' + (tabCounts.value.get(space.id) ?? 0),
     initial: spaceInitial(label),
     color: getWorkspaceColor(space.color),
     count: tabCounts.value.get(space.id) ?? 0,
@@ -59,56 +72,38 @@ watchPostEffect(() => {
   onWorkspaceClick(id)
 })
 
+function revealSelection() {
+  listRef.value?.querySelector('.ws-nav[aria-current="page"]')
+    ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+}
+
+// 在旧视图卸载前记录偏移。即使选中项不在视口内，也不打断当前浏览位置。
+watch(collapsed, async () => {
+  const top = listRef.value?.scrollTop ?? 0
+  await nextTick()
+  if (listRef.value) listRef.value.scrollTop = top
+})
+
 async function onWorkspaceClick(id: string) {
   setNav(id)
   await nextTick()
-  // 选中项滚动到可见区域（仅滚动列表这一层）
-  listRef.value
-    ?.querySelector<HTMLElement>(`[data-ws-id="${id}"]`)
-    ?.scrollIntoView({ block: 'nearest' })
+  revealSelection()
 }
 </script>
 
 <template>
-  <!-- ============ 展开态（256）============ -->
-  <div v-if="!collapsed" class="sidebar--expanded">
+  <div v-if="!collapsed" class="sidebar-expanded">
     <LogoBar />
-
-    <!-- 快捷导航 -->
     <nav class="quick">
       <button
-        type="button"
-        class="nav-item"
-        :class="{ 'is-active': activeNav === 'overview' }"
-        :aria-current="activeNav === 'overview' ? 'page' : undefined"
-        @click="setNav('overview')"
+        v-for="item in quickItems" :key="item.id" type="button" class="nav-item"
+        :class="{ 'is-active': activeNav === item.id }"
+        :aria-current="activeNav === item.id ? 'page' : undefined"
+        @click="setNav(item.id)"
       >
-        <ChartNoAxesCombined class="nav-icon" :size="24" />
-        <span class="nav-label">{{ t('nav.overview') }}</span>
-      </button>
-
-      <button
-        type="button"
-        class="nav-item"
-        :class="{ 'is-active': activeNav === 'recent' }"
-        :aria-current="activeNav === 'recent' ? 'page' : undefined"
-        @click="setNav('recent')"
-      >
-        <Clock class="nav-icon" :size="24" />
-        <span class="nav-label">{{ t('nav.recent') }}</span>
-        <span class="nav-count">{{ counts.recent }}</span>
-      </button>
-
-      <button
-        type="button"
-        class="nav-item"
-        :class="{ 'is-active': activeNav === 'favorites' }"
-        :aria-current="activeNav === 'favorites' ? 'page' : undefined"
-        @click="setNav('favorites')"
-      >
-        <Star class="nav-icon" :size="24" />
-        <span class="nav-label">{{ t('nav.favorites') }}</span>
-        <span class="nav-count">{{ counts.favorites }}</span>
+        <component :is="item.icon" class="nav-icon" :size="24" />
+        <span class="nav-label">{{ item.label }}</span>
+        <span v-if="item.count != null" class="nav-count">{{ item.count }}</span>
       </button>
     </nav>
 
@@ -116,8 +111,8 @@ async function onWorkspaceClick(id: string) {
     <section class="workspace">
       <div class="section-title">
         <span class="section-title__text">{{ t('category.mySpaces') }}</span>
-        <WorkspaceDialog ref="dialog" @created="pendingSpace = $event" />
-        <DeleteWorkspaceDialog ref="deletion" @deleted="activeNav === $event && setNav(defaultCategoryId || 'overview')" />
+        <HubIconButton :icon="Plus" size="xs" :label="t('category.addSpace')" aria-haspopup="dialog"
+          @click="dialog?.create($event.currentTarget as HTMLElement)" />
       </div>
       <div ref="listRef" class="list">
         <WorkspaceMenu
@@ -157,35 +152,70 @@ async function onWorkspaceClick(id: string) {
       </div>
     </section>
 
-    <!-- 底部：固定展示，暂不接入操作 -->
     <footer class="footer">
       <div class="divider"></div>
       <div class="footer-body">
-        <button type="button" class="nav-item" aria-disabled="true">
-          <Trash2 class="nav-icon" :size="24" aria-hidden="true" />
-          <span class="nav-label">{{ t('nav.trash') }}</span>
-        </button>
-        <button type="button" class="nav-item" aria-disabled="true">
-          <Settings class="nav-icon" :size="24" aria-hidden="true" />
-          <span class="nav-label">{{ t('user.settings') }}</span>
-        </button>
-        <button type="button" class="nav-item" aria-disabled="true">
-          <CircleUserRound class="nav-icon" :size="24" aria-hidden="true" />
-          <span class="nav-label">{{ t('user.login') }}</span>
+        <button v-for="item in footerItems" :key="item.label" type="button" class="nav-item" aria-disabled="true">
+          <component :is="item.icon" class="nav-icon" :size="24" aria-hidden="true" />
+          <span class="nav-label">{{ t(item.label) }}</span>
         </button>
       </div>
     </footer>
   </div>
 
-  <!-- ============ 折叠态（64，待实现）============ -->
-  <div v-else class="sidebar--collapsed">
+  <div v-else class="sidebar-collapsed">
     <LogoBar collapsed />
+    <nav class="quick">
+      <HubTooltip v-for="item in quickItems" :key="item.id" :label="item.hint" side="right">
+        <button type="button" class="rail-button" :aria-label="item.hint"
+          :aria-current="activeNav === item.id ? 'page' : undefined" @click="setNav(item.id)">
+          <component :is="item.icon" :size="24" />
+        </button>
+      </HubTooltip>
+    </nav>
+
+    <section class="workspace" :aria-label="t('category.mySpaces')">
+      <HubTooltip :label="t('category.addSpace')" side="right">
+        <button type="button" class="rail-button add-space" :aria-label="t('category.addSpace')"
+          aria-haspopup="dialog" @click="dialog?.create($event.currentTarget as HTMLElement)">
+          <span class="divider" aria-hidden="true"></span>
+          <Plus class="plus" :size="20" aria-hidden="true" />
+        </button>
+      </HubTooltip>
+      <div ref="listRef" class="list">
+        <WorkspaceMenu v-for="item in workspaceItems" :key="item.id" :space="item.space"
+          @edit="dialog?.edit(item.space, $event)" @remove="deletion?.show(item.space, $event)"
+          v-slot="{ open }">
+          <div :data-ws-id="item.id">
+            <HubTooltip :label="item.hint" side="right" :disabled="open">
+              <button type="button" class="rail-button ws-nav" :aria-label="item.hint"
+                :aria-current="activeNav === item.id ? 'page' : undefined" @click="onWorkspaceClick(item.id)">
+                <span class="ws-badge" :style="{ backgroundColor: item.color }">{{ item.initial }}</span>
+              </button>
+            </HubTooltip>
+          </div>
+        </WorkspaceMenu>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="divider"></div>
+      <HubTooltip v-for="item in footerItems" :key="item.label" :label="t(item.label)" side="right">
+        <button type="button" class="rail-button" :aria-label="t(item.label)" aria-disabled="true">
+          <component :is="item.icon" :size="24" aria-hidden="true" />
+        </button>
+      </HubTooltip>
+    </footer>
   </div>
+
+  <WorkspaceDialog ref="dialog" @created="pendingSpace = $event" />
+  <DeleteWorkspaceDialog ref="deletion" @deleted="activeNav === $event && setNav(defaultCategoryId || 'overview')" />
 </template>
 
 <style scoped lang="scss">
-.sidebar--expanded {
-  width: 100%;
+.sidebar-expanded {
+  // 外层负责宽度动画，内层按目标宽度排版，避免过渡中挤压图标。
+  width: var(--sidebar-width);
   height: 100%;
   min-height: 0;
   box-sizing: border-box;
@@ -222,7 +252,7 @@ async function onWorkspaceClick(id: string) {
 
       &:hover {
         // state layer：语义色按 state-hover-opacity（8%）叠一层
-        background: color-mix(
+        background-color: color-mix(
           in srgb,
           var(--hub-color-content-on-surface) var(--hub-state-hover-opacity),
           transparent
@@ -230,7 +260,7 @@ async function onWorkspaceClick(id: string) {
       }
 
       &:active {
-        background: color-mix(
+        background-color: color-mix(
           in srgb,
           var(--hub-color-content-on-surface) var(--hub-state-pressed-opacity),
           transparent
@@ -238,7 +268,7 @@ async function onWorkspaceClick(id: string) {
       }
 
       &.is-active {
-        background: var(--hub-color-container-primary);
+        background-color: var(--hub-color-container-primary);
         color: var(--hub-color-container-on-primary);
       }
 
@@ -252,6 +282,7 @@ async function onWorkspaceClick(id: string) {
       }
 
       .nav-label {
+        line-height: var(--hub-type-body-medium-line-height);
         flex: 1;
         min-width: 0;
         overflow: hidden;
@@ -284,6 +315,8 @@ async function onWorkspaceClick(id: string) {
       align-items: center;
       justify-content: space-between;
 
+      white-space: nowrap;
+
       .section-title__text {
         line-height: 20px;
         font-size: var(--hub-type-body-small-size);
@@ -300,6 +333,7 @@ async function onWorkspaceClick(id: string) {
       flex-direction: column;
       gap: var(--hub-spacing-1);
       overflow-y: auto;
+      overflow-x: hidden;
 
       .ws-item {
         position: relative;
@@ -314,7 +348,7 @@ async function onWorkspaceClick(id: string) {
           color 120ms cubic-bezier(0.2, 0, 0, 1);
 
         &:hover {
-          background: color-mix(
+          background-color: color-mix(
             in srgb,
             var(--hub-color-content-on-surface) var(--hub-state-hover-opacity),
             transparent
@@ -322,7 +356,7 @@ async function onWorkspaceClick(id: string) {
         }
 
         &.is-active {
-          background: var(--hub-color-container-primary);
+          background-color: var(--hub-color-container-primary);
           color: var(--hub-color-container-on-primary);
         }
 
@@ -383,6 +417,7 @@ async function onWorkspaceClick(id: string) {
         }
 
         .ws-default {
+          white-space: nowrap;
           flex: none;
           padding-inline: var(--hub-spacing-1);
           border-radius: var(--hub-corner-extra-small);
@@ -413,20 +448,146 @@ async function onWorkspaceClick(id: string) {
       height: 1px;
       background: var(--hub-color-outline-variant);
     }
-
   }
 }
+</style>
 
-.sidebar--collapsed {
-  width: 100%;
+<style scoped lang="scss">
+.sidebar-collapsed {
+  width: var(--sidebar-width);
   height: 100%;
-  min-height: 0;
-  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  padding: 0;
-  background: var(--hub-color-surface-container-low);
+  align-items: center;
+  padding-bottom: var(--hub-spacing-3);
   color: var(--hub-color-content-on-surface);
-  overflow: hidden;
+
+  :deep(.logobar) { justify-content: center; }
+
+  .quick, .list, .footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--hub-spacing-1);
+  }
+
+  .quick, .footer {
+    flex: none;
+    margin-top: var(--hub-spacing-3);
+  }
+
+  .divider {
+    width: 24px;
+    height: 1px;
+    background: var(--hub-color-outline-variant);
+  }
+
+  .footer .divider { margin-bottom: var(--hub-spacing-2); }
+
+  .rail-button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--hub-corner-medium);
+    color: inherit;
+    cursor: pointer;
+    background-color: transparent;
+
+    &:not(.ws-nav)[aria-current] {
+      background-color: var(--hub-color-container-primary);
+      color: var(--hub-color-container-on-primary);
+    }
+
+    &:hover { --layer: var(--hub-state-hover-opacity); }
+    &:active { --layer: var(--hub-state-pressed-opacity); }
+    &:not(.ws-nav):is(:hover, :active) {
+      --overlay: color-mix(in srgb, currentColor var(--layer), transparent);
+      background-image: linear-gradient(var(--overlay), var(--overlay));
+    }
+    &:focus-visible {
+      outline: 2px solid var(--hub-color-role-primary);
+      outline-offset: -2px;
+    }
+  }
+
+  // 40 + 4 与展开态的 12 + 28 + 4 等高。整个中段都能唤出加号。
+  .workspace {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--hub-spacing-1);
+
+    .add-space {
+      width: var(--hub-control-height-xs);
+      height: var(--hub-control-height-xs);
+      margin-block: calc((40px - var(--hub-control-height-xs)) / 2);
+      border-radius: var(--hub-corner-small);
+    }
+
+    .divider, .plus {
+      grid-area: 1 / 1;
+      @media (prefers-reduced-motion: no-preference) {
+        transition: opacity 120ms ease;
+      }
+    }
+    .plus { opacity: 0; }
+    &:hover, &:focus-within {
+      .divider { opacity: 0; }
+      .plus { opacity: 1; }
+    }
+    @media (hover: none) {
+      .divider { opacity: 0; }
+      .plus { opacity: 1; }
+    }
+  }
+
+  .list {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .ws-nav {
+    position: relative;
+
+    // 按钮起点为 X=12，圆点中心固定在侧栏 X=8。
+    &[aria-current="page"]::before {
+      content: '';
+      position: absolute;
+      left: -4px;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--hub-color-role-primary);
+      pointer-events: none;
+    }
+
+    &:hover .ws-badge { transform: scale(calc(32 / 28)); }
+  }
+
+  .ws-badge {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--hub-corner-small);
+    font-size: 14px;
+    font-weight: normal;
+    color: #242937;
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform 120ms ease;
+    }
+  }
 }
 </style>

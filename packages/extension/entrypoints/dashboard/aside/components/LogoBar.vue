@@ -7,9 +7,9 @@ defineProps<{
 </script>
 
 <template>
-  <div class="logobar" :class="{ 'is-collapsed': collapsed }">
+  <div class="logobar">
     <img class="mark" src="@/assets/logo.svg" alt="HubTab" />
-    <span v-if="!collapsed" class="name">HubTab</span>
+    <span v-show="!collapsed" class="name">HubTab</span>
   </div>
 </template>
 
@@ -22,10 +22,6 @@ defineProps<{
   align-items: center;
   justify-content: flex-start;
   gap: var(--hub-spacing-2); // 8
-
-  &.is-collapsed {
-    justify-content: center;
-  }
 
   .mark {
     width: 32px;

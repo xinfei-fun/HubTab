@@ -12,6 +12,11 @@
   "favorites.collapse": "Collapse group",
   "favorites.count": "Favorite items",
   "tagline": "Keep tabs organized",
+  "layout.expandLeft": "Expand left sidebar",
+  "layout.collapseLeft": "Collapse left sidebar",
+  "layout.expandRight": "Expand right sidebar",
+  "layout.collapseRight": "Collapse right sidebar",
+
   "nav.overview": "Overview",
   "nav.recent": "Recent",
   "nav.trash": "Trash",

@@ -12,6 +12,7 @@ const emit = defineEmits<{ edit: [button: HTMLElement]; remove: [button: HTMLEle
 const { t } = useI18n()
 const { defaultCategoryId, setDefaultCategory } = useCategories()
 const isDefault = computed(() => props.space.id === defaultCategoryId.value)
+const menuOpen = ref(false)
 const failed = ref(false)
 let button: HTMLElement | null = null
 let action: 'edit' | 'remove' | undefined
@@ -50,9 +51,9 @@ async function setDefault() {
 </script>
 
 <template>
-  <ContextMenuRoot>
+  <ContextMenuRoot @update:open="menuOpen = $event">
     <ContextMenuTrigger as-child @pointerdown="remember" @contextmenu="remember" @keydown="keyboard">
-      <slot />
+      <slot :open="menuOpen" />
     </ContextMenuTrigger>
     <ContextMenuPortal>
       <ContextMenuContent class="workspace-menu" :collision-padding="8" @close-auto-focus="close">

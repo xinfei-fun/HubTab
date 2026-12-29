@@ -2,16 +2,15 @@
 import { TooltipArrow, TooltipContent, TooltipPortal, TooltipProvider, TooltipRoot, TooltipTrigger } from "reka-ui";
 
 defineOptions({ name: "HubTooltip" });
-defineProps<{ label: string; disabled?: boolean }>();
+defineProps<{ label: string; side?: "top" | "right" | "bottom" | "left"; disabled?: boolean }>();
 </script>
 
 <template>
-  <slot v-if="disabled" />
-  <TooltipProvider v-else>
-    <TooltipRoot>
+  <TooltipProvider>
+    <TooltipRoot :disabled="disabled">
       <TooltipTrigger as-child><slot /></TooltipTrigger>
-      <TooltipPortal>
-        <TooltipContent class="hub-tooltip" side="top" :side-offset="5">
+      <TooltipPortal v-if="!disabled">
+        <TooltipContent class="hub-tooltip" :side="side ?? 'top'" :side-offset="5">
           {{ label }}
           <TooltipArrow :width="8" :height="4" aria-hidden="true" />
         </TooltipContent>

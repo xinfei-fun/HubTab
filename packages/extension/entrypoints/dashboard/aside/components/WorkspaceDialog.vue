@@ -3,8 +3,8 @@ import { computed, ref, shallowRef, useId, watch } from 'vue'
 import type { Category } from '@/types'
 import { getCategoryDisplayName } from '@/composables/useI18n'
 import { useI18n } from 'vue-i18n'
-import { Check, Plus } from '@lucide/vue'
-import { HubButton, HubCheckbox, HubDialog, HubIconButton, HubTextField } from '@hubtab/ui'
+import { Check } from '@lucide/vue'
+import { HubButton, HubCheckbox, HubDialog, HubTextField } from '@hubtab/ui'
 import { WORKSPACE_COLORS, WORKSPACE_COLOR_ORDER, type WorkspaceColor } from '@/constants/categories'
 import { SPACE_NAME_LIMIT, spaceInitial, spaceNameError, suggestSpaceColor, useCategories } from '@/composables/useCategories'
 
@@ -40,7 +40,13 @@ function edit(space: Category, button: HTMLElement) {
   original.value = space
   open.value = true
 }
-defineExpose({ edit })
+function create(button: HTMLElement) {
+  trigger = button
+  original.value = undefined
+  open.value = true
+}
+
+defineExpose({ create, edit })
 
 watch(open, visible => {
   if (!visible) return
@@ -105,9 +111,6 @@ async function submit() {
     @open-auto-focus="focusName"
     @close-auto-focus="restoreFocus"
   >
-    <template #trigger>
-      <HubIconButton :icon="Plus" :label="t('category.addSpace')" size="xs" />
-    </template>
     <form :id="formId" class="space-form" :aria-busy="saving" @submit.prevent="submit">
       <div>
         <label class="space-label" :for="formId + '-name'">{{ t('category.spaceName') }}</label>

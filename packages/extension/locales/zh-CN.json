@@ -12,6 +12,11 @@
   "favorites.collapse": "折叠标签组",
   "favorites.count": "收藏项",
   "tagline": "让标签井井有条",
+  "layout.expandLeft": "展开左栏",
+  "layout.collapseLeft": "折叠左栏",
+  "layout.expandRight": "展开右栏",
+  "layout.collapseRight": "折叠右栏",
+
   "nav.overview": "总揽",
   "nav.recent": "最近收纳",
   "nav.trash": "回收站",

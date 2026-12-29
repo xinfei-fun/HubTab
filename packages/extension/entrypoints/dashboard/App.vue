@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useLayout } from '@/composables/useLayout';
+import { HubTooltip } from '@hubtab/ui';
 import { PanelLeft, PanelRight } from '@lucide/vue';
 import '@/composables/useSeed';
 import Sidebar from './aside/Sidebar.vue';
@@ -12,32 +14,38 @@ import ImportDialog from '@/components/ImportDialog.vue';
 
 defineOptions({ name: 'App' })
 
-const asideCollapsed = ref(false)
-const rightCollapsed = ref(false)
+const { t } = useI18n()
+const { asideCollapsed, rightCollapsed, toggleAside, toggleRight } = useLayout()
 </script>
 
 <template>
   <div class="page" :class="{ 'is-aside-collapsed': asideCollapsed, 'is-right-collapsed': rightCollapsed }">
     <div class="body">
-      <aside class="aside">
-        <Sidebar :collapsed="asideCollapsed" />
+      <aside id="dashboard-aside" class="aside">
+        <Sidebar />
       </aside>
 
       <main class="main">
         <header class="header">
           <div class="lead">
-            <button class="icon-btn" aria-label="折叠左栏" @click="asideCollapsed = !asideCollapsed">
-              <PanelLeft :size="16" />
-            </button>
+            <HubTooltip :label="t(asideCollapsed ? 'layout.expandLeft' : 'layout.collapseLeft')" side="bottom">
+              <button type="button" class="icon-btn" :aria-label="t(asideCollapsed ? 'layout.expandLeft' : 'layout.collapseLeft')"
+                aria-controls="dashboard-aside" :aria-expanded="!asideCollapsed" @click="toggleAside">
+                <PanelLeft :size="16" />
+              </button>
+            </HubTooltip>
             <b class="space-name">工作</b>
           </div>
           <SearchBox class="query" />
           <div class="trail">
             <LocaleSwitcher />
             <ShareMenu />
-            <button class="icon-btn" aria-label="切换右栏" @click="rightCollapsed = !rightCollapsed">
-              <PanelRight :size="16" />
-            </button>
+            <HubTooltip :label="t(rightCollapsed ? 'layout.expandRight' : 'layout.collapseRight')" side="bottom">
+              <button type="button" class="icon-btn" :aria-label="t(rightCollapsed ? 'layout.expandRight' : 'layout.collapseRight')"
+                aria-controls="dashboard-right" :aria-expanded="!rightCollapsed" @click="toggleRight">
+                <PanelRight :size="16" />
+              </button>
+            </HubTooltip>
           </div>
         </header>
 
@@ -47,7 +55,7 @@ const rightCollapsed = ref(false)
       </main>
     </div>
 
-    <aside class="right">
+    <aside id="dashboard-right" class="right">
       <ThisWindowPanel />
     </aside>
 
@@ -90,7 +98,12 @@ const rightCollapsed = ref(false)
   // ===== 左栏外层：决定侧栏尺寸（宽高由这里给）=====
   .aside {
     flex: none;
-    width: 256px;
+    --sidebar-width: 256px;
+    background: var(--hub-color-surface-container-low);
+    width: var(--sidebar-width);
+    @media (prefers-reduced-motion: no-preference) {
+      transition: width 250ms cubic-bezier(0.2, 0, 0, 1);
+    }
     min-height: 0;
     overflow: hidden;
   }
@@ -187,7 +200,8 @@ const rightCollapsed = ref(false)
   // ===== 左栏折叠：宽度由外层容器决定 =====
   &.is-aside-collapsed {
     .aside {
-      width: 64px;
+      --sidebar-width: 64px;
+      @media (prefers-reduced-motion: no-preference) { transition-duration: 200ms; }
     }
   }
 
