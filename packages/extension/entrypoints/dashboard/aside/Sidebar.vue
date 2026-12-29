@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watchPostEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ChartNoAxesCombined, Clock, Pencil, Star } from '@lucide/vue';
+import { ChartNoAxesCombined, CircleUserRound, Clock, Pencil, Settings, Star, Trash2 } from '@lucide/vue';
 import { HubIconButton } from '@hubtab/ui';
 import { useTabGroups } from '@/composables/useTabGroups';
 import { spaceInitial, useCategories } from '@/composables/useCategories';
@@ -157,11 +157,22 @@ async function onWorkspaceClick(id: string) {
       </div>
     </section>
 
-    <!-- 底部：分割线 + 待接入 -->
+    <!-- 底部：固定展示，暂不接入操作 -->
     <footer class="footer">
       <div class="divider"></div>
       <div class="footer-body">
-        <div class="ph">底部（回收站 / 设置 / 登录）</div>
+        <button type="button" class="nav-item" aria-disabled="true">
+          <Trash2 class="nav-icon" :size="24" aria-hidden="true" />
+          <span class="nav-label">{{ t('nav.trash') }}</span>
+        </button>
+        <button type="button" class="nav-item" aria-disabled="true">
+          <Settings class="nav-icon" :size="24" aria-hidden="true" />
+          <span class="nav-label">{{ t('user.settings') }}</span>
+        </button>
+        <button type="button" class="nav-item" aria-disabled="true">
+          <CircleUserRound class="nav-icon" :size="24" aria-hidden="true" />
+          <span class="nav-label">{{ t('user.login') }}</span>
+        </button>
       </div>
     </footer>
   </div>
@@ -185,19 +196,8 @@ async function onWorkspaceClick(id: string) {
   color: var(--hub-color-content-on-surface);
   overflow: hidden;
 
-  // 占位块（元素逐个接入后替换掉）
-  .ph {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px dashed color-mix(in srgb, var(--hub-color-outline-variant) 85%, transparent);
-    border-radius: var(--hub-corner-small);
-    color: var(--hub-color-content-on-surface-variant);
-    font-size: var(--hub-type-body-small-size);
-  }
-
-  // 快捷导航：品牌下方 12，行高 40 / 间距 4
-  .quick {
+  // 快捷导航和底部入口共用图标列、文字列与行距
+  .quick, .footer-body {
     flex: none;
     margin-top: var(--hub-spacing-3);
     display: flex;
@@ -218,11 +218,21 @@ async function onWorkspaceClick(id: string) {
         background-color 120ms cubic-bezier(0.2, 0, 0, 1),
         color 120ms cubic-bezier(0.2, 0, 0, 1);
 
+      cursor: pointer;
+
       &:hover {
         // state layer：语义色按 state-hover-opacity（8%）叠一层
         background: color-mix(
           in srgb,
           var(--hub-color-content-on-surface) var(--hub-state-hover-opacity),
+          transparent
+        );
+      }
+
+      &:active {
+        background: color-mix(
+          in srgb,
+          var(--hub-color-content-on-surface) var(--hub-state-pressed-opacity),
           transparent
         );
       }
@@ -404,13 +414,6 @@ async function onWorkspaceClick(id: string) {
       background: var(--hub-color-outline-variant);
     }
 
-    .footer-body {
-      margin-top: var(--hub-spacing-3);
-
-      .ph {
-        height: 128px; // 3 行占位
-      }
-    }
   }
 }
 
