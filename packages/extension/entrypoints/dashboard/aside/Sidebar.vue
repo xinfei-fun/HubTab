@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watchPostEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ChartNoAxesCombined, Clock, Star } from '@lucide/vue';
+import { ChartNoAxesCombined, Clock, Pencil, Star } from '@lucide/vue';
+import { HubIconButton } from '@hubtab/ui';
 import { useTabGroups } from '@/composables/useTabGroups';
 import { spaceInitial, useCategories } from '@/composables/useCategories';
 import { useTabs } from '@/composables/useTabs';
 import { getCategoryDisplayName } from '@/composables/useI18n';
 import { getWorkspaceColor } from '@/constants/categories';
-import CreateWorkspaceDialog from './CreateWorkspaceDialog.vue';
-import LogoBar from './LogoBar.vue';
+import WorkspaceDialog from './components/WorkspaceDialog.vue';
+import WorkspaceMenu from './components/WorkspaceMenu.vue';
+import DeleteWorkspaceDialog from './components/DeleteWorkspaceDialog.vue';
+import LogoBar from './components/LogoBar.vue';
 
 defineOptions({ name: 'Sidebar' })
 
@@ -34,6 +37,7 @@ const tabCounts = computed(() => {
 const workspaceItems = computed(() => categories.value.map(space => {
   const label = getCategoryDisplayName(space)
   return {
+    space,
     id: space.id,
     label,
     initial: spaceInitial(label),
@@ -43,6 +47,8 @@ const workspaceItems = computed(() => categories.value.map(space => {
 }))
 
 const listRef = ref<HTMLElement | null>(null)
+const dialog = ref<InstanceType<typeof WorkspaceDialog>>()
+const deletion = ref<InstanceType<typeof DeleteWorkspaceDialog>>()
 const pendingSpace = ref('')
 
 // Dexie 的列表更新可能晚于创建事务完成，等新行渲染后再选中。
@@ -110,24 +116,44 @@ async function onWorkspaceClick(id: string) {
     <section class="workspace">
       <div class="section-title">
         <span class="section-title__text">{{ t('category.mySpaces') }}</span>
-        <CreateWorkspaceDialog @created="pendingSpace = $event" />
+        <WorkspaceDialog ref="dialog" @created="pendingSpace = $event" />
+        <DeleteWorkspaceDialog ref="deletion" @deleted="activeNav === $event && setNav(defaultCategoryId || 'overview')" />
       </div>
       <div ref="listRef" class="list">
-        <button
+        <WorkspaceMenu
           v-for="item in workspaceItems"
           :key="item.id"
-          type="button"
-          class="ws-item"
-          :class="{ 'is-active': activeNav === item.id }"
-          :data-ws-id="item.id"
-          :aria-current="activeNav === item.id ? 'page' : undefined"
-          @click="onWorkspaceClick(item.id)"
+          :space="item.space"
+          @edit="dialog?.edit(item.space, $event)"
+          @remove="deletion?.show(item.space, $event)"
         >
-          <span class="ws-badge" :style="{ backgroundColor: item.color }">{{ item.initial }}</span>
-          <span class="ws-label">{{ item.label }}</span>
-          <span v-if="item.id === defaultCategoryId" class="ws-default">{{ t('category.default') }}</span>
-          <span class="ws-count">{{ item.count }}</span>
-        </button>
+          <div
+            class="ws-item"
+            :class="{ 'is-active': activeNav === item.id }"
+            :data-ws-id="item.id"
+          >
+            <button
+              type="button"
+              class="ws-nav"
+              :aria-current="activeNav === item.id ? 'page' : undefined"
+              @click="onWorkspaceClick(item.id)"
+            >
+              <span class="ws-badge" :style="{ backgroundColor: item.color }">{{ item.initial }}</span>
+              <span class="ws-label">{{ item.label }}</span>
+              <span v-if="item.id === defaultCategoryId" class="ws-default">{{ t('category.default') }}</span>
+              <span class="ws-count">{{ item.count }}</span>
+            </button>
+            <HubIconButton
+              class="ws-edit"
+              :icon="Pencil"
+              size="xxs"
+              :label="t('category.editSpace')"
+              :aria-label="t('category.editNamed', { name: item.label })"
+              aria-haspopup="dialog"
+              @click="dialog?.edit(item.space, $event.currentTarget as HTMLElement)"
+            />
+          </div>
+        </WorkspaceMenu>
       </div>
     </section>
 
@@ -266,13 +292,10 @@ async function onWorkspaceClick(id: string) {
       overflow-y: auto;
 
       .ws-item {
-        display: flex;
-        align-items: center;
-        gap: var(--hub-spacing-3); // 12
+        position: relative;
         width: 100%;
         flex: none; // 不被 flex 压缩，保持 40 高，超出交给 .list 滚动
         height: 40px;
-        padding: 0 var(--hub-spacing-2) 0 var(--hub-spacing-1); // 右 8 · 左 4
         border-radius: var(--hub-corner-medium); // 12
         color: var(--hub-color-content-on-surface);
         text-align: left;
@@ -293,9 +316,39 @@ async function onWorkspaceClick(id: string) {
           color: var(--hub-color-container-on-primary);
         }
 
-        &:focus-visible {
-          outline: 2px solid var(--hub-color-role-primary);
-          outline-offset: 2px;
+        .ws-nav {
+          display: flex;
+          align-items: center;
+          gap: var(--hub-spacing-3);
+          width: 100%;
+          height: 100%;
+          padding: 0 var(--hub-spacing-2) 0 var(--hub-spacing-1);
+          border-radius: inherit;
+          text-align: left;
+          &:focus-visible {
+            outline: 2px solid var(--hub-color-role-primary);
+            outline-offset: -2px;
+          }
+        }
+
+        // HubIconButton 的实际按钮由 Tooltip 透传，不能依赖父组件的 scoped 属性。
+        :deep(.ws-edit) {
+          position: absolute;
+          right: var(--hub-spacing-2);
+          top: 50%;
+          transform: translateY(-50%);
+          opacity: 0;
+          pointer-events: none;
+        }
+
+        &:is(:hover, :focus-within) {
+          :deep(.ws-edit) { opacity: 1; pointer-events: auto; }
+          .ws-count { opacity: 0; }
+        }
+
+        @media (hover: none) {
+          :deep(.ws-edit) { opacity: 1; pointer-events: auto; }
+          .ws-count { opacity: 0; }
         }
 
         .ws-badge {
@@ -331,6 +384,8 @@ async function onWorkspaceClick(id: string) {
 
         .ws-count {
           flex: none;
+          min-width: var(--hub-control-height-xxs);
+          text-align: center;
           font-size: 12px;
           color: var(--hub-color-content-on-surface-variant);
           font-variant-numeric: tabular-nums;

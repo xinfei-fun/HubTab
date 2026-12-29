@@ -1,15 +1,21 @@
 <script setup lang="ts">
-import { computed, ref, useId, watch } from 'vue'
+import { computed, ref, shallowRef, useId, watch } from 'vue'
+import type { Category } from '@/types'
+import { getCategoryDisplayName } from '@/composables/useI18n'
 import { useI18n } from 'vue-i18n'
 import { Check, Plus } from '@lucide/vue'
 import { HubButton, HubCheckbox, HubDialog, HubIconButton, HubTextField } from '@hubtab/ui'
 import { WORKSPACE_COLORS, WORKSPACE_COLOR_ORDER, type WorkspaceColor } from '@/constants/categories'
 import { SPACE_NAME_LIMIT, spaceInitial, spaceNameError, suggestSpaceColor, useCategories } from '@/composables/useCategories'
 
-defineOptions({ name: 'CreateWorkspaceDialog' })
+defineOptions({ name: 'WorkspaceDialog' })
 const emit = defineEmits<{ created: [id: string] }>()
 const { t } = useI18n()
-const { list, addCategory } = useCategories()
+const { list, defaultCategoryId, addCategory, updateCategory } = useCategories()
+const original = shallowRef<Category>()
+const originalName = ref('')
+const isDefault = computed(() => !!original.value && original.value.id === defaultCategoryId.value)
+let trigger: HTMLElement | null = null
 const formId = useId()
 const nameField = ref<InstanceType<typeof HubTextField>>()
 const open = ref(false)
@@ -19,16 +25,30 @@ const color = ref<WorkspaceColor>(WORKSPACE_COLOR_ORDER[0])
 const makeDefault = ref(false)
 const submitError = ref('')
 const composing = ref(false)
-const validation = computed(() => spaceNameError(name.value, list.value))
+const renamed = computed(() => name.value.trim() !== originalName.value)
+const unchanged = computed(() => original.value && !renamed.value &&
+  color.value === original.value.color && (!makeDefault.value || isDefault.value))
+const validation = computed(() => original.value && !renamed.value ? null :
+  spaceNameError(name.value, list.value, original.value?.id))
 const nameError = computed(() => {
   const key = validation.value
   return key && name.value ? t(key, { limit: SPACE_NAME_LIMIT }) : ''
 })
 
+function edit(space: Category, button: HTMLElement) {
+  trigger = button
+  original.value = space
+  open.value = true
+}
+defineExpose({ edit })
+
 watch(open, visible => {
   if (!visible) return
-  name.value = ''
-  color.value = suggestSpaceColor(list.value)
+  originalName.value = original.value ? getCategoryDisplayName(original.value) : ''
+  name.value = originalName.value
+  color.value = original.value
+    ? WORKSPACE_COLOR_ORDER.find(id => id === original.value?.color) ?? 'color7'
+    : suggestSpaceColor(list.value)
   makeDefault.value = false
   composing.value = false
   submitError.value = ''
@@ -40,21 +60,33 @@ function focusName(event: Event) {
   nameField.value?.focus()
 }
 
+function restoreFocus(event: Event) {
+  if (trigger?.isConnected) {
+    event.preventDefault()
+    trigger.focus({ preventScroll: true })
+  }
+  trigger = null
+  original.value = undefined
+}
+
 async function submit() {
-  if (saving.value || composing.value || validation.value) return
+  if (saving.value || composing.value || validation.value || unchanged.value) return
   saving.value = true
   submitError.value = ''
   try {
-    const result = await addCategory({ name: name.value, color: color.value, makeDefault: makeDefault.value })
+    const draft = { name: name.value, color: color.value, makeDefault: makeDefault.value }
+    const result = original.value
+      ? await updateCategory(original.value, draft, renamed.value)
+      : await addCategory(draft)
     if (result.error) {
       submitError.value = result.error
       return
     }
     open.value = false
-    emit('created', result.id)
+    if (!original.value) emit('created', result.id)
   } catch (error) {
-    console.error('[HubTab] Failed to create workspace', error)
-    submitError.value = 'category.createFailed'
+    console.error('[HubTab] Failed to save workspace', error)
+    submitError.value = original.value ? 'category.saveFailed' : 'category.createFailed'
   } finally {
     saving.value = false
   }
@@ -64,13 +96,14 @@ async function submit() {
 <template>
   <HubDialog
     v-model:open="open"
-    :title="t('category.addSpace')"
+    :title="t(original ? 'category.editSpace' : 'category.addSpace')"
     :close-label="t('common.close')"
     :width="440"
     :show-close="!saving"
     :close-on-escape="!saving"
     :close-on-overlay-click="!saving"
     @open-auto-focus="focusName"
+    @close-auto-focus="restoreFocus"
   >
     <template #trigger>
       <HubIconButton :icon="Plus" :label="t('category.addSpace')" size="xs" />
@@ -106,15 +139,16 @@ async function submit() {
           </label>
         </div>
       </fieldset>
-      <HubCheckbox v-model="makeDefault" :label="t('category.makeDefault')" :disabled="saving" />
+      <HubCheckbox :model-value="isDefault || makeDefault" :label="t('category.makeDefault')"
+        :disabled="saving || isDefault" @update:model-value="makeDefault = $event === true" />
       <span v-if="submitError && !nameError" role="alert">{{ t(submitError, { limit: SPACE_NAME_LIMIT }) }}</span>
     </form>
     <template #footer>
       <HubButton variant="text" class="space-cancel" :disabled="saving" @click="open = false">
         {{ t('category.cancel') }}
       </HubButton>
-      <HubButton type="submit" :form="formId" class="space-create" :disabled="saving || !!validation">
-        {{ t(saving ? 'category.creating' : 'category.create') }}
+      <HubButton type="submit" :form="formId" class="space-create" :disabled="saving || !!validation || unchanged">
+        {{ original ? t(saving ? 'category.saving' : 'category.save') : t(saving ? 'category.creating' : 'category.create') }}
       </HubButton>
     </template>
   </HubDialog>
