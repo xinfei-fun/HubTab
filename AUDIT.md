@@ -197,7 +197,7 @@
 - `content.ts` 是死代码（仅在 `*://*.google.com/*` 打 log）
 - 无右键菜单集成（保存当前页到 HubTab）
 - 无单标签保存（只能一键保存窗口全部标签）
-- `SyncStatus` / `UserBlock` 组件已实现但未在 App.vue 中使用
+- `SyncStatus` 组件已实现但未在 App.vue 中使用
 - 无拖拽排序（分类、标签组、标签）
 - 无撤销删除（软删除已标记但 UI 无"回收站"）
 - 无深色模式
