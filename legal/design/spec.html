@@ -2154,7 +2154,7 @@ line-height: ${lineHeight};`;
         <div class="dialog-copy" ${modal?'id="exampleCopy"':''}>将在当前窗口打开「设计参考」中的 8 个标签页。</div>
         <div class="dialog-footer">${demo('text','md','取消')}${demo('filled','md','恢复')}</div>`;
       show('checkbox',group([
-        sample('新增空间 · 默认未选',checkbox('md','设为默认收纳位置')),
+        sample('新增空间 · 默认未选',checkbox('md','设为默认空间')),
         sample('多选列表 · 部分选中',`<div class="check-tree" role="group" aria-label="选择标签组">
           ${checkbox('md','全选')}${checkbox('md','设计参考','on')}${checkbox('md','开发文档')}</div>`)
       ])+'<h3>尺寸与对齐</h3>'+table(['尺寸','带文字','独立使用','点击高度','方框','字号 / 行高','间距','上下各留'],keys.map(k=>{

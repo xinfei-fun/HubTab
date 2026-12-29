@@ -7,7 +7,7 @@ HubTab 的 Vue 组件库包。目前提供 `HubButton`、`HubIconButton`、`HubT
 按[复选框规范](../design/spec/spec.md#checkbox)提供五档尺寸，默认 `md`。文字和方框都可以点击，键盘聚焦时按空格切换。
 
 ```vue
-<HubCheckbox v-model="makeDefault" label="设为默认收纳位置" />
+<HubCheckbox v-model="makeDefault" label="设为默认空间" />
 <HubCheckbox v-model="selected" size="sm" aria-label="选择标签组" />
 ```
 

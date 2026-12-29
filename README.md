@@ -107,9 +107,12 @@ browser.runtime.getURL('/dashboard.html')
 ```text
 dashboard/App.vue
 ├── aside/
-│   ├── LogoBar.vue
-│   ├── QuickNav.vue
-│   └── CategoryList.vue
+│   ├── Sidebar.vue
+│   └── components/
+│       ├── LogoBar.vue
+│       ├── WorkspaceDialog.vue
+│       ├── WorkspaceMenu.vue
+│       └── DeleteWorkspaceDialog.vue
 └── main/
     ├── head/
     │   ├── SearchBox.vue       # Reka Select + Combobox，支持 Command/Ctrl + K
