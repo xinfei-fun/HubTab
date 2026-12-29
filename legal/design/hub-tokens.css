@@ -68,6 +68,8 @@
   --hub-color-surface-container-low: rgb(95.69% 95.29% 98.04%);
   /* Semantic colors / base / color-surface-container-lowest */
   --hub-color-surface-container-lowest: rgb(100% 100% 100%);
+  /* Semantic colors / base / color-surface-dialog */
+  --hub-color-surface-dialog: rgb(95.69% 95.29% 98.04%);
   /* Semantic colors / base / color-surface-dim */
   --hub-color-surface-dim: rgb(85.49% 85.1% 87.84%);
   /* Semantic colors / base / color-surface-tint */
@@ -584,6 +586,8 @@
   --hub-color-surface-container-low: rgb(95.69% 95.29% 98.04%);
   /* Semantic colors / base / color-surface-container-lowest */
   --hub-color-surface-container-lowest: rgb(100% 100% 100%);
+  /* Semantic colors / base / color-surface-dialog */
+  --hub-color-surface-dialog: rgb(95.69% 95.29% 98.04%);
   /* Semantic colors / base / color-surface-dim */
   --hub-color-surface-dim: rgb(85.49% 85.1% 87.84%);
   /* Semantic colors / base / color-surface-tint */
@@ -1100,6 +1104,8 @@
   --hub-color-surface-container-low: rgb(10.2% 10.59% 12.55%);
   /* Semantic colors / dark / color-surface-container-lowest */
   --hub-color-surface-container-lowest: rgb(4.71% 5.49% 7.45%);
+  /* Semantic colors / dark / color-surface-dialog */
+  --hub-color-surface-dialog: rgb(15.69% 16.47% 18.43%);
   /* Semantic colors / dark / color-surface-dim */
   --hub-color-surface-dim: rgb(7.06% 7.45% 9.41%);
   /* Semantic colors / dark / color-surface-tint */
@@ -1617,6 +1623,8 @@
     --hub-color-surface-container-low: rgb(10.2% 10.59% 12.55%);
     /* Semantic colors / dark / color-surface-container-lowest */
     --hub-color-surface-container-lowest: rgb(4.71% 5.49% 7.45%);
+    /* Semantic colors / dark / color-surface-dialog */
+    --hub-color-surface-dialog: rgb(15.69% 16.47% 18.43%);
     /* Semantic colors / dark / color-surface-dim */
     --hub-color-surface-dim: rgb(7.06% 7.45% 9.41%);
     /* Semantic colors / dark / color-surface-tint */

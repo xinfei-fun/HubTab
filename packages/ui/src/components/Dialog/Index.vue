@@ -103,7 +103,7 @@ const CloseIcon = () => h("svg", {
   gap: var(--hub-spacing-4);
   padding: var(--hub-spacing-6);
   border-radius: var(--hub-corner-large);
-  background: var(--hub-color-surface-container-high);
+  background: var(--hub-color-surface-dialog);
   color: var(--hub-color-content-on-surface);
   box-shadow: var(--hub-elevation-level-3);
   overflow-wrap: anywhere;

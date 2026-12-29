@@ -1322,6 +1322,12 @@ color:
       colorSpace: "srgb"
       components: [0.9098, 0.9059, 0.9373]
     $description: "Semantic colors / base / color-surface-container-high"
+  surface-dialog:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0.9569, 0.9529, 0.9804]
+    $description: "Semantic colors / base / color-surface-dialog"
   surface-container-highest:
     $type: "color"
     $value:

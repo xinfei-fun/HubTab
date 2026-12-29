@@ -81,7 +81,7 @@ SCSS helper 只负责提升书写体验，输出仍应是 `var(--hub-*)`。不�
 | `--hub-color-surface-container-lowest` | 最低浮层、亮色模式下的白色卡片。 |
 | `--hub-color-surface-container-low` | 侧栏、应用框架、低强调面板。 |
 | `--hub-color-surface-container` | 卡片、列表组、详情面板。 |
-| `--hub-color-surface-container-high` | Dialog、抬升控件、hover 表面、popover 主体。 |
+| `--hub-color-surface-container-high` | 抬升控件、hover 表面、popover 主体。 |
 | `--hub-color-surface-container-highest` | Command Palette、最高局部表面。 |
 | `--hub-color-surface-variant` | 弱表面、预览区、空状态区域。 |
 
@@ -284,7 +284,7 @@ HubTab 参考 M3 的弹窗结构，采用项目自己的圆角和排版。用于
 
 | 部位 | 规范 |
 | --- | --- |
-| 容器 | Surface Container High，Large 圆角 16px，Elevation 3，内边距 24px。遮罩为 Scrim 32%。 |
+| 容器 | `--hub-color-surface-dialog`（浅色 Neutral 96，深色 Neutral 17），Large 圆角 16px，Elevation 3，内边距 24px。遮罩为 Scrim 32%。 |
 | 宽度 | `width` 指含内边距的外宽，默认 400px，通常限制为 280–560px。新增空间传 440px，内容宽 392px。窄屏优先保留左右各 24px。 |
 | 标题 | Title Large，右侧可放 xs 关闭按钮。 |
 | 正文 | 描述使用 Body Medium。各区域间距 16px，高度随内容变化，长正文独立滚动。 |

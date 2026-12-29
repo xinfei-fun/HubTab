@@ -44,6 +44,12 @@ color:
       colorSpace: "srgb"
       components: [0.1569, 0.1647, 0.1843]
     $description: "Semantic colors / dark / color-surface-container-high"
+  surface-dialog:
+    $type: "color"
+    $value:
+      colorSpace: "srgb"
+      components: [0.1569, 0.1647, 0.1843]
+    $description: "Semantic colors / dark / color-surface-dialog"
   surface-container-highest:
     $type: "color"
     $value:
