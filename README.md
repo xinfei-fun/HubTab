@@ -115,9 +115,12 @@ dashboard/App.vue
 │       └── DeleteWorkspaceDialog.vue
 └── main/
     ├── head/
-    │   ├── SearchBox.vue       # Reka Select + Combobox，支持 Command/Ctrl + K
-    │   ├── ShareMenu.vue       # 导出、导入、分享入口
-    │   └── LocaleSwitcher.vue  # 中英文切换
+    │   ├── TopBar.vue          # 动态标题、搜索、左右栏开关与同步入口
+    │   ├── components/
+    │   │   ├── SearchBox.vue   # Reka Combobox，支持 Command/Ctrl + K
+    │   │   └── SyncStatus.vue  # 云同步占位
+    │   ├── ShareMenu.vue       # 保留，顶栏未挂载
+    │   └── LocaleSwitcher.vue  # 保留，顶栏未挂载
     ├── content/
     │   ├── OverviewPanel.vue   # 统计、Top Sites、分类分布、周趋势
     │   ├── TabList.vue         # 标签组列表容器
@@ -174,9 +177,9 @@ Dexie schema 定义在 `packages/extension/composables/useDb.ts`。
 
 ### 2. 搜索
 
-`SearchBox.vue` 使用 Reka UI 的 Select + Combobox 组合：
+`SearchBox.vue` 使用 Reka UI 的 Combobox。
 
-- 分类范围：全部或具体分类。
+- 搜索范围：全部空间。
 - 搜索字段：标题和 URL。
 - 快捷键：macOS 为 `⌘K`，其他平台为 `Ctrl+K`。
 - 选择结果后新标签页打开对应 URL。

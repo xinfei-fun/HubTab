@@ -682,7 +682,7 @@
               <path d="M9 3v18" />
             </svg></button
           ><b>工作</b>
-          <div class="query end">
+          <label class="query">
             <svg
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -692,27 +692,26 @@
             >
               <path d="m21 21-4.34-4.34" />
               <circle cx="11" cy="11" r="8" /></svg
-            >在工作空间中搜索<span class="end">⌘K</span>
-          </div>
-          <svg
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            fill="none"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <circle cx="12" cy="12" r="10" />
-            <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
-            <path d="M2 12h20" /></svg
-          ><svg
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            fill="none"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" /></svg
-          ><button class="right-toggle" aria-label="切换右栏">
+            >
+            <input type="text" aria-label="搜索" placeholder="搜索…" autocomplete="off" />
+            <kbd></kbd>
+          </label>
+          <button class="sync" aria-label="待上传" aria-expanded="false" aria-controls="sync-panel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 0 1 0 9Z"/>
+              <path class="sync-mark"/>
+            </svg>
+          </button>
+          <section id="sync-panel" popover aria-label="同步设置">
+            <strong role="status">待上传</strong>
+            <p>上次成功同步　<span>暂无记录</span></p>
+            <label><input type="checkbox" checked> 每 5 分钟自动同步</label>
+            <button class="sync-now">立即同步</button>
+            <details><summary>原型演示 · 仅模拟，不上传数据</summary>
+              <button class="simulate-error">模拟同步失败</button>
+            </details>
+          </section>
+          <button class="right-toggle" aria-label="切换右栏">
             <svg
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -775,9 +774,10 @@
               /></svg
             ><span>收藏</span>
           </div>
-          <small>我的空间</small>
+          <div class="space-area">
+          <div class="space-title"><span>我的空间</span><button aria-label="新增空间" class="add-space"></button></div>
           <div class="spaces">
-            <div class="nav"><i class="badge" style="--shade: #e2e2e9">默</i><span>默认</span></div>
+            <div class="nav"><i class="badge" style="--shade: #e2e2e9">收</i><span>收纳箱</span></div>
             <div class="nav active"><i class="badge" style="--shade: #b0c6ff">工</i><span>工作</span></div>
             <div class="nav"><i class="badge" style="--shade: #ffdae6">个</i><span>个人</span></div>
             <div class="nav"><i class="badge" style="--shade: #c3f3e1">学</i><span>学习</span></div>
@@ -785,7 +785,9 @@
             <div class="nav"><i class="badge" style="--shade: #e3e1ff">研</i><span>研究</span></div>
             <div class="nav"><i class="badge" style="--shade: #d6eeff">旅</i><span>旅行</span></div>
           </div>
-          <div style="margin-top: auto" class="nav">
+          </div>
+          <div class="bottom-line"></div>
+          <div class="nav">
             <svg
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -1203,6 +1205,44 @@
       (function () {
         const root = document.getElementById("hubtab");
         const find = (q) => root.querySelector(q);
+        // 只演示搜索入口。按 Alt + L 对比右侧展开和居中布局。
+        const search = find(".query input");
+        const keycap = find(".query kbd");
+        const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+        const shortcut = mac ? "⌘ K" : "Ctrl K";
+        search.setAttribute("aria-keyshortcuts", mac ? "Meta+K" : "Control+K");
+        keycap.textContent = shortcut;
+        search.onfocus = () => {
+          search.placeholder = "输入搜索内容…";
+          keycap.textContent = "Esc";
+        };
+        search.onblur = () => {
+          search.placeholder = "搜索…";
+          keycap.textContent = shortcut;
+        };
+        keycap.onclick = event => {
+          if (document.activeElement !== search) return;
+          event.preventDefault();
+          search.blur();
+        };
+        keycap.onmousedown = event => event.preventDefault();
+        document.addEventListener("keydown", event => {
+          if (event.isComposing || document.querySelector("dialog[open]")) return;
+          if (event.altKey && event.code === "KeyL") {
+            event.preventDefault();
+            root.classList.toggle("center-search");
+          } else if (event.key === "Escape" && document.activeElement === search) {
+            event.preventDefault();
+            event.stopPropagation();
+            search.blur();
+          } else if (event.key.toLowerCase() === "k" && !event.altKey && !event.shiftKey
+            && (mac ? event.metaKey : event.ctrlKey)) {
+            event.preventDefault();
+            search.focus();
+            search.select();
+          }
+        }, true);
+
         const groups = find(".groups"),
           dock = find(".dock");
         root.querySelectorAll("img").forEach((img) => {
@@ -1467,14 +1507,14 @@
         const editor = document.createElement("dialog");
         editor.setAttribute("aria-label", "编辑空间");
         editor.innerHTML =
-          '<form><h3>编辑空间</h3><label>空间名称</label><div class="formline"><i class="badge"></i><input maxlength="24" required aria-label="空间名称"></div><fieldset><legend>空间颜色</legend></fieldset><footer><button type="button">取消</button><button>保存</button></footer></form>';
+          '<form><h3>编辑空间</h3><label>空间名称</label><div class="formline"><i class="badge"></i><input maxlength="16" required aria-label="空间名称"></div><fieldset><legend>空间颜色</legend></fieldset><footer><button type="button">取消</button><button>保存</button></footer></form>';
         root.append(editor);
         let editing, shade;
         const field = editor.querySelector("input"),
           badge = editor.querySelector(".badge");
         const palette = ["#b0c6ff", "#ffdae6", "#c3f3e1", "#fdeadb", "#e3e1ff", "#d6eeff", "#e2e2e9"];
         function preview() {
-          badge.textContent = Array.from(field.value.trim())[0] || "·";
+          badge.textContent = Array.from(field.value.trim())[0] || "";
           badge.style.setProperty("--shade", shade);
           editor
             .querySelectorAll(".swatch")
@@ -1498,6 +1538,22 @@
           e.preventDefault();
           const value = field.value.trim();
           if (!value) return;
+          if ([...find(".spaces").children].some(row => row !== editing && row.querySelector("span").textContent === value)) {
+            field.setCustomValidity("空间名称已存在");
+            field.reportValidity();
+            return;
+          }
+          if (!editing) {
+            editing = document.createElement("div");
+            editing.className = "nav";
+            editing.innerHTML = '<i class="badge"></i><span></span>';
+            editing.classList.remove("active");
+            find(".spaces").append(editing);
+            setupSpace(editing);
+            selectNav(editing);
+            editing.scrollIntoView({ block: "nearest" });
+          }
+          changed();
           editing.querySelector("span").textContent = value;
           const icon = editing.querySelector(".badge");
           icon.style.setProperty("--shade", shade);
@@ -1506,20 +1562,83 @@
           if (editing.classList.contains("active")) find("header b").textContent = value;
           editor.close();
         };
-        root.querySelectorAll(".spaces .nav").forEach((nav) => {
+        field.addEventListener("input", () => field.setCustomValidity(""));
+        function selectNav(nav) {
+          find("aside .active")?.classList.remove("active");
+          nav.classList.add("active");
+          find("header b").textContent = nav.querySelector("span").textContent;
+        }
+        function bindNav(nav) {
+          nav.tabIndex = 0;
+          nav.onclick = event => { if (!event.target.closest("button")) selectNav(nav); };
+          nav.onkeydown = event => {
+            if (event.target === nav && ["Enter", " "].includes(event.key)) {
+              event.preventDefault();
+              selectNav(nav);
+            }
+          };
+        }
+        root.querySelectorAll("aside > .nav").forEach((nav,i) => { if (i < 3) bindNav(nav); });
+        find(".add-space").onclick = () => {
+          editing = null;
+          field.value = "";
+          shade = palette[0];
+          showEditor("新增空间");
+        };
+        function showEditor(title) {
+          field.setCustomValidity("");
+          editor.querySelector("h3").textContent = title;
+          editor.setAttribute("aria-label", title);
+          preview();
+          editor.showModal();
+        }
+        const spaceMenu = document.createElement("div");
+        spaceMenu.popover = "auto";
+        spaceMenu.className = "space-menu";
+        spaceMenu.innerHTML = "<button>编辑空间</button><button>设为默认空间</button><button>删除空间</button>";
+        root.append(spaceMenu);
+        let defaultSpace = find(".spaces .nav");
+        function setupSpace(nav, index) {
+          if (nav === defaultSpace) nav.classList.add("default-space");
+          nav.dataset.count = [0, 23, 8, 16, 3, 5, 2][index] ?? 0;
+          bindNav(nav);
           const edit = document.createElement("button");
           edit.className = "edit";
-          edit.textContent = "•••";
+          edit.textContent = "✎";
           edit.setAttribute("aria-label", "编辑空间 " + nav.querySelector("span").textContent);
           nav.append(edit);
           edit.onclick = () => {
             editing = nav;
             field.value = nav.querySelector("span").textContent;
             shade = nav.querySelector(".badge").style.getPropertyValue("--shade").trim();
-            preview();
-            editor.showModal();
+            showEditor("编辑空间");
           };
-        });
+          nav.oncontextmenu = event => {
+            event.preventDefault();
+            const [rename, makeDefault, remove] = spaceMenu.children;
+            makeDefault.disabled = remove.disabled = nav === defaultSpace;
+            spaceMenu.style.left = Math.min(event.clientX || nav.getBoundingClientRect().right, innerWidth - 184) + "px";
+            spaceMenu.style.top = Math.min(event.clientY || nav.getBoundingClientRect().bottom, innerHeight - 154) + "px";
+            spaceMenu.showPopover();
+            rename.focus();
+            rename.onclick = () => { spaceMenu.hidePopover(); edit.click(); };
+            makeDefault.onclick = () => {
+              spaceMenu.hidePopover();
+              defaultSpace.classList.remove("default-space");
+              defaultSpace = nav;
+              nav.classList.add("default-space");
+              changed();
+            };
+            remove.onclick = () => {
+              spaceMenu.hidePopover();
+              if (!confirm("仅从原型移除「" + nav.querySelector("span").textContent + "」？刷新后恢复。")) return;
+              if (nav.classList.contains("active")) selectNav(defaultSpace);
+              nav.remove();
+              changed();
+            };
+          };
+        }
+        root.querySelectorAll(".spaces .nav").forEach(setupSpace);
 
         // Browser-window preview. All changes stay in this document.
         const panel = find(".right");
@@ -1709,10 +1828,54 @@
           tip.hidden = true;
         }
         root.querySelectorAll("button[title]").forEach(button => button.removeAttribute("title"));
-        root.querySelectorAll("header > svg").forEach((svg,i) => {
-          svg.setAttribute("aria-label",i ? "同步状态" : "语言");
-          svg.setAttribute("tabindex","0");
-        });
+        // 同步仅用于演示，不访问网络或扩展数据。
+        const sync = find(".sync");
+        const syncPanel = find("#sync-panel");
+        const schedule = syncPanel.querySelector("input");
+        const manual = find(".sync-now");
+        const marks = {
+          "待上传": "M12 16v-6m-3 3 3-3 3 3",
+          "同步中": "M9 13h6",
+          "已同步": "m9 13 2 2 4-4",
+          "同步失败": "M12 10v3m0 3h.01"
+        };
+        let revision = 0;
+        function status(label) {
+          sync.setAttribute("aria-label", label + "，查看同步详情");
+          sync.dataset.status = label;
+          find(".sync-mark").setAttribute("d", marks[label]);
+          syncPanel.querySelector("strong").textContent = label;
+          manual.disabled = label === "同步中";
+          manual.textContent = manual.disabled ? "同步中…" : label === "同步失败" ? "重试" : "立即同步";
+        }
+        function changed() {
+          revision++;
+          if (!manual.disabled) status("待上传");
+        }
+        function simulateSync(fail = false) {
+          if (manual.disabled) return;
+          const current = revision;
+          status("同步中");
+          setTimeout(() => {
+            if (fail) return status("同步失败");
+            syncPanel.querySelector("span").textContent = new Date().toLocaleTimeString("zh-CN");
+            status(current === revision ? "已同步" : "待上传");
+          }, 1200);
+        }
+        status("待上传");
+        manual.onclick = () => simulateSync();
+        find(".simulate-error").onclick = () => simulateSync(true);
+        setInterval(() => {
+          if (schedule.checked && sync.dataset.status !== "已同步") simulateSync();
+        }, 300000);
+        function positionSync() {
+          const rect = sync.getBoundingClientRect();
+          syncPanel.style.top = rect.bottom + 8 + "px";
+          syncPanel.style.right = Math.max(8, Math.min(innerWidth - rect.right, innerWidth - 288)) + "px";
+        }
+        sync.onclick = () => { dismiss(); positionSync(); syncPanel.togglePopover(); };
+        syncPanel.ontoggle = () => sync.setAttribute("aria-expanded", syncPanel.matches(":popover-open"));
+        window.addEventListener("resize", positionSync);
         function labels() {
           find(".left-toggle").setAttribute("aria-label",root.classList.contains("narrow") ? "展开左栏" : "折叠左栏");
           find(".right-toggle").setAttribute("aria-label",root.classList.contains("closed") ? "展开浏览器窗口" : "收起浏览器窗口");
@@ -1722,7 +1885,7 @@
         for (const button of root.querySelectorAll(".left-toggle,.right-toggle"))
           button.addEventListener("click",labels);
         function tooltip(e) {
-          const el = e.target.closest("button[aria-label]:not(.rail),header > svg,.narrow .nav");
+          const el = e.target.closest("button[aria-label]:not(.rail),.narrow .nav");
           if (!el || el.contains(e.relatedTarget)) return;
           dismiss();
           delay = setTimeout(() => {
@@ -1743,7 +1906,7 @@
         root.addEventListener("mouseover",tooltip);
         root.addEventListener("focusin",tooltip);
         root.addEventListener("mouseout",e => {
-          if (!e.target.closest("button,header > svg,.nav")?.contains(e.relatedTarget)) dismiss();
+          if (!e.target.closest("button,.nav")?.contains(e.relatedTarget)) dismiss();
         });
         for (const event of ["focusout","click","keydown","dragstart","scroll"])
           root.addEventListener(event,dismiss,true);
@@ -2243,15 +2406,6 @@
       #hubtab.narrow aside :is(.nav,.brand) span:not(.mark) { display:block; width:0; overflow:hidden; opacity:0 }
       #hubtab.narrow aside :is(.nav,.brand) { gap:0 }
       #hubtab header { position:relative; min-width:0; container-type:inline-size }
-      #hubtab .query {
-        position:absolute; left:50%; transform:translateX(-50%);
-        width:min(440px, 100% - 240px); height:40px; white-space:nowrap; overflow:hidden;
-      }
-      #hubtab header > svg:first-of-type { margin-left:auto }
-      @container (max-width: 410px) {
-        #hubtab .query { width:36px; font-size:0 }
-        #hubtab .query span { display:none }
-      }
       #hubtab main { min-height:0 }
       #hubtab .right {
         display:block; width:var(--panel); min-width:0; max-width:none; flex:none;
@@ -2316,8 +2470,6 @@
         #hubtab .tabs { padding-right:26px; padding-top:8px; height:69px }
         #hubtab:not(.closed) .right-toggle { position:fixed; right:8px; top:18px; z-index:10 }
         #hubtab header { container-type:normal }
-        #hubtab .query { width:36px; font-size:0 }
-        #hubtab .query span { display:none }
       }
       @media(prefers-reduced-motion:reduce) {
         #hubtab, #hubtab * { transition:none!important }
@@ -2325,6 +2477,91 @@
       #hubtab .right [hidden] { display:none }
       #hubtab .chooser input { padding:10px; width:100%; border:1px solid #bfc5d2; border-radius:8px }
       #hubtab .chooser footer button { width:auto }
+      #hubtab .space-menu { inset:auto; margin:0; padding:6px; background:#f4f3fa; border:none; border-radius:12px; box-shadow:0 4px 18px #152e6033 }
+      #hubtab .space-menu button { display:block; width:164px; text-align:left; height:38px; padding:0 12px }
+      #hubtab .space-menu button:last-child { color:#ba1a1a }
+      #hubtab .space-menu button:disabled { opacity:.4 }
+      #hubtab:not(.narrow) .spaces .nav { position:relative }
+      #hubtab:not(.narrow) .default-space span:after { content:"默认"; margin-left:8px; padding:2px 4px; border-radius:4px; background:#e8e7ef; font-size:12px }
+      #hubtab:not(.narrow) .spaces .nav:not(:hover,:focus-within):after { content:attr(data-count); position:absolute; right:12px; color:#535664; font-size:12px }
+      #hubtab #sync-panel details { background:none; border:0; margin:0; padding:0; box-shadow:none }
+      /* 顶栏和侧栏交互稿 */
+      #hubtab .workspace { grid-template-columns:256px minmax(0,1fr); grid-template-rows:64px minmax(0,1fr) }
+      #hubtab.narrow .workspace { grid-template-columns:64px minmax(0,1fr) }
+      #hubtab header { gap:6px }
+      #hubtab header b { font-size:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:160px }
+      #hubtab header > button { flex:none; width:32px; height:32px; padding:0; border-radius:8px; display:grid; place-items:center }
+      #hubtab header svg { width:20px; height:20px; stroke-width:2 }
+      #hubtab header .query {
+        margin-left:auto; width:200px; max-width:calc(100% - 126px); flex:none;
+        height:36px; padding:0 10px; border:0; border-radius:12px;
+        color:#44464f; background:#f4f3fa; cursor:text; container-type:inline-size;
+        transition:width 200ms cubic-bezier(.2,0,0,1), background-color 150ms;
+      }
+      #hubtab header .query svg { width:18px; height:18px }
+      #hubtab .query input {
+        min-width:0; width:0; flex:1; padding:0; background:none; border:none;
+        color:#1a1b20; outline:none; font-family:inherit; font-size:14px;
+      }
+      #hubtab .query input::placeholder { color:#606371 }
+      #hubtab .query kbd {
+        flex:none; border:1px solid #d6d8e2; border-radius:5px; padding:0 6px;
+        background:#faf8ff; color:#555969; font:normal 12px/20px system-ui; white-space:nowrap;
+      }
+      #hubtab header .query:hover { background:#eeedf4 }
+      #hubtab header .query:focus-within {
+        width:440px; background:white; box-shadow:inset 0 0 0 2px #475d91;
+      }
+      #hubtab .query:focus-within kbd { cursor:pointer }
+      #hubtab.center-search header .query {
+        position:absolute; left:50%; transform:translateX(-50%); width:min(440px,55%,100% - 200px); height:40px;
+      }
+      #hubtab.center-search header b { max-width:max(0px, 22.5% - 54px) }
+      #hubtab.center-search .sync { margin-left:auto }
+      @container (max-width:155px) {
+        #hubtab .query kbd { display:none }
+      }
+      #hubtab .sync { color:#475d91 }
+      #hubtab .sync[data-status="同步失败"] { color:#ba1a1a }
+      #hubtab .sync[data-status="同步中"] { animation:sync-pulse .6s alternate infinite }
+      @keyframes sync-pulse { to { opacity:.35 } }
+      #hubtab #sync-panel { position:fixed; inset:auto; margin:0; padding:18px; width:min(280px,96vw); background:#faf8ff; color:#1a1b20; border:1px solid #dedde6; border-radius:16px; box-shadow:0 6px 26px #152e6024; font-size:14px }
+      #hubtab #sync-panel strong { font-size:17px }
+      #hubtab #sync-panel p { color:#535664; font-size:13px }
+      #hubtab #sync-panel label { display:flex; gap:6px; align-items:center }
+      #hubtab #sync-panel input { accent-color:#475d91 }
+      #hubtab #sync-panel .sync-now { display:block; width:100%; margin:16px 0; height:36px; color:white; background:#475d91; border-radius:18px }
+      #hubtab #sync-panel summary { padding:0; cursor:pointer; color:#646673; font-size:12px; height:auto }
+      #hubtab aside { padding:0 16px 12px; min-height:0; overflow:hidden; color:#1a1b20 }
+      #hubtab aside .brand { margin:0 0 12px; gap:8px; height:64px; flex:none; font-size:18px }
+      #hubtab aside .nav { height:40px; flex:none; gap:12px; padding:0 8px 0 4px; font-size:14px; color:inherit; border-radius:12px; cursor:pointer; margin:0 }
+      #hubtab aside .nav + .nav { margin-top:4px }
+      #hubtab aside .nav svg { width:24px; height:24px; stroke-width:2 }
+      #hubtab aside .nav:hover:not(.active), #hubtab header > button:hover, #hubtab .add-space:hover { background:#1a1b2014 }
+      #hubtab .space-area { display:flex; flex-direction:column; min-height:0; flex:1 }
+      #hubtab .space-title { display:flex; flex:none; height:44px; align-items:center; justify-content:space-between; padding-top:8px; font-size:12px }
+      #hubtab .add-space { display:grid; place-items:center; padding:0; width:28px; height:28px; border-radius:8px }
+      #hubtab .add-space:after { content:"+"; font:22px/1 Arial }
+      #hubtab .spaces { flex:1; min-height:0; overflow:auto; scrollbar-width:thin }
+      #hubtab .spaces i.badge { width:24px; height:24px; border-radius:8px; font:600 12px system-ui; color:#242937 }
+      #hubtab .spaces .edit { font-size:17px }
+      #hubtab .spaces .nav:not(:hover,:focus-within) .edit { opacity:0 }
+      #hubtab .bottom-line { flex:none; margin:12px 0; height:1px; background:#c5c6d0 }
+      #hubtab.narrow aside { padding-inline:12px }
+      #hubtab.narrow aside .brand { padding-left:4px }
+      #hubtab.narrow aside .nav { padding:0; position:relative; width:40px }
+      #hubtab.narrow .space-area { margin-inline:-12px }
+      #hubtab.narrow .spaces { scrollbar-width:none }
+      #hubtab.narrow .spaces .nav { margin-inline:auto; background:transparent }
+      #hubtab.narrow .spaces i.badge { width:28px; height:28px; font:normal 14px system-ui; transition:transform 120ms }
+      #hubtab.narrow .spaces .nav:hover i.badge { transform:scale(1.142857) }
+      #hubtab.narrow .spaces .active:before { content:""; position:absolute; left:-6px; top:18px; width:4px; height:4px; background:#475d91; border-radius:50% }
+      #hubtab.narrow .space-title { padding:0 0 4px; justify-content:center }
+      #hubtab.narrow .space-title span { display:none }
+      #hubtab.narrow .space-area:not(:hover,:focus-within) .add-space:after { content:""; width:24px; height:1px; background:#c5c6d0 }
+      #hubtab.narrow .bottom-line { width:24px; align-self:center }
+      @media(min-width:801px) { #hubtab .tabs { height:65px } }
+      @media(prefers-reduced-motion:reduce) { #hubtab .sync { animation:none!important } }
     </style>
   </body>
 </html>

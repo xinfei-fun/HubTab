@@ -1,21 +1,15 @@
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n';
 import { useLayout } from '@/composables/useLayout';
-import { HubTooltip } from '@hubtab/ui';
-import { PanelLeft, PanelRight } from '@lucide/vue';
 import '@/composables/useSeed';
+import TopBar from './main/head/TopBar.vue';
 import Sidebar from './aside/Sidebar.vue';
-import SearchBox from './main/head/SearchBox.vue';
-import ShareMenu from './main/head/ShareMenu.vue';
-import LocaleSwitcher from './main/head/LocaleSwitcher.vue';
 import ThisWindowPanel from './right/ThisWindowPanel.vue';
 import ShareDialog from '@/components/ShareDialog.vue';
 import ImportDialog from '@/components/ImportDialog.vue';
 
 defineOptions({ name: 'App' })
 
-const { t } = useI18n()
-const { asideCollapsed, rightCollapsed, toggleAside, toggleRight } = useLayout()
+const { asideCollapsed, rightCollapsed } = useLayout()
 </script>
 
 <template>
@@ -26,28 +20,7 @@ const { asideCollapsed, rightCollapsed, toggleAside, toggleRight } = useLayout()
       </aside>
 
       <main class="main">
-        <header class="header">
-          <div class="lead">
-            <HubTooltip :label="t(asideCollapsed ? 'layout.expandLeft' : 'layout.collapseLeft')" side="bottom">
-              <button type="button" class="icon-btn" :aria-label="t(asideCollapsed ? 'layout.expandLeft' : 'layout.collapseLeft')"
-                aria-controls="dashboard-aside" :aria-expanded="!asideCollapsed" @click="toggleAside">
-                <PanelLeft :size="16" />
-              </button>
-            </HubTooltip>
-            <b class="space-name">工作</b>
-          </div>
-          <SearchBox class="query" />
-          <div class="trail">
-            <LocaleSwitcher />
-            <ShareMenu />
-            <HubTooltip :label="t(rightCollapsed ? 'layout.expandRight' : 'layout.collapseRight')" side="bottom">
-              <button type="button" class="icon-btn" :aria-label="t(rightCollapsed ? 'layout.expandRight' : 'layout.collapseRight')"
-                aria-controls="dashboard-right" :aria-expanded="!rightCollapsed" @click="toggleRight">
-                <PanelRight :size="16" />
-              </button>
-            </HubTooltip>
-          </div>
-        </header>
+        <TopBar />
 
         <div class="content">
           <div class="placeholder">内容区（占位）</div>
@@ -115,64 +88,15 @@ const { asideCollapsed, rightCollapsed, toggleAside, toggleRight } = useLayout()
     min-height: 0;
     display: flex;
     flex-direction: column;
-    padding: 0 var(--hub-spacing-4) var(--hub-spacing-5);
 
-    .header {
-      flex: none;
-      display: flex;
-      align-items: center;
-      gap: var(--hub-spacing-2);
-      height: 61px;
-      padding: 0 var(--hub-spacing-2);
-      border-bottom: 1px solid
-        color-mix(in srgb, var(--hub-color-outline-variant) 60%, transparent);
 
-      .lead,
-      .trail {
-        display: flex;
-        align-items: center;
-        gap: var(--hub-spacing-2);
-        min-width: 0;
-        flex: none;
-      }
-
-      .query {
-        margin-inline: auto;
-      }
-
-      .space-name {
-        font-family: var(--hub-type-title-medium-font);
-        font-size: var(--hub-type-title-medium-size);
-        font-weight: 650;
-        line-height: var(--hub-type-title-medium-line-height);
-        white-space: nowrap;
-      }
-
-      .icon-btn {
-        display: inline-grid;
-        place-items: center;
-        width: 32px;
-        height: 32px;
-        padding: 0;
-        border: 0;
-        border-radius: var(--hub-corner-small);
-        background: none;
-        color: var(--hub-color-content-on-surface-variant);
-        cursor: pointer;
-        flex: none;
-
-        &:hover {
-          background: var(--hub-color-surface-container-high);
-          color: var(--hub-color-content-on-surface);
-        }
-      }
-    }
+    container: dashboard-main / inline-size;
 
     .content {
       flex: 1;
       min-height: 0;
       overflow-y: auto;
-      padding-top: var(--hub-spacing-4);
+      padding: var(--hub-spacing-4) var(--hub-spacing-4) var(--hub-spacing-5);
 
       .placeholder {
         display: grid;
